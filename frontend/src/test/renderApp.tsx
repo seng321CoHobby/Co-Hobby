@@ -1,0 +1,24 @@
+import { render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import App from '../App.tsx'
+import { AuthProvider } from '../auth/AuthProvider.tsx'
+
+/** Renders the whole app at a given path, as the browser would after navigating there. */
+export function renderApp(path = '/') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+}
+
+/** A fetch Response with a JSON body. */
+export function jsonResponse(body: unknown, status = 200, contentType = 'application/json'): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': contentType } })
+}
+
+export const GROUP_ID = '5b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d'
+export const PROJECT_ID = '0f9e8d7c-6b5a-4c3d-9e2f-1a0b9c8d7e6f'
+export const USER_ID = '3fa85f64-5717-4562-b3fc-2c963f66afa6'

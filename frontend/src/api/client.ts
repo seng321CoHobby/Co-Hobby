@@ -1,0 +1,129 @@
+/**
+ * Shared client for the Co-Hobby REST API (api/openapi.yaml, served under /api/v1).
+ *
+ * - Write requests (POST, PATCH, PUT, DELETE) carry the Bearer token when one is given.
+ *   GET requests never do: the read operations in the first release are public.
+ * - Error responses use the Problem schema (application/problem+json). They are thrown as
+ *   ApiError, so screens can show title, detail and code without parsing anything.
+ */
+
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/+$/, '')
+
+export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
+
+/** The Problem schema from api/openapi.yaml. */
+export interface Problem {
+  title: string
+  status: number
+  code: string
+  detail?: string
+}
+
+export class ApiError extends Error implements Problem {
+  readonly title: string
+  readonly status: number
+  readonly code: string
+  readonly detail?: string
+
+  constructor(problem: Problem) {
+    super(problem.detail ?? problem.title)
+    this.name = 'ApiError'
+    this.title = problem.title
+    this.status = problem.status
+    this.code = problem.code
+    this.detail = problem.detail
+  }
+}
+
+export interface RequestOptions {
+  method?: HttpMethod
+  body?: unknown
+  /** Bearer token; sent on write requests only. */
+  token?: string | null
+  signal?: AbortSignal
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = options.method ?? 'GET'
+  const headers: Record<string, string> = { Accept: 'application/json, application/problem+json' }
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+  if (method !== 'GET' && options.token) {
+    headers.Authorization = `Bearer ${options.token}`
+  }
+
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: options.signal,
+    })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error
+    }
+    throw new ApiError({
+      title: 'Cannot reach the server',
+      status: 0,
+      code: 'NETWORK_ERROR',
+      detail: 'Check your connection and that the API is running, then try again.',
+    })
+  }
+
+  if (!response.ok) {
+    throw await toProblemError(response)
+  }
+  if (response.status === 204) {
+    return undefined as T
+  }
+  return (await response.json()) as T
+}
+
+async function toProblemError(response: Response): Promise<ApiError> {
+  const contentType = response.headers.get('Content-Type') ?? ''
+  if (contentType.includes('json')) {
+    try {
+      const body = (await response.json()) as Partial<Problem>
+      if (typeof body.title === 'string' && typeof body.code === 'string') {
+        return new ApiError({
+          title: body.title,
+          status: typeof body.status === 'number' ? body.status : response.status,
+          code: body.code,
+          detail: typeof body.detail === 'string' ? body.detail : undefined,
+        })
+      }
+    } catch {
+      // Not valid JSON: fall through to the generic errors below.
+    }
+  }
+  // A gateway answered instead of the API, e.g. the dev server proxy while the backend is down.
+  if (response.status === 502 || response.status === 503 || response.status === 504) {
+    return new ApiError({
+      title: 'Cannot reach the server',
+      status: response.status,
+      code: 'API_UNAVAILABLE',
+      detail: 'The API did not answer. Check that the backend is running, then try again.',
+    })
+  }
+  return new ApiError({
+    title: response.statusText || 'Request failed',
+    status: response.status,
+    code: `HTTP_${response.status}`,
+  })
+}
+
+/** Turns anything caught from a request into an ApiError, for code that only shows errors. */
+export function toApiError(error: unknown): ApiError {
+  if (error instanceof ApiError) {
+    return error
+  }
+  return new ApiError({
+    title: 'Something went wrong',
+    status: 0,
+    code: 'UNEXPECTED_ERROR',
+    detail: error instanceof Error ? error.message : undefined,
+  })
+}

@@ -115,7 +115,7 @@ flowchart TB
 
 | Container | Technology | Responsibilities | Contract / Interface |
 |---|---|---|---|
-| Web Frontend | Single-page web app (framework chosen in Sprint 3) | Renders the first-release screens from `docs/09-ui-ux.md`; attaches the Bearer JWT to write requests; shows `application/problem+json` errors to the user | Consumes `api/openapi.yaml` |
+| Web Frontend | Single-page web app: React + Vite, TypeScript (DD-05) | Renders the first-release screens from `docs/09-ui-ux.md`; attaches the Bearer JWT to write requests; shows `application/problem+json` errors to the user | Consumes `api/openapi.yaml` |
 | REST API | Java, Spring Boot | All domain rules: profile validation, OWNER-only mutations (403), vacancy and duplicate checks (409), sequential stages and share-only-when-`COMPLETED` (409) | Implements `api/openapi.yaml` (`/api/v1`) |
 | Database | Relational (PostgreSQL) | Persists tags, profiles, groups, members, projects, and media URLs; enforces uniqueness and foreign keys | JDBC, accessed only by the REST API |
 
@@ -166,6 +166,14 @@ Intentionally omitted. Issue #32 asks for Level 3 only if the assessment rubric 
 - **Rationale:** Constraints such as one member per role slot and one membership per user per group can be enforced by the database as well as by the service layer. ACID transactions stop two concurrent requests from filling the same vacancy or advancing the same project twice.
 - **Consequences:** The schema needs versioned migrations from Sprint 3 onward. Concurrency conflicts surface as `409 Conflict` responses rather than inconsistent data.
 - **NFRs:** NFR-R-01 (domain rules never allow invalid state; all 409 paths hold).
+
+### DD-05 Web Frontend Framework (Sprint 3, Issue #62)
+
+- **Context:** §3.2 left the frontend framework open until Sprint 3. The eight prototype screens in `docs/09-ui-ux.md` have to become one single-page app that several story owners extend in parallel, with its own lint and test steps for the Sprint 3 CI pipeline.
+- **Decision:** React with TypeScript, built and served with Vite, in `frontend/`. React Router maps one route to each prototype screen. Vitest and React Testing Library run the component tests, and ESLint lints the code. Styles are plain CSS ported from `docs/figma/src/styles.css`, with no UI kit or CSS framework.
+- **Rationale:** One page component per screen keeps story work separate. TypeScript types can mirror the schemas in `api/openapi.yaml` (DD-02). The Vite dev server forwards `/api` to the REST API on port 8080, so local development needs no CORS setup, and Vitest reuses the same Vite configuration. Keeping the prototype class names lets each screen start from its prototype HTML.
+- **Consequences:** CI needs Node.js 22.22+ or 24.15+ next to Java. TypeScript stays on 6.0 until typescript-eslint supports version 7. Screens call the API only through `frontend/src/api/`, which attaches the Bearer token to write requests and turns `application/problem+json` into a typed error. The dev sign-in helper uses the local JWT stub (DD-03); production builds leave it out unless they are built with `VITE_DEV_SIGN_IN=true`.
+- **NFRs:** NFR-M-02 (ESLint and component tests for the frontend), NFR-A-01 and NFR-A-02 (semantic HTML, labelled controls, visible keyboard focus), NFR-P-02 (minified production build from Vite).
 
 ## 5. UML Diagrams
 
