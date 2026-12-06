@@ -55,8 +55,14 @@ Both are read when the app is built, so set them before `npm run build`.
 
 The top bar shows a **Dev sign-in** button in `npm run dev`. It gets a test token from the
 backend's local JWT stub (`POST /api/v1/dev/token`, dev profile only) and keeps it in
-`sessionStorage` until **Sign out** or until the tab is closed. Each click signs in as a new random
-user. Production builds leave the button out unless `VITE_DEV_SIGN_IN=true` is set.
+`sessionStorage` until the token expires, you choose **Sign out**, or you close the tab. Each click
+signs in as a new random user. Production builds leave the button out unless `VITE_DEV_SIGN_IN=true`
+is set.
+
+**Course demo only.** `VITE_DEV_SIGN_IN=true` requires the backend's `dev` profile for demo sign-in.
+Anyone who can reach that backend can get a token for any user ID and act as that user, including
+as a group owner. Use this setup only for the course demo (#72) with demo data. For a real
+deployment, use the backend's `prod` profile and leave `VITE_DEV_SIGN_IN` unset.
 
 ## Screens and routes
 

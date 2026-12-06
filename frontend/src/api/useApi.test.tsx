@@ -18,7 +18,8 @@ beforeEach(() => {
 
 describe('useApi', () => {
   it('attaches the signed-in user token to write requests only', async () => {
-    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID }))
+    const expiresAt = new Date(Date.now() + 60_000).toISOString()
+    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
     fetchMock.mockImplementation(async () => jsonResponse({}))
     const { result } = renderHook(() => useApi(), { wrapper })
 

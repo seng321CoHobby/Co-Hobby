@@ -107,10 +107,23 @@ describe('apiRequest', () => {
     await expect(apiRequest('/tags')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
   })
 
+  it('returns the shared project from the share endpoint', async () => {
+    const project = {
+      id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+      groupId: 'a8bea085-e3d3-41c0-8261-ea01419d1a70',
+      title: 'First EP Recording',
+      progressStage: 'COMPLETED',
+      isShared: true,
+    }
+    fetchMock.mockResolvedValue(jsonResponse(project, 200))
+
+    await expect(apiRequest(`/projects/${project.id}/share`, { method: 'POST', token: 't' })).resolves.toEqual(project)
+  })
+
   it('returns undefined for 204 No Content', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
 
-    await expect(apiRequest('/projects/p1/share', { method: 'POST', token: 't' })).resolves.toBeUndefined()
+    await expect(apiRequest('/resource', { method: 'DELETE', token: 't' })).resolves.toBeUndefined()
   })
 })
 

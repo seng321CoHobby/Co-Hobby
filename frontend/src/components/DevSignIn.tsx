@@ -17,7 +17,7 @@ export default function DevSignIn() {
     setError(null)
     try {
       const token = await requestDevToken()
-      signIn(token.accessToken, token.userId)
+      signIn(token.accessToken, token.userId, token.expiresAt)
     } catch (caught) {
       setError(toApiError(caught))
     } finally {

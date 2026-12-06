@@ -5,7 +5,7 @@ export interface AuthState {
   token: string | null
   /** The signed-in user's ID (the token's `sub` claim), or null when signed out. */
   userId: string | null
-  signIn: (token: string, userId: string) => void
+  signIn: (token: string, userId: string, expiresAt: string) => void
   signOut: () => void
 }
 
