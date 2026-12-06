@@ -1,5 +1,6 @@
 package com.cohobby.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -102,8 +103,8 @@ class SecurityBoundaryMockMvcTest {
     void validDevTokenPassesTheBoundary() throws Exception {
         String token = issueToken();
 
-        // No controller implements /profiles yet, so passing authentication ends in a 404 Problem.
-        mockMvc.perform(post("/profiles").header("Authorization", "Bearer " + token)
+        // A path no story will ever add: passing authentication ends in a 404 Problem.
+        mockMvc.perform(post("/skeleton-test/unknown").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
@@ -113,12 +114,13 @@ class SecurityBoundaryMockMvcTest {
 
     @Test
     void publicOperationsNeedNoToken() throws Exception {
-        // getTags, listAvailableGroups and getSharedProjectsFeed skip authentication
-        // (404 until their stories add the controllers, but never 401).
+        // getTags, listAvailableGroups and getSharedProjectsFeed skip authentication. Only the
+        // absence of 401/403 is checked, so this keeps passing once their controllers exist.
         for (String path : new String[] {"/tags", "/groups", "/feed/projects"}) {
             mockMvc.perform(get(path))
-                    .andExpect(status().isNotFound())
-                    .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+                    .andExpect(result -> assertThat(result.getResponse().getStatus())
+                            .as("GET %s must not require a token", path)
+                            .isNotIn(401, 403));
         }
     }
 
