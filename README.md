@@ -45,6 +45,10 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 | 7 | Sprint 2 assessment checklist | [docs/10-sprint-2-assessment-checklist.md](docs/10-sprint-2-assessment-checklist.md) | [#24](https://github.com/seng321CoHobby/Co-Hobby/issues/24) |
 | 8 | Combined Sprint 2 submission report | [docs/seng_321_sprint_2_submission.md](docs/seng_321_sprint_2_submission.md) | [#36](https://github.com/seng321CoHobby/Co-Hobby/issues/36) |
 
+## Backend
+
+The Spring Boot REST API lives in [`backend/`](backend/). See [backend/README.md](backend/README.md) for how to build, test, run it locally, and get a development token.
+
 ## Project tracking
 
 - [Issues](https://github.com/seng321CoHobby/Co-Hobby/issues)
