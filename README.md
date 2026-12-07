@@ -49,6 +49,10 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 
 The Spring Boot REST API lives in [`backend/`](backend/). See [backend/README.md](backend/README.md) for how to build, test, run it locally, and get a development token.
 
+## Frontend
+
+The React web app lives in [`frontend/`](frontend/). See [frontend/README.md](frontend/README.md) for how to install, run, lint, test, and build it.
+
 ## Project tracking
 
 - [Issues](https://github.com/seng321CoHobby/Co-Hobby/issues)
