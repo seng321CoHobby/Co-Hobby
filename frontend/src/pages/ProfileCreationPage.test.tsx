@@ -223,4 +223,122 @@ describe('Profile Creation', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server')
     expect(screen.getByLabelText(/Primary category/)).toBeDisabled()
   })
+  it('clears the skill role and offers the new roles when the category changes', async () => {
+    mockApi()
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    const preview = screen.getByRole('region', { name: 'Profile preview' })
+    expect(within(preview).getByText('Drummer')).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText(/Primary category/), 'Short Film')
+
+    const roleSelect = screen.getByLabelText(/Skill role/)
+    expect(roleSelect).toHaveValue('')
+    expect(within(roleSelect).getAllByRole('option').map((option) => option.textContent))
+      .toEqual(['Select a role', 'Director'])
+    expect(within(preview).queryByText('Drummer')).not.toBeInTheDocument()
+    expect(within(preview).getByText('Short Film')).toBeInTheDocument()
+  })
+
+  it('shows the profile preview as the user types', async () => {
+    mockApi()
+    const user = await openSignedIn()
+
+    const preview = screen.getByRole('region', { name: 'Profile preview' })
+    expect(within(preview).getByText('Your name')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/Display name/), '  deniz   yılmaz kaya ')
+    await user.type(screen.getByLabelText(/^Bio/), 'Drums')
+    await user.type(screen.getByLabelText('Media link 1'), '  https://example.com/a  ')
+
+    expect(within(preview).getByText('DY')).toBeInTheDocument()
+    expect(within(preview).getByText('Drums')).toBeInTheDocument()
+    expect(within(preview).getByText('https://example.com/a')).toBeInTheDocument()
+  })
+
+  it('trims media links and leaves empty rows out of the request', async () => {
+    mockApi(() => jsonResponse({ id: 'p1', userId: USER_ID }, 201))
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await user.type(screen.getByLabelText('Media link 1'), '   ')
+    await user.click(screen.getByRole('button', { name: '+ Add another link' }))
+    await user.type(screen.getByLabelText('Media link 2'), '  https://example.com/b  ')
+    await user.click(screen.getByRole('button', { name: '+ Add another link' }))
+    await user.type(screen.getByLabelText('Media link 3'), 'HTTP://Example.com/C')
+    await submit(user)
+
+    await screen.findByRole('status')
+    expect(JSON.parse(profileRequests()[0][1]?.body as string).mediaUrls)
+      .toEqual(['https://example.com/b', 'HTTP://Example.com/C'])
+  })
+
+  it('sends one request while the first one is still running', async () => {
+    let answer: (response: Response) => void = () => {}
+    fetchMock.mockImplementation(async (url) => {
+      if (url === '/api/v1/tags') return jsonResponse(TAGS)
+      return new Promise<Response>((resolve) => { answer = resolve })
+    })
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await submit(user)
+    const busy = screen.getByRole('button', { name: 'Creating…' })
+    expect(busy).toBeDisabled()
+    await user.click(busy)
+
+    answer(jsonResponse({ id: 'p1', userId: USER_ID }, 201))
+    expect(await screen.findByRole('status')).toHaveTextContent('Profile created')
+    expect(profileRequests()).toHaveLength(1)
+  })
+
+  it('keeps the form when the server cannot be reached and lets the user try again', async () => {
+    let calls = 0
+    fetchMock.mockImplementation(async (url) => {
+      if (url === '/api/v1/tags') return jsonResponse(TAGS)
+      calls += 1
+      if (calls === 1) throw new TypeError('Failed to fetch')
+      return jsonResponse({ id: 'p1', userId: USER_ID }, 201)
+    })
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await submit(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server')
+    expect(screen.getByLabelText(/Display name/)).toHaveValue('Deniz Yılmaz')
+    expect(screen.getByLabelText(/Skill role/)).toHaveValue('Drummer')
+
+    await submit(user)
+    expect(await screen.findByRole('status')).toHaveTextContent('Profile created')
+    expect(screen.queryByText('Cannot reach the server')).not.toBeInTheDocument()
+  })
+
+  it('marks the skill role when the API says it is not in the category', async () => {
+    mockApi(problem(400, 'INVALID_INPUT', 'skillRole Drummer is not a role of the category Music.'))
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await submit(user)
+
+    await screen.findByRole('alert')
+    expect(screen.getByLabelText(/Skill role/)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByText('skillRole Drummer is not a role of the category Music.', { selector: '.field-error' }))
+      .toBeInTheDocument()
+  })
+
+  it('clears old field errors once the user fixes them', async () => {
+    mockApi(() => jsonResponse({ id: 'p1', userId: USER_ID }, 201))
+    const user = await openSignedIn()
+
+    await submit(user)
+    expect(screen.getByText('Enter your display name.')).toBeInTheDocument()
+
+    await fillRequired(user)
+    await submit(user)
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Profile created')
+    expect(screen.queryByText('Enter your display name.')).not.toBeInTheDocument()
+  })
 })
