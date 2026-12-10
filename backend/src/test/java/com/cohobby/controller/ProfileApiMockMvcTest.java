@@ -216,6 +216,59 @@ class ProfileApiMockMvcTest {
         verifyNoInteractions(profileService);
     }
 
+    @Test
+    void tooLongMediaUrlReturns400() throws Exception {
+        String url = "https://example.com/" + "a".repeat(2049 - "https://example.com/".length());
+        postProfile("""
+                {"displayName":"Alex","primaryCategory":"Music","skillRole":"Guitarist",
+                 "mediaUrls":["https://example.com/ok","%s"]}""".formatted(url))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
+                .andExpect(jsonPath("$.detail").value(containsString("mediaUrls[1] must be at most 2048 characters")));
+        verifyNoInteractions(profileService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"displayName\":\"Alex\",\"primaryCategory\":\"Music\",\"skillRole\":\"Guitarist\",\"mediaUrls\":{\"a\":1}}",
+            "{\"displayName\":[\"Alex\"],\"primaryCategory\":\"Music\",\"skillRole\":\"Guitarist\"}",
+            "[]"
+    })
+    void bodyOfTheWrongShapeReturns400(String body) throws Exception {
+        postProfile(body)
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+        verifyNoInteractions(profileService);
+    }
+
+    @Test
+    void createProfileWithAnEmptyBodyReturns400() throws Exception {
+        postProfile("")
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+        verifyNoInteractions(profileService);
+    }
+
+    @Test
+    void createProfileWithATokenWhoseSubjectIsNotAUuidReturns401() throws Exception {
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(devJwtProperties.issuer())
+                .subject("alex")
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(600))
+                .build();
+        String token = jwtEncoder
+                .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+                .getTokenValue();
+
+        mockMvc.perform(post("/profiles").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_PROFILE))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+        verifyNoInteractions(profileService);
+    }
+
     private ResultActions postProfile(String body) throws Exception {
         return mockMvc.perform(post("/profiles")
                 .with(jwt().jwt(token -> token.subject(USER_ID.toString())))
