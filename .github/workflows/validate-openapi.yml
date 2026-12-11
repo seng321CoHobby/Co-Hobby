@@ -15,10 +15,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
+      # Pinned so lint results do not change between runs (#63). 2.x needs Node 22.13+.
       - name: Install Redocly CLI
-        run: npm install -g @redocly/cli
+        run: npm install -g @redocly/cli@2.91.0
 
       - name: Lint OpenAPI Spec
         run: redocly lint api/openapi.yaml
