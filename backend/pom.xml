@@ -27,6 +27,8 @@
     <properties>
         <java.version>21</java.version>
         <jacoco.version>0.8.16</jacoco.version>
+        <!-- Coverage gate (#63): `mvn verify` fails below this overall line coverage. -->
+        <jacoco.line.minimum>0.50</jacoco.line.minimum>
     </properties>
 
     <dependencies>
@@ -118,7 +120,8 @@
                 </executions>
             </plugin>
 
-            <!-- Coverage: `mvn verify` writes target/site/jacoco/ (unit + integration tests merged). -->
+            <!-- Coverage: `mvn verify` writes target/site/jacoco/ (unit + integration tests merged)
+                 and fails below ${jacoco.line.minimum} line coverage. -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
@@ -164,6 +167,30 @@
                         <configuration>
                             <dataFile>${project.build.directory}/jacoco-merged.exec</dataFile>
                             <outputDirectory>${project.reporting.outputDirectory}/jacoco</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <!-- Runs after `report` in the verify phase. The service-layer target of 70%
+                         (NFR-M-02) is reported by CI and does not fail the build. -->
+                    <execution>
+                        <id>check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <dataFile>${project.build.directory}/jacoco-merged.exec</dataFile>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${jacoco.line.minimum}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
                         </configuration>
                     </execution>
                 </executions>
