@@ -2,10 +2,19 @@ package com.cohobby.dto;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import java.net.URI;
-import java.net.URISyntaxException;
+import java.util.regex.Pattern;
 
 public class HttpUrlValidator implements ConstraintValidator<HttpUrl, String> {
+
+    /**
+     * http(s)://, a non-empty host part, then no spaces or control characters. The same rule as
+     * isWebUrl in frontend/src/pages/ProfileCreationPage.tsx; keep the two in step. A regex rather
+     * than java.net.URI, which rejects working links such as IDN hosts (bücher.de) and hosts with
+     * an underscore.
+     */
+    private static final Pattern HTTP_URL = Pattern.compile(
+            "^https?://[^\\s\\p{Cntrl}/?#]+[^\\s\\p{Cntrl}]*$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
@@ -14,16 +23,6 @@ public class HttpUrlValidator implements ConstraintValidator<HttpUrl, String> {
 
     /** True for an http or https URL with a host. Also used by the profile service. */
     public static boolean isHttpUrl(String value) {
-        if (value == null) {
-            return false;
-        }
-        try {
-            URI uri = new URI(value);
-            String scheme = uri.getScheme();
-            return ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
-                    && uri.getHost() != null;
-        } catch (URISyntaxException ex) {
-            return false;
-        }
+        return value != null && HTTP_URL.matcher(value).matches();
     }
 }

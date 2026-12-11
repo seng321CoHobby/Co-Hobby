@@ -82,12 +82,13 @@ class ProfileApiMockMvcTest {
     }
 
     @Test
-    void getTagsWithAQueryParameterReturns400() throws Exception {
-        mockMvc.perform(get("/tags").param("category", "Music"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
-        verifyNoInteractions(tagService);
+    void getTagsIgnoresQueryParameters() throws Exception {
+        when(tagService.getTags())
+                .thenReturn(List.of(new TagCategoryResponse("Music", List.of("Guitarist"))));
+
+        mockMvc.perform(get("/tags").param("_", "1702300000"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].category").value("Music"));
     }
 
     @Test

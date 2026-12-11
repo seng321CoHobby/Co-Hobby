@@ -2,6 +2,7 @@ package com.cohobby.config;
 
 import com.cohobby.error.ProblemWriter;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +14,10 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
@@ -69,6 +74,29 @@ public class SecurityConfig {
                         .accessDeniedHandler(problemAccessDeniedHandler));
 
         return http.build();
+    }
+
+    /**
+     * Rejects a token whose {@code sub} is not a UUID with 401, so controllers can parse it safely.
+     * Spring Boot adds this bean to the decoder it builds from {@code issuer-uri} (prod);
+     * {@link DevJwtConfig} adds it to the dev decoder itself.
+     */
+    @Bean
+    OAuth2TokenValidator<Jwt> subjectIsUuidValidator() {
+        return subjectIsUuid();
+    }
+
+    /** User IDs in the contract are UUIDs, so the {@code sub} claim must be one. */
+    static OAuth2TokenValidator<Jwt> subjectIsUuid() {
+        OAuth2Error error = new OAuth2Error("invalid_token", "The sub claim must be a UUID", null);
+        return jwt -> {
+            try {
+                UUID.fromString(jwt.getSubject());
+                return OAuth2TokenValidatorResult.success();
+            } catch (IllegalArgumentException | NullPointerException ex) {
+                return OAuth2TokenValidatorResult.failure(error);
+            }
+        };
     }
 
     /** 401 as application/problem+json, for a missing, expired or invalid Bearer token. */

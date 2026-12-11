@@ -101,7 +101,7 @@ class ProfileServiceTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"youtube deniz kayit", "ftp://example.com/demo.mp4", "javascript:alert(1)",
-            "https:demo", "https://", "/relative/path"})
+            "https:demo", "https://", "/relative/path", "https://example.com/a b", "https://example.com/\u0000"})
     void invalidMediaUrlIsRejected(String url) {
         NewProfile request = new NewProfile("Deniz", null, "Music", "Drummer", Arrays.asList(url));
 
@@ -109,6 +109,19 @@ class ProfileServiceTest {
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageStartingWith("mediaUrls");
         verify(profileRepository, never()).saveAndFlush(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"https://bücher.de/portfolio", "https://my_band.example.com/", "https://example.com/a|b",
+            "HTTPS://Example.com"})
+    void workingLinksThatJavaUriRejectsAreAccepted(String url) {
+        musicDrummerExists();
+        when(profileRepository.saveAndFlush(any(Profile.class))).thenAnswer(call -> call.getArgument(0));
+
+        ProfileResponse response = profileService.createProfile(USER_ID,
+                new NewProfile("Deniz", null, "Music", "Drummer", List.of(url)));
+
+        assertThat(response.mediaUrls()).containsExactly(url);
     }
 
     @Test
