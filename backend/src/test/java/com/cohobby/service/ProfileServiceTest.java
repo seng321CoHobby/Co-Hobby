@@ -2,6 +2,7 @@ package com.cohobby.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -16,6 +17,7 @@ import com.cohobby.dto.ProfileResponse;
 import com.cohobby.error.BadRequestException;
 import com.cohobby.repository.ProfileRepository;
 import com.cohobby.repository.SkillRoleRepository;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -101,7 +103,7 @@ class ProfileServiceTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"youtube deniz kayit", "ftp://example.com/demo.mp4", "javascript:alert(1)",
-            "https:demo", "https://", "/relative/path"})
+            "https:demo", "https://", "/relative/path", "https://example.com/a b", "https://example.com/\u0000"})
     void invalidMediaUrlIsRejected(String url) {
         NewProfile request = new NewProfile("Deniz", null, "Music", "Drummer", Arrays.asList(url));
 
@@ -109,6 +111,29 @@ class ProfileServiceTest {
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageStartingWith("mediaUrls");
         verify(profileRepository, never()).saveAndFlush(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"https://bücher.de/portfolio", "https://my_band.example.com/", "https://example.com/a|b",
+            "HTTPS://Example.com"})
+    void workingLinksThatJavaUriRejectsAreAccepted(String url) {
+        musicDrummerExists();
+        when(profileRepository.saveAndFlush(any(Profile.class))).thenAnswer(call -> call.getArgument(0));
+
+        ProfileResponse response = profileService.createProfile(USER_ID,
+                new NewProfile("Deniz", null, "Music", "Drummer", List.of(url)));
+
+        assertThat(response.mediaUrls()).containsExactly(url);
+    }
+
+    @Test
+    void longInvalidLinkIsRejectedQuickly() {
+        NewProfile request = new NewProfile("Deniz", null, "Music", "Drummer",
+                List.of("https://" + "a".repeat(50_000) + " "));
+
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () ->
+                assertThatThrownBy(() -> profileService.createProfile(USER_ID, request))
+                        .isInstanceOf(BadRequestException.class));
     }
 
     @Test
