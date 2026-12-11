@@ -187,6 +187,26 @@ class GroupApiMockMvcTest {
         verifyNoInteractions(groupService);
     }
 
+    @Test
+    void tokenWhoseSubjectIsNotAUuidReturns401() throws Exception {
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(devJwtProperties.issuer())
+                .subject("alice")
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(60))
+                .build();
+        String token = jwtEncoder
+                .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+                .getTokenValue();
+
+        mockMvc.perform(post("/groups").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON).content(VALID_GROUP))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+        verifyNoInteractions(groupService);
+    }
+
     private ResultActions postGroup(String body) throws Exception {
         return mockMvc.perform(post("/groups")
                 .with(jwt().jwt(token -> token.subject(CREATOR_ID.toString())))
