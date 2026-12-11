@@ -21,7 +21,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Group creation (FR-2.1, UC-02). */
+/** Group creation (FR-2.1, UC-02) and group search (FR-2.2, UC-03). */
 @Service
 public class GroupService {
 
@@ -62,6 +62,24 @@ public class GroupService {
 
         // Flush now, so that a constraint violation is thrown here and not at commit.
         return toResponse(groupRepository.saveAndFlush(group));
+    }
+
+    /**
+     * The groups of a category that still have an open role, or only those with an open
+     * {@code seekingRole} vacancy when it is given (listAvailableGroups, public). A missing or
+     * unknown category, or a role that is not one of the category's roles, is a 400; no match
+     * is an empty list.
+     */
+    @Transactional(readOnly = true)
+    public List<GroupListingResponse> listAvailableGroups(String categoryName, String seekingRoleName) {
+        String name = required("category", categoryName);
+        TagCategory category = categoryRepository.findByName(name)
+                .orElseThrow(() -> new BadRequestException("category " + name + " is not a known category."));
+        SkillRole seekingRole = seekingRoleName == null || seekingRoleName.isBlank()
+                ? null : roleOf(category, "seekingRole", seekingRoleName.strip());
+        return groupRepository.findWithOpenRole(category, seekingRole).stream()
+                .map(GroupService::toResponse)
+                .toList();
     }
 
     /** The response for a group: the owner first, open roles in getTags order. */

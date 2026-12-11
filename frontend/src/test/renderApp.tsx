@@ -1,10 +1,13 @@
 import { render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, type InitialEntry } from 'react-router'
 import App from '../App.tsx'
 import { AuthProvider } from '../auth/AuthProvider.tsx'
 
-/** Renders the whole app at a given path, as the browser would after navigating there. */
-export function renderApp(path = '/') {
+/**
+ * Renders the whole app at a given path, as the browser would after navigating there. Pass
+ * `{ pathname, search, state }` to arrive with router state, as after clicking a Link.
+ */
+export function renderApp(path: InitialEntry = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider>

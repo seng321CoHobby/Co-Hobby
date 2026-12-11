@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.cohobby.domain.GroupMember;
@@ -27,6 +28,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -200,6 +203,74 @@ class GroupServiceTest {
         assertThat(response.members()).first()
                 .extracting(GroupMemberResponse::userId).isEqualTo(owner.getUserId());
         assertThat(response.neededRoles()).isEmpty();
+    }
+
+    // ---- listAvailableGroups (US-03) ----
+
+    @Test
+    void searchReturnsTheGroupsWithAnOpenSeekingRole() {
+        TagCategory music = music();
+        when(categoryRepository.findByName("Music")).thenReturn(Optional.of(music));
+        HobbyGroup group = new HobbyGroup("Ankara Indie Collective", null, music);
+        group.addOwner(CREATOR_ID, role(music, "Guitarist"));
+        group.addOpenRole(role(music, "Drummer"));
+        when(groupRepository.findWithOpenRole(music, role(music, "Drummer"))).thenReturn(List.of(group));
+
+        List<GroupListingResponse> result = groupService.listAvailableGroups(" Music ", " Drummer ");
+
+        assertThat(result).singleElement().satisfies(listing -> {
+            assertThat(listing.groupName()).isEqualTo("Ankara Indie Collective");
+            assertThat(listing.creatorSkillRole()).isEqualTo("Guitarist");
+            assertThat(listing.neededRoles()).containsExactly("Drummer");
+            assertThat(listing.members()).extracting(GroupMemberResponse::memberRole)
+                    .containsExactly(MemberRole.OWNER);
+        });
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "   "})
+    void searchWithoutASeekingRoleLooksForAnyOpenRole(String seekingRole) {
+        TagCategory music = music();
+        when(categoryRepository.findByName("Music")).thenReturn(Optional.of(music));
+        when(groupRepository.findWithOpenRole(music, null)).thenReturn(List.of());
+
+        assertThat(groupService.listAvailableGroups("Music", seekingRole)).isEmpty();
+        verify(groupRepository).findWithOpenRole(music, null);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "   "})
+    void searchWithoutACategoryIsRejected(String category) {
+        assertThatThrownBy(() -> groupService.listAvailableGroups(category, "Drummer"))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("category is required");
+        verifyNoInteractions(categoryRepository, groupRepository);
+    }
+
+    @Test
+    void searchInAnUnknownCategoryIsRejected() {
+        when(categoryRepository.findByName("Painting")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> groupService.listAvailableGroups("Painting", null))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("category Painting is not a known category.");
+        verifyNoInteractions(groupRepository);
+    }
+
+    @Test
+    void searchForARoleOfAnotherCategoryIsRejected() {
+        musicExists();
+
+        assertThatThrownBy(() -> groupService.listAvailableGroups("Music", "Director"))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("seekingRole: Director is not a role of the category Music.");
+        verifyNoInteractions(groupRepository);
+    }
+
+    private static SkillRole role(TagCategory category, String name) {
+        return category.getRoles().stream().filter(role -> role.getName().equals(name)).findFirst().orElseThrow();
     }
 
     private void musicExists() {
