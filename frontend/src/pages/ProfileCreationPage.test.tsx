@@ -223,4 +223,30 @@ describe('Profile Creation', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server')
     expect(screen.getByLabelText(/Primary category/)).toBeDisabled()
   })
+
+  it('loads the tags again when the user presses Try again', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    mockApi()
+    const expiresAt = new Date(Date.now() + 60_000).toISOString()
+    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+    const user = userEvent.setup()
+    renderApp('/profile/new')
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('option', { name: 'Music' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Primary category/)).toBeEnabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('accepts links with an international host or an underscore', async () => {
+    mockApi(() => jsonResponse({ id: 'a8bea085-e3d3-41c0-8261-ea01419d1a70', userId: USER_ID }, 201))
+    const user = await openSignedIn()
+    await fillRequired(user)
+    await user.type(screen.getByLabelText('Media link 1'), 'https://bücher.de/my_band')
+
+    await submit(user)
+
+    expect(profileRequests()).toHaveLength(1)
+  })
 })

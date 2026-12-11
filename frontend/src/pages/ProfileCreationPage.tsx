@@ -43,8 +43,9 @@ type FieldErrors = Record<string, string>
 
 const URL_HINT = 'Enter a full URL starting with https:// or http://'
 
+/** Same rule as HttpUrlValidator on the server; keep the two in step. */
 function isWebUrl(value: string) {
-  return /^https?:\/\/[^\s/?#]+\S*$/i.test(value)
+  return /^https?:\/\/[^\s\p{Cc}/?#]+[^\s\p{Cc}]*$/iu.test(value)
 }
 
 function initials(name: string) {
@@ -72,7 +73,7 @@ function fieldErrorsFrom(detail: string, sentLinks: LinkRow[]): FieldErrors {
 function ProfileForm() {
   const api = useApi()
   const { signOut } = useAuth()
-  const { tags, error: tagsError } = useTags()
+  const { tags, error: tagsError, retry: retryTags } = useTags()
   const [displayName, setDisplayName] = useState('')
   const [category, setCategory] = useState('')
   const [skillRole, setSkillRole] = useState('')
@@ -177,7 +178,12 @@ function ProfileForm() {
         ) : (
           <form onSubmit={handleSubmit} noValidate>
             {error && <div className="form-alert"><ProblemAlert error={error} /></div>}
-            {tagsError && <div className="form-alert"><ProblemAlert error={tagsError} /></div>}
+            {tagsError && (
+              <div className="form-alert">
+                <ProblemAlert error={tagsError} />
+                <button type="button" className="btn link" onClick={retryTags}>Try again</button>
+              </div>
+            )}
 
             <div className="field">
               <label htmlFor="displayName">Display name <span className="req" aria-hidden="true">*</span></label>
