@@ -10,10 +10,11 @@ public class HttpUrlValidator implements ConstraintValidator<HttpUrl, String> {
      * http(s)://, a non-empty host part, then no spaces or control characters. The same rule as
      * isWebUrl in frontend/src/pages/ProfileCreationPage.tsx; keep the two in step. A regex rather
      * than java.net.URI, which rejects working links such as IDN hosts (bücher.de) and hosts with
-     * an underscore.
+     * an underscore. The host part is one character followed by the rest, because two adjacent
+     * loops over the same characters take quadratic time on a long link that does not match.
      */
     private static final Pattern HTTP_URL = Pattern.compile(
-            "^https?://[^\\s\\p{Cntrl}/?#]+[^\\s\\p{Cntrl}]*$",
+            "^https?://[^\\s\\p{Cntrl}/?#][^\\s\\p{Cntrl}]*$",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
 
     @Override

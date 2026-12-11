@@ -45,7 +45,7 @@ const URL_HINT = 'Enter a full URL starting with https:// or http://'
 
 /** Same rule as HttpUrlValidator on the server; keep the two in step. */
 function isWebUrl(value: string) {
-  return /^https?:\/\/[^\s\p{Cc}/?#]+[^\s\p{Cc}]*$/iu.test(value)
+  return /^https?:\/\/[^\s\p{Cc}/?#][^\s\p{Cc}]*$/iu.test(value)
 }
 
 function initials(name: string) {

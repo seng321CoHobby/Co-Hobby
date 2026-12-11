@@ -2,6 +2,7 @@ package com.cohobby.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -16,6 +17,7 @@ import com.cohobby.dto.ProfileResponse;
 import com.cohobby.error.BadRequestException;
 import com.cohobby.repository.ProfileRepository;
 import com.cohobby.repository.SkillRoleRepository;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -122,6 +124,16 @@ class ProfileServiceTest {
                 new NewProfile("Deniz", null, "Music", "Drummer", List.of(url)));
 
         assertThat(response.mediaUrls()).containsExactly(url);
+    }
+
+    @Test
+    void longInvalidLinkIsRejectedQuickly() {
+        NewProfile request = new NewProfile("Deniz", null, "Music", "Drummer",
+                List.of("https://" + "a".repeat(50_000) + " "));
+
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () ->
+                assertThatThrownBy(() -> profileService.createProfile(USER_ID, request))
+                        .isInstanceOf(BadRequestException.class));
     }
 
     @Test
