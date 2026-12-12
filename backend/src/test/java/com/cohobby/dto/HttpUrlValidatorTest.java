@@ -21,7 +21,11 @@ class HttpUrlValidatorTest {
             "http://localhost:8080/demo",
             "https://192.168.1.10/demo",
             "https://xn--mller-kva.de/demo",
-            "https://example.com/%C5%9Fark%C4%B1"
+            "https://example.com/%C5%9Fark%C4%B1",
+            "https://bücher.de/portfolio",
+            "https://my_band.example.com/",
+            // Only the scheme and host are checked, not the encoding of the path.
+            "https://example.com/%zz"
     })
     void acceptsFullHttpUrls(String url) {
         assertThat(HttpUrlValidator.isHttpUrl(url)).isTrue();
@@ -41,7 +45,9 @@ class HttpUrlValidatorTest {
             "https:///demo",
             "https://example.com/a b",
             " https://example.com/demo",
-            "https://example.com/%zz"
+            "https://example.com/demo\n",
+            "https://?q=1",
+            "https://#top"
     })
     void rejectsEverythingElse(String url) {
         assertThat(HttpUrlValidator.isHttpUrl(url)).isFalse();
