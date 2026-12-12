@@ -52,6 +52,10 @@ public class GroupRoleSlot {
         return id;
     }
 
+    public HobbyGroup getGroup() {
+        return group;
+    }
+
     public SkillRole getSkillRole() {
         return skillRole;
     }
@@ -62,5 +66,13 @@ public class GroupRoleSlot {
 
     public boolean isOpen() {
         return member == null;
+    }
+
+    /** Fills this vacancy with the given member. The caller checks first that it is open. */
+    void fill(GroupMember newMember) {
+        if (!isOpen()) {
+            throw new IllegalStateException("Role slot " + id + " is already filled");
+        }
+        this.member = newMember;
     }
 }
