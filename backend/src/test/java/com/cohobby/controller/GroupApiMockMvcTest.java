@@ -20,6 +20,7 @@ import com.cohobby.dto.GroupMemberResponse;
 import com.cohobby.dto.NewGroupListing;
 import com.cohobby.error.BadRequestException;
 import com.cohobby.error.ProblemWriter;
+import com.cohobby.service.GroupMembershipService;
 import com.cohobby.service.GroupService;
 import java.time.Instant;
 import java.util.List;
@@ -60,6 +61,9 @@ class GroupApiMockMvcTest {
 
     @MockitoBean
     private GroupService groupService;
+
+    @MockitoBean
+    private GroupMembershipService membershipService;
 
     @Autowired
     private JwtEncoder jwtEncoder;
