@@ -19,3 +19,14 @@ export interface GroupListingResponse extends NewGroupListing {
   id: string
   members: GroupMember[]
 }
+
+/** The AddMemberRequest schema in api/openapi.yaml. */
+export interface AddMemberRequest {
+  userId: string
+  skillRole: string
+}
+
+/** Router state that carries a group to Screen 05, since the API has no GET for one group. */
+export interface GroupState {
+  group?: GroupListingResponse
+}
