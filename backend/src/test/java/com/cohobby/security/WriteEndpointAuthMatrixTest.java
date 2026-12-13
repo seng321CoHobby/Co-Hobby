@@ -6,11 +6,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cohobby.config.DevJwtConfig;
 import com.cohobby.config.DevJwtProperties;
-import com.cohobby.config.SecurityConfig;
-import com.cohobby.error.ProblemWriter;
-import com.cohobby.service.DevTokenService;
+import com.cohobby.support.AllControllersWebMvcTest;
 import com.cohobby.support.OpenApiContract;
 import com.cohobby.support.OpenApiContract.Operation;
 import com.cohobby.support.TestTokens;
@@ -23,12 +20,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -39,9 +33,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * test. The 403 part (OWNER-only operations, NFR-S-02) needs the group and project data of
  * US-04 to US-07 and is added with them.
  */
-@WebMvcTest
-@Import({SecurityConfig.class, DevJwtConfig.class, DevTokenService.class, ProblemWriter.class})
-@ActiveProfiles("dev")
+@AllControllersWebMvcTest
 class WriteEndpointAuthMatrixTest {
 
     /** An invalid way to call a secured operation and the 401 code it must produce. */

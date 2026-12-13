@@ -6,15 +6,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cohobby.config.DevJwtConfig;
 import com.cohobby.config.DevJwtProperties;
-import com.cohobby.config.SecurityConfig;
 import com.cohobby.dto.ProblemResponse;
 import com.cohobby.error.BadRequestException;
 import com.cohobby.error.ConflictException;
 import com.cohobby.error.GlobalExceptionHandler;
-import com.cohobby.error.ProblemWriter;
-import com.cohobby.service.DevTokenService;
+import com.cohobby.support.AllControllersWebMvcTest;
 import com.cohobby.support.ProblemAssertions;
 import com.cohobby.support.TestTokens;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,14 +21,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 
@@ -41,9 +35,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
  * serialized with the application's ObjectMapper. Story tests use ProblemAssertions.problem(code)
  * for their own 400/403/404/409 cases.
  */
-@WebMvcTest
-@Import({SecurityConfig.class, DevJwtConfig.class, DevTokenService.class, ProblemWriter.class})
-@ActiveProfiles("dev")
+@AllControllersWebMvcTest
 class ProblemSchemaContractTest {
 
     @Autowired
