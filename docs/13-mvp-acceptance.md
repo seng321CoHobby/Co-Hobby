@@ -156,6 +156,17 @@ calls passed.
 The walk-through was repeated end to end on the final check, from Dev sign-in and profile creation
 to the shared project on the feed after signing out, with no problem.
 
+**Live demo (#72), read-only check on 2026-12-13, after #94 and #96 were merged.** Only requests
+that change nothing were sent, so the shared demo data stayed as it is:
+
+| Check | Result |
+|---|---|
+| <https://cohobby-web.onrender.com> (and `http://`, which redirects to `https://`) | ✅ 200 |
+| `GET /tags`, `GET /feed/projects`, `GET /groups?category=Music` | ✅ 200, with the seed data |
+| `GET /groups` without `category`; `GET /feed/projects?limit=-1` | ✅ 400 `application/problem+json` |
+| `POST /profiles` without a token | ✅ 401 |
+| Feed and group search in the browser | ✅ The web app loads the data from the API |
+
 ## 5. Failures, follow-ups and known limitations
 
 **Earlier runs on 2026-12-13.** The first run (`develop` `b0051aa` with the open PRs #82–#88): US-01
@@ -185,21 +196,33 @@ minutes).
 
 ## 6. Demo script (5 minutes)
 
-**Setup (before the demo):** the deployed app (#72), or the local setup in §2. Two browser windows:
-window A for the group owner and window B, in a private window, for the drummer. Each signs in with
-**Dev sign-in**, so each gets its own user.
+**Setup (before the demo):** the live demo at <https://cohobby-web.onrender.com> (#72).
+
+- **Wake it up 2–3 minutes before.** Render's free plan puts the API to sleep when nobody uses it,
+  and the first request can then take up to a minute. Open the site and
+  <https://cohobby-api.onrender.com/api/v1/tags> once, and wait until both answer.
+- **Two browser windows:** window A for the group owner and window B, a private window, for the
+  drummer. Each one clicks **Demo sign-in** (in the top bar), so each gets its own new test user.
+  On a local `npm run dev` the same button is called **Dev sign-in**.
+- **Seed data is already there:** the feed shows the shared short film "Last Bus Home", and the
+  search for Music shows the groups "Garage Riffs" and "Lo-fi Sessions". The demo uses them to show
+  a lived-in app, and creates its own group for the steps that need an owner.
+- The demo database is shared, so groups from earlier rehearsals stay. Use a new group name for
+  each run (for example "Demo Garage Band 2") so the right one is easy to find.
 
 | Time | Step | Screen | What to say and show | API operation |
 |---|---|---|---|---|
-| 0:00–0:30 | 1. The problem | 01 Feed | Solo hobbyists can't find groups that need their skill, and groups lose momentum. Co-Hobby matches by category and open role, and tracks projects through milestones. | — |
+| 0:00–0:30 | 1. The problem | 01 Feed | Solo hobbyists can't find groups that need their skill, and groups lose momentum. Co-Hobby matches by category and open role, and tracks projects through milestones. Point at "Last Bus Home" in the feed: a group that finished and shared its project. | `getSharedProjectsFeed` |
 | 0:30–1:15 | 2. Create profiles | 02 Profile Creation | Window A: "Alex Rivera", Music / Guitarist, one media link. Window B: "Sam Drum", Music / Drummer. Copy Sam's user ID from the confirmation. | `getTags`, `createProfile` |
 | 1:15–2:00 | 3. Create a group | 08 Create Group | Window A: "Demo Garage Band", Music, creator role Guitarist, needs Drummer and Vocalist. Alex becomes the OWNER. | `createGroup` |
-| 2:00–2:45 | 4. Find the group | 03 Group Search → 04 Group Detail | Window B: search Music + Drummer with no sign-in needed. Open the group: "2 of 3 roles open". Sam sees their user ID to send to the owner. | `listAvailableGroups` |
+| 2:00–2:45 | 4. Find the group | 03 Group Search → 04 Group Detail | Window B: search Music + Drummer with no sign-in needed. The results also list the seeded "Garage Riffs", which needs a Drummer too. Open the demo group: "2 of 3 roles open". Sam sees their user ID to send to the owner. | `listAvailableGroups` |
 | 2:45–3:30 | 5. Fill the role | 05 Member Assignment | Window A: paste Sam's ID and assign them as Drummer. The Drummer option is now "Just filled" and can't be picked again (the API would answer 409 `ROLE_SLOT_FULL`). Window B: search Drummer again, and the group is gone. | `addGroupMember` |
 | 3:30–4:30 | 6. Run the project | 06 Milestones | Window A: start "First EP" in PLANNING, advance to WEEK_1, WEEK_2, COMPLETED. Point out that only the next stage is offered, so a stage can't be skipped or undone. | `createProject`, `updateProjectProgress` |
 | 4:30–5:00 | 7. Share and browse | 07 Share Project → 01 Feed | Window A: share the completed project. Window B: open the public feed without signing in and find "First EP". | `shareProject`, `getSharedProjectsFeed` |
 
-Fallback: if the deployment is not reachable, run the demo on the local setup in §2.
+Fallback: if the live demo does not wake up, run the same script locally with `docker compose up --build`
+from the repository root and open <http://localhost:3000> (see `README.md`, "Run locally"). It uses the
+same seed data and the same **Demo sign-in** button.
 
 ## 7. Traceability
 
