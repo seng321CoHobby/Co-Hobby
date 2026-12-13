@@ -1,5 +1,7 @@
 # Co-Hobby
 
+[![CI](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml?query=branch%3Adevelop)
+
 **Course:** SENG 321  
 **Team Number:** 19  
 **Project Name:** Co-Hobby
