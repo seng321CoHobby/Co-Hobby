@@ -28,7 +28,7 @@
 
 Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull request yet
 
-Status snapshot: 2026-12-13, first part of the QA-03 sweep, on `develop` at `5368956`. The rows that depend on the deployment (#72), the release (#74) and the report (#75) are checked after them.
+Status snapshot: 2026-12-13, first part of the QA-03 sweep, on `develop` at `5368956`; the deployment rows were added at `a9cd344`. The rows that depend on the release (#74) and the report (#75) are checked after them.
 
 ### D1 — MVP core functionality (US-01 to US-07)
 
@@ -44,7 +44,7 @@ Status snapshot: 2026-12-13, first part of the QA-03 sweep, on `develop` at `536
 | D1.6 | US-06: sequential stage transitions `PLANNING → WEEK_1 → WEEK_2 → COMPLETED`; skipped or backward stages return `409`. | `ProjectApiMockMvcTest`, `ProgressStageTest`, `MilestonesPage.test.tsx` | #69 / [PR #88](https://github.com/seng321CoHobby/Co-Hobby/pull/88) | @sengProje64 / @Bruhun | ✅ | [x] |
 | D1.7 | US-07: owner shares a `COMPLETED` project (`409` otherwise); public `GET /feed/projects` needs no token. | `ProjectApiMockMvcTest`, `ShareProjectPage.test.tsx`, `FeedPage.test.tsx` | #70 / [PR #91](https://github.com/seng321CoHobby/Co-Hobby/pull/91) | @xa1res / @beyazitKRGL | ✅ | [x] |
 | D1.8 | Every US-01 to US-07 acceptance criterion passes on the running MVP, and a 5-minute demo script exists. | [`13-mvp-acceptance.md`](13-mvp-acceptance.md) | #73 / [PR #89](https://github.com/seng321CoHobby/Co-Hobby/pull/89), [PR #93](https://github.com/seng321CoHobby/Co-Hobby/pull/93) | @beyazitKRGL / @yigitozkaya07 | ✅ | [x] |
-| D1.9 | The MVP is deployed over HTTPS with demo seed data, and the working-system link is in `README.md`. | Live demo link, `README.md` "Live demo" | #72 / [PR #94](https://github.com/seng321CoHobby/Co-Hobby/pull/94) | @Bruhun / @sengProje64 | 🟡 | [ ] |
+| D1.9 | The MVP is deployed over HTTPS with demo seed data, and the working-system link is in `README.md`. | <https://cohobby-web.onrender.com>, `README.md` "Live demo" | #72 / [PR #94](https://github.com/seng321CoHobby/Co-Hobby/pull/94), [PR #96](https://github.com/seng321CoHobby/Co-Hobby/pull/96) | @Bruhun / @sengProje64 | ✅ | [x] |
 
 ### D2 — CI pipeline (GitHub Actions)
 
@@ -99,14 +99,14 @@ The assignment grades the six points below. Each one points to the rows above th
 | ID | Check | How to verify | Status | QA |
 |---|---|---|---|---|
 | P1 | Repository history stays intact: no force-push, history rewrite or squash on `main` or `develop`. The release PR uses a merge commit. | Commit graph; compare `sprint-2` with `main` | ✅ so far: no force-push to `main` or `develop`, and `sprint-2` is in the history of `main` | [ ] |
-| P2 | Every Sprint 3 pull request targets `develop` (the release PR targets `main`), references its issue (`Refs #N`) and has at least one approval before merge. | Closed PR list from #77 on | ✅ so far: PRs #77–#93 all have an issue reference and an approval | [ ] |
+| P2 | Every Sprint 3 pull request targets `develop` (the release PR targets `main`), references its issue (`Refs #N`) and has at least one approval before merge. | Closed PR list from #77 on | ✅ so far: PRs #77–#96 all have an issue reference and an approval | [ ] |
 | P3 | Commits follow Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `ci:`, …) and reference the issue. | `git log origin/main..origin/develop` | ✅ so far: all 34 non-merge commits since the last release | [ ] |
 | P4 | CI is green on every story PR before merge, and the latest run on `main` is green after the release. | Actions tab | 🟡 CI exists since PR #82. PRs #79, #81 and #86 were merged without a CI run; `develop` with their changes is green | [ ] |
 | P5 | Every Sprint 3 issue (#60–#76) has the `sprint-3` label, an area label, the `Sprint 3` milestone, one Responsible owner and one Reviewer. | Issue list filtered by milestone | ✅ checked 2026-12-13 | [x] |
 | P6 | Every commit author email is linked to the member's GitHub account. | Commit list on GitHub | ✅ so far: every commit since the last release | [ ] |
-| P7 | No secrets are committed; deployment secrets live in the host's environment settings (NFR-S-04). | Repository search, #72 PR | 🟡 nothing found in `develop` on 2026-12-13; PR #94 (deployment) still to be checked | [ ] |
+| P7 | No secrets are committed; deployment secrets live in the host's environment settings (NFR-S-04). | Repository search, #72 PR | ✅ so far: no real secret in `develop` at `a9cd344`. Render generates the JWT secret; the passwords in the compose files are for local use only | [ ] |
 | P8 | The release follows this order: all Sprint 3 PRs merged into `develop` with CI green, then the reviewed release PR to `main`, then CI green on `main`, then the `sprint-3` tag and GitHub Release, then the final links in the report. | #74, #75 | 🔴 | [ ] |
-| P9 | Every Sprint 3 issue is closed after its evidence is merged, or explicitly carried over to Sprint 4. | Issue list after the release | 🟡 open: #63, #67, #72, #74, #75, #76 | [ ] |
+| P9 | Every Sprint 3 issue is closed after its evidence is merged, or explicitly carried over to Sprint 4. | Issue list after the release | 🟡 open on 2026-12-13: #63, #72, #74, #75, #76 | [ ] |
 
 ## 6. Mid-Sprint Check (2026-12-10)
 
@@ -156,7 +156,7 @@ PRs are counted up to #93. OPS-05 (#63) was planned for @sengProje64; @yigitozka
 | 3 | US-02 to US-06 PRs (#65–#69) | Story owners | 12-12 | ✅ |
 | 4 | US-07 PR (#70) | @xa1res / @beyazitKRGL | 12-12 | ✅ |
 | 5 | Test suite and `docs/12-test-report.md` (#71) | @yigitozkaya07 / @sengProje64 | 12-12 | ✅ |
-| 6 | Deployment and live demo link (#72) | @Bruhun / @sengProje64 | 12-12 | 🟡 PR #94 |
+| 6 | Deployment and live demo link (#72) | @Bruhun / @sengProje64 | 12-12 | ✅ |
 | 7 | MVP acceptance and demo script (#73) | @beyazitKRGL / @yigitozkaya07 | 12-13 | ✅ |
 | 8 | Release PR, `sprint-3` tag and GitHub Release (#74) | @sengProje64, @xa1res / @Bruhun | 12-13 | 🔴 |
 | 9 | Submission report, `CONTRIBUTIONS.md`, README (#75) | @xa1res, @yigitozkaya07 / @Bruhun | 12-14 | 🔴 |
@@ -169,5 +169,5 @@ PRs are counted up to #93. OPS-05 (#63) was planned for @sengProje64; @yigitozka
 |---|---|---|---|
 | Q1 | No status check is required on `develop` or `main` (D2.5), so a PR can be merged while CI is red. | Add `backend` and `frontend` to both rulesets. | Organisation admin |
 | Q2 | The `lint` job only runs when `api/openapi.yaml` changes. If it were a required check, every other PR would wait for a check that never starts. | Do not make `lint` required, or first remove the `paths` filter from `validate-openapi.yml`. | @yigitozkaya07 |
-| Q3 | The code of #67 is merged, but the issue is still open (P9). | Close it. | @Bruhun |
-| Q4 | PRs #82–#84 and #89–#93 have no `sprint-3` label or milestone, unlike the other Sprint 3 PRs. | Add them, so that the PR list can be filtered for the report. | PR authors |
+| Q3 | The code of #67 was merged, but the issue was still open (P9). | Done: closed on 2026-12-13. | @Bruhun |
+| Q4 | PRs #91, #94 and #96 have no `sprint-3` label or milestone, unlike the other Sprint 3 PRs. | Add them, so that the PR list can be filtered for the report. | PR authors |

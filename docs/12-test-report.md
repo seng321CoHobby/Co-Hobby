@@ -4,7 +4,7 @@
 **Team:** 19
 **Project:** Co-Hobby
 **Sprint:** 3
-**Status:** Figures of 2026-12-13, with all stories (US-01 to US-07) on `develop` at `c3bbba7`. Authored by @yigitozkaya07 (Issue #71, QA-02); reviewer @sengProje64. If application code or tests change before the release (#74), §1, §3 and §4 need an update from the release CI run.
+**Status:** Figures of 2026-12-13, with all stories (US-01 to US-07) and the deployment (#72) on `develop` at `a9cd344`. Authored by @yigitozkaya07 (Issue #71, QA-02); reviewer @sengProje64. If application code or tests change before the release (#74), §1, §3 and §4 need an update from the release CI run.
 
 ## 1. Summary
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | Backend line coverage, overall | **94.1%** (512/544) | 50% (assignment minimum, build gate) |
 | Backend line coverage, `com.cohobby.service` | **100.0%** (207/207) | 70% (NFR-M-02, reported) |
-| Frontend line coverage | **97.24%** | no gate |
+| Frontend line coverage | **97.25%** | no gate |
 | Backend tests | 342 pass, 0 skipped, 0 fail | 0 failures |
 | Frontend tests | 141 pass, 0 fail | 0 failures |
 
@@ -62,9 +62,9 @@ The build fails below 50% overall (`jacoco.line.minimum` in `backend/pom.xml`). 
 figure below 70% only raises a warning.
 
 **Where the figures come from.** They were measured locally with `./mvnw -B clean verify` and
-`npm test -- --coverage` on `develop` at `c3bbba7`. The CI run of that commit is green, has the
+`npm test -- --coverage` on `develop` at `a9cd344`. The CI run of that commit is green, has the
 same test counts and frontend coverage, and passed the backend coverage gate:
-[run 49150962996](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49150962996). Its
+[run 49160236232](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49160236232). Its
 artifacts `backend-coverage-report` (JaCoCo), `backend-test-reports` and `frontend-coverage-report`
 hold the full reports.
 
@@ -99,4 +99,4 @@ Docker is available, so there they always run.
 - On 2026-12-13 one local frontend run had 10 failing tests. The same code passed in CI and in 9
   repeated local runs, also under CPU load and after a clean install. The cause is not known.
 - The backend CI job failed twice on `develop` before any test started, because the runner could not
-  download Maven. The run linked in §4 passed on its second attempt.
+  download Maven. Running the job again was enough.
