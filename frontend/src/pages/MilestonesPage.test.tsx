@@ -249,3 +249,33 @@ describe('Milestones: advance stages (US-06)', () => {
     expect(screen.queryByRole('button', { name: /Advance to/ })).not.toBeInTheDocument()
   })
 })
+
+describe('Milestones: share action (US-07)', () => {
+  function rememberProject(progressStage: string, isShared = false) {
+    localStorage.setItem(`cohobby.project.${GROUP_ID}`, JSON.stringify({ ...CREATED, progressStage, isShared }))
+  }
+
+  it('links to the share screen in every stage, so the 409 rule stays visible', () => {
+    signIn()
+    rememberProject('WEEK_1')
+    openMilestones()
+
+    expect(screen.getByRole('link', { name: 'Share project' })).toHaveAttribute('href', `/projects/${PROJECT_ID}/share`)
+  })
+
+  it('shows a shared project as shared instead of offering the link', () => {
+    signIn()
+    rememberProject('COMPLETED', true)
+    openMilestones()
+
+    expect(screen.getByText('Shared on the feed')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Share project' })).not.toBeInTheDocument()
+  })
+
+  it('does not offer sharing to a signed-out visitor', () => {
+    rememberProject('COMPLETED')
+    openMilestones()
+
+    expect(screen.queryByRole('link', { name: 'Share project' })).not.toBeInTheDocument()
+  })
+})

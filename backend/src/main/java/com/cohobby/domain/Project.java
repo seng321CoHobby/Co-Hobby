@@ -76,6 +76,23 @@ public class Project {
         this.updatedAt = Instant.now();
     }
 
+    /**
+     * Publishes the project to the public feed. Callers check that the project is COMPLETED first
+     * and answer 409; this guard only stops a caller that forgot to. Sharing again keeps the first
+     * shared time, so the feed order does not change.
+     */
+    public void share() {
+        if (progressStage != ProgressStage.COMPLETED) {
+            throw new IllegalStateException("Cannot share a project in " + progressStage);
+        }
+        if (shared) {
+            return;
+        }
+        this.shared = true;
+        this.sharedAt = Instant.now();
+        this.updatedAt = this.sharedAt;
+    }
+
     public UUID getId() {
         return id;
     }

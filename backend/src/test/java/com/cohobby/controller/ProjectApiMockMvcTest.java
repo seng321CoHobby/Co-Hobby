@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -22,6 +23,7 @@ import com.cohobby.error.ForbiddenException;
 import com.cohobby.error.NotFoundException;
 import com.cohobby.error.ProblemWriter;
 import com.cohobby.service.ProjectService;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,7 +37,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** createProject and updateProjectProgress over HTTP: status codes and bodies from api/openapi.yaml. */
+/**
+ * createProject, updateProjectProgress, shareProject and getSharedProjectsFeed over HTTP: status
+ * codes and bodies from api/openapi.yaml.
+ */
 @WebMvcTest(ProjectController.class)
 @Import({SecurityConfig.class, DevJwtConfig.class, ProblemWriter.class})
 @ActiveProfiles("dev")
@@ -249,6 +254,121 @@ class ProjectApiMockMvcTest {
                 .andExpect(jsonPath("$.code").value("STAGE_NOT_SEQUENTIAL"))
                 .andExpect(jsonPath("$.detail").value(
                         "This project is in PLANNING; it can only advance to WEEK_1, not to WEEK_2."));
+    }
+
+    // ---- shareProject: POST /projects/{projectId}/share (US-07) ----
+
+    @Test
+    void sharingACompletedProjectReturns200() throws Exception {
+        when(projectService.shareProject(OWNER_ID, PROJECT_ID)).thenReturn(new ProjectResponse(
+                PROJECT_ID, GROUP_ID, "First EP Recording", "Four tracks.", ProgressStage.COMPLETED, true));
+
+        shareProject(PROJECT_ID.toString())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(PROJECT_ID.toString()))
+                .andExpect(jsonPath("$.progressStage").value("COMPLETED"))
+                .andExpect(jsonPath("$.isShared").value(true))
+                .andExpect(jsonPath("$.shared").doesNotExist());
+    }
+
+    @Test
+    void shareWithoutATokenReturns401() throws Exception {
+        mockMvc.perform(post("/projects/" + PROJECT_ID + "/share"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+        verifyNoInteractions(projectService);
+    }
+
+    @Test
+    void shareWithAnInvalidTokenReturns401() throws Exception {
+        mockMvc.perform(post("/projects/" + PROJECT_ID + "/share").header("Authorization", "Bearer not-a-jwt"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+        verifyNoInteractions(projectService);
+    }
+
+    @Test
+    void nonOwnerSharingReturns403() throws Exception {
+        when(projectService.shareProject(OWNER_ID, PROJECT_ID)).thenThrow(
+                new ForbiddenException("Only the Project Owner of this group can share the project."));
+
+        shareProject(PROJECT_ID.toString())
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    }
+
+    @Test
+    void sharingAnUnknownProjectReturns404() throws Exception {
+        when(projectService.shareProject(OWNER_ID, PROJECT_ID)).thenThrow(
+                new NotFoundException("Project " + PROJECT_ID + " does not exist."));
+
+        shareProject(PROJECT_ID.toString())
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    }
+
+    @Test
+    void sharingAProjectThatIsNotCompletedReturns409Problem() throws Exception {
+        when(projectService.shareProject(OWNER_ID, PROJECT_ID)).thenThrow(
+                new ConflictException("Project is not COMPLETED", "PROJECT_NOT_COMPLETED",
+                        "Finish all milestones before sharing. Current stage: WEEK_2."));
+
+        shareProject(PROJECT_ID.toString())
+                .andExpect(status().isConflict())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Project is not COMPLETED"))
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.code").value("PROJECT_NOT_COMPLETED"))
+                .andExpect(jsonPath("$.detail").value("Finish all milestones before sharing. Current stage: WEEK_2."));
+    }
+
+    @Test
+    void shareWithAProjectIdThatIsNotAUuidReturns400() throws Exception {
+        shareProject("not-a-uuid")
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+        verifyNoInteractions(projectService);
+    }
+
+    // ---- getSharedProjectsFeed: GET /feed/projects (US-07), public ----
+
+    @Test
+    void feedReturns200WithoutAToken() throws Exception {
+        when(projectService.getSharedProjectsFeed()).thenReturn(List.of(
+                new ProjectResponse(PROJECT_ID, GROUP_ID, "First EP Recording", "Four tracks.",
+                        ProgressStage.COMPLETED, true)));
+
+        mockMvc.perform(get("/feed/projects"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("First EP Recording"))
+                .andExpect(jsonPath("$[0].progressStage").value("COMPLETED"))
+                .andExpect(jsonPath("$[0].isShared").value(true));
+    }
+
+    @Test
+    void emptyFeedReturns200WithAnEmptyArray() throws Exception {
+        when(projectService.getSharedProjectsFeed()).thenReturn(List.of());
+
+        mockMvc.perform(get("/feed/projects"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void feedWithAQueryParameterReturns400() throws Exception {
+        mockMvc.perform(get("/feed/projects").param("page", "x"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
+                .andExpect(jsonPath("$.detail").value("The feed takes no query parameters."));
+        verifyNoInteractions(projectService);
+    }
+
+    private ResultActions shareProject(String projectId) throws Exception {
+        return mockMvc.perform(post("/projects/" + projectId + "/share")
+                .with(jwt().jwt(token -> token.subject(OWNER_ID.toString()))));
     }
 
     private ResultActions patchProgress(String projectId, String body) throws Exception {

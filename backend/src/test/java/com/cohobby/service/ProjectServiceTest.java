@@ -19,12 +19,15 @@ import com.cohobby.error.ForbiddenException;
 import com.cohobby.error.NotFoundException;
 import com.cohobby.repository.HobbyGroupRepository;
 import com.cohobby.repository.ProjectRepository;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -152,6 +155,101 @@ class ProjectServiceTest {
         assertThatThrownBy(() -> projectService.updateProgress(OWNER_ID, PROJECT_ID, ProgressStage.WEEK_1))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("Project " + PROJECT_ID + " does not exist.");
+    }
+
+    // ---- shareProject and getSharedProjectsFeed (US-07) ----
+
+    @Test
+    void ownerSharesACompletedProject() {
+        Project project = projectIn(ProgressStage.COMPLETED);
+        when(projectRepository.saveAndFlush(project)).thenReturn(project);
+
+        ProjectResponse response = projectService.shareProject(OWNER_ID, PROJECT_ID);
+
+        assertThat(response.isShared()).isTrue();
+        assertThat(response.progressStage()).isEqualTo(ProgressStage.COMPLETED);
+        assertThat(project.isShared()).isTrue();
+        assertThat(project.getSharedAt()).isNotNull();
+    }
+
+    @Test
+    void sharingAgainKeepsTheFirstSharedTime() {
+        Project project = projectIn(ProgressStage.COMPLETED);
+        when(projectRepository.saveAndFlush(project)).thenReturn(project);
+        projectService.shareProject(OWNER_ID, PROJECT_ID);
+        Instant firstSharedAt = project.getSharedAt();
+
+        ProjectResponse response = projectService.shareProject(OWNER_ID, PROJECT_ID);
+
+        assertThat(response.isShared()).isTrue();
+        assertThat(project.getSharedAt()).isEqualTo(firstSharedAt);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ProgressStage.class, names = {"PLANNING", "WEEK_1", "WEEK_2"})
+    void projectThatIsNotCompletedGets409(ProgressStage stage) {
+        Project project = projectIn(stage);
+
+        assertThatThrownBy(() -> projectService.shareProject(OWNER_ID, PROJECT_ID))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("Finish all milestones before sharing. Current stage: " + stage + ".")
+                .extracting("code").isEqualTo("PROJECT_NOT_COMPLETED");
+        assertThat(project.isShared()).isFalse();
+        assertThat(project.getSharedAt()).isNull();
+        verify(projectRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void callerWhoIsNotTheOwnerCannotShare() {
+        Project project = projectIn(ProgressStage.COMPLETED);
+
+        assertThatThrownBy(() -> projectService.shareProject(OTHER_USER_ID, PROJECT_ID))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessage("Only the Project Owner of this group can share the project.");
+        assertThat(project.isShared()).isFalse();
+        verify(projectRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void sharingAnUnknownProjectGets404() {
+        when(projectRepository.findByIdForUpdate(PROJECT_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> projectService.shareProject(OWNER_ID, PROJECT_ID))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("Project " + PROJECT_ID + " does not exist.");
+    }
+
+    @Test
+    void feedListsSharedProjectsInTheRepositoryOrder() {
+        Project newer = sharedProject("Son Vapur");
+        Project older = sharedProject("First EP Recording");
+        when(projectRepository.findSharedFeed()).thenReturn(List.of(newer, older));
+
+        List<ProjectResponse> feed = projectService.getSharedProjectsFeed();
+
+        assertThat(feed).extracting(ProjectResponse::title).containsExactly("Son Vapur", "First EP Recording");
+        assertThat(feed).allSatisfy(item -> {
+            assertThat(item.isShared()).isTrue();
+            assertThat(item.progressStage()).isEqualTo(ProgressStage.COMPLETED);
+        });
+    }
+
+    @Test
+    void feedIsEmptyWhenNothingIsShared() {
+        when(projectRepository.findSharedFeed()).thenReturn(List.of());
+
+        assertThat(projectService.getSharedProjectsFeed()).isEmpty();
+    }
+
+    /** A COMPLETED and shared project of an owned group. */
+    private static Project sharedProject(String title) {
+        Project project = new Project(ownedGroup(), title, null);
+        for (ProgressStage step = ProgressStage.PLANNING; step != ProgressStage.COMPLETED;
+                step = step.next().orElseThrow()) {
+            project.advanceTo(step.next().orElseThrow());
+        }
+        project.share();
+        return project;
     }
 
     /** A project of an owned group, already moved to the given stage, returned by the locking lookup. */
