@@ -23,8 +23,8 @@ sequenceDiagram
             alt Requester is not the OWNER of the project's group
                 API-->>PO: 403 Forbidden
             else Requester is OWNER
-                alt progressStage not in enum or payload invalid
-                    API-->>PO: 400 Bad Request (INVALID_INPUT)
+                alt progressStage missing, not in enum, or payload invalid
+                    API-->>PO: 400 Bad Request (INVALID_INPUT if missing,<br/>MALFORMED_BODY if not a known stage)
                 else Valid enum value
                     API->>API: is requested stage exactly the next stage after current?
                     alt Stage skipped or moved backward

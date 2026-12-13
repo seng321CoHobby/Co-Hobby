@@ -124,7 +124,7 @@ Each requirement maps to exactly one user story. No scope is added beyond the se
 |---|---|---|---|
 | FR-2.1 | The system shall allow a creator to create a group with open roles. | US-02 | A request with `groupName`, `category`, `creatorSkillRole` and at least one entry in `neededRoles` returns 201 and the creator is the OWNER; a missing field or empty `neededRoles` returns 400; no token returns 401. |
 | FR-2.2 | The system shall allow searching groups by category and role. | US-03 | `GET /groups` with the required `category` and optional `seekingRole` returns 200 with the matching open groups, or an empty list when none match, without authentication; a missing `category` returns 400. |
-| FR-2.3 | The system shall allow the Project Owner to assign a member to an open role. | US-04 | The OWNER submits `userId` and `skillRole` and receives 200 with the updated group, in which the user is a MEMBER; a non-owner gets 403; an unknown group or user gets 404; a duplicate member or a filled role gets 409 (ROLE_SLOT_FULL). |
+| FR-2.3 | The system shall allow the Project Owner to assign a member to an open role. | US-04 | The OWNER submits `userId` and `skillRole` and receives 200 with the updated group, in which the user is a MEMBER; a non-owner gets 403; an unknown group or user gets 404; a duplicate member gets 409 (ALREADY_MEMBER) and a filled role gets 409 (ROLE_SLOT_FULL). |
 
 ### 3.3 Epic 3 — Project Execution and Showcase
 
@@ -230,7 +230,7 @@ Each use case below lists its actors, preconditions, main flow, alternate/error 
   - E1: Missing or invalid authentication → 401.
   - E2: Requester is not OWNER → 403.
   - E3: Unknown group or user ID → 404.
-  - E4: Duplicate member or role already filled → 409 (ROLE_SLOT_FULL).
+  - E4: User is already a member of the group → 409 (ALREADY_MEMBER); role already filled → 409 (ROLE_SLOT_FULL).
   - E5: Invalid or incomplete request body (e.g. userId or skillRole is missing) → 400.
 - **Postconditions:** Role vacancy is filled; group contains the new MEMBER.
 
@@ -297,7 +297,7 @@ Every endpoint is listed with its operationId and its representative success and
 
 - **Success (200 or 201):** the created or updated resource as a `ProfileResponse`, `GroupListingResponse` or `ProjectResponse`; `getTags` returns an array of `TagCategory`.
 - **400:** a `Problem` with code `INVALID_INPUT`, e.g. detail "Required field skillRole is missing."
-- **409 on `addGroupMember`:** a `Problem` with title "Role Vacancy Full" and code `ROLE_SLOT_FULL`, e.g. "The Drummer vacancy has already been filled."
+- **409 on `addGroupMember`:** a `Problem` with title "Role Vacancy Full" and code `ROLE_SLOT_FULL`, e.g. "The Drummer vacancy has already been filled."; for a duplicate member, title "Already a Member" and code `ALREADY_MEMBER`.
 
 ## 7. Non-Functional Requirements
 

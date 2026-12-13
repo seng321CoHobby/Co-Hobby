@@ -1,0 +1,17 @@
+/* Screen 03 only; shared classes are in styles/app.css. Every rule starts with
+   .group-search-page, so it cannot change another screen once the CSS is bundled. */
+.group-search-page .form-alert { margin-bottom: 12px; }
+.group-search-page .search-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: end; }
+.group-search-page .search-row .field-error { position: absolute; }
+.group-search-page .search-row > div { position: relative; }
+.group-search-page .results { margin-top: 32px; }
+.group-search-page .results-status { margin-top: 24px; }
+.group-search-page .results-head { padding-bottom: 12px; }
+.group-search-page .results-head h2 { font-size: 18px; }
+.group-search-page .li h3 { font-size: 15px; }
+.group-search-page .item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: right; }
+.group-search-page .empty-actions { justify-content: center; margin-top: 12px; }
+@media (max-width: 640px) {
+  .group-search-page .search-row { grid-template-columns: 1fr; }
+  .group-search-page .search-row .field-error { position: static; }
+}
