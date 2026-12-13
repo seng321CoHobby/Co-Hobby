@@ -153,5 +153,5 @@ Controllers never touch repositories, and services never return entities to cont
 | `group_role_slot` | Needed roles (open while `member_id` is null) | one slot per role per group; one member per slot |
 | `project` | Projects and milestones | valid stage; only `COMPLETED` projects can be shared |
 
-The tag seed data (the predefined categories and roles) is left to US-01. Add schema changes as
-new files (`V2__...sql`, `V3__...sql`); never edit a migration that is already on `develop`.
+`V2__seed_tags.sql` seeds the predefined categories and roles (US-01). Add schema changes as
+new files (`V3__...sql`, `V4__...sql`); never edit a migration that is already on `develop`.

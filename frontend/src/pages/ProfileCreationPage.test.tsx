@@ -1,0 +1,252 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
+
+const TAGS = [
+  { category: 'Music', roles: ['Guitarist', 'Drummer'] },
+  { category: 'Short Film', roles: ['Director'] },
+]
+
+const fetchMock = vi.fn<typeof fetch>()
+
+/** Answers getTags with TAGS and createProfile with the given response. */
+function mockApi(createProfile?: () => Response) {
+  fetchMock.mockImplementation(async (url) => {
+    if (url === '/api/v1/tags') return jsonResponse(TAGS)
+    if (url === '/api/v1/profiles' && createProfile) return createProfile()
+    throw new Error(`unexpected request: ${String(url)}`)
+  })
+}
+
+function problem(status: number, code: string, detail: string, title = 'Invalid Request') {
+  return () => jsonResponse({ title, status, code, detail }, status, 'application/problem+json')
+}
+
+function profileRequests() {
+  return fetchMock.mock.calls.filter(([url]) => url === '/api/v1/profiles')
+}
+
+async function openSignedIn() {
+  const expiresAt = new Date(Date.now() + 60_000).toISOString()
+  sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+  const user = userEvent.setup()
+  renderApp('/profile/new')
+  await screen.findByRole('option', { name: 'Music' })
+  return user
+}
+
+async function fillRequired(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText(/Display name/), 'Deniz Yılmaz')
+  await user.selectOptions(screen.getByLabelText(/Primary category/), 'Music')
+  await user.selectOptions(screen.getByLabelText(/Skill role/), 'Drummer')
+}
+
+const submit = (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole('button', { name: 'Create profile' }))
+
+beforeEach(() => {
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+describe('Profile Creation', () => {
+  it('asks a signed-out visitor to sign in instead of showing the form', () => {
+    renderApp('/profile/new')
+
+    expect(screen.getByText('Sign in required')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Create profile' })).not.toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('offers the roles of the selected category', async () => {
+    mockApi()
+    const user = await openSignedIn()
+    const role = screen.getByLabelText(/Skill role/)
+    expect(role).toBeDisabled()
+
+    await user.selectOptions(screen.getByLabelText(/Primary category/), 'Music')
+    expect(within(role).getByRole('option', { name: 'Drummer' })).toBeInTheDocument()
+    await user.selectOptions(role, 'Drummer')
+
+    await user.selectOptions(screen.getByLabelText(/Primary category/), 'Short Film')
+    expect(role).toHaveValue('')
+    expect(within(role).getByRole('option', { name: 'Director' })).toBeInTheDocument()
+    expect(within(role).queryByRole('option', { name: 'Drummer' })).not.toBeInTheDocument()
+  })
+
+  it('creates the profile and shows the user ID to share', async () => {
+    mockApi(() => jsonResponse({ id: 'p1', userId: USER_ID }, 201))
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await user.type(screen.getByLabelText(/^Bio/), '  Drummer in Ankara.  ')
+    await user.type(screen.getByLabelText('Media link 1'), 'https://example.com/drum-demo.mp4')
+    await user.click(screen.getByRole('button', { name: '+ Add another link' }))
+    await submit(user)
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Profile created')
+    const [, init] = profileRequests()[0]
+    expect(init?.method).toBe('POST')
+    expect(init?.headers).toHaveProperty('Authorization', 'Bearer dev-token')
+    expect(JSON.parse(init?.body as string)).toEqual({
+      displayName: 'Deniz Yılmaz',
+      primaryCategory: 'Music',
+      skillRole: 'Drummer',
+      bio: 'Drummer in Ankara.',
+      mediaUrls: ['https://example.com/drum-demo.mp4'],
+    })
+    expect(screen.getByText(USER_ID)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Copy' }))
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument()
+    await expect(navigator.clipboard.readText()).resolves.toBe(USER_ID)
+  })
+
+  it('leaves optional fields out of the request when they are empty', async () => {
+    mockApi(() => jsonResponse({ id: 'p1', userId: USER_ID }, 201))
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await submit(user)
+
+    await screen.findByRole('status')
+    expect(JSON.parse(profileRequests()[0][1]?.body as string)).toEqual({
+      displayName: 'Deniz Yılmaz', primaryCategory: 'Music', skillRole: 'Drummer',
+    })
+  })
+
+  it('points out missing required fields without calling the API', async () => {
+    mockApi()
+    const user = await openSignedIn()
+
+    await submit(user)
+
+    expect(screen.getByText('Enter your display name.')).toBeInTheDocument()
+    expect(screen.getByText('Choose a category.')).toBeInTheDocument()
+    expect(screen.getByText('Choose a skill role.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Display name/)).toHaveAttribute('aria-invalid', 'true')
+    expect(profileRequests()).toHaveLength(0)
+  })
+
+  it.each(['youtube deniz kayit', 'ftp://example.com/demo.mp4', 'https://'])(
+    'rejects the media link "%s" before sending it', async (link) => {
+      mockApi()
+      const user = await openSignedIn()
+
+      await fillRequired(user)
+      await user.type(screen.getByLabelText('Media link 1'), link)
+      await submit(user)
+
+      expect(screen.getByLabelText('Media link 1')).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByText('Enter a full URL starting with https:// or http://')).toBeInTheDocument()
+      expect(profileRequests()).toHaveLength(0)
+    })
+
+  it('rejects a media link that is listed twice', async () => {
+    mockApi()
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await user.type(screen.getByLabelText('Media link 1'), 'https://example.com/a')
+    await user.click(screen.getByRole('button', { name: '+ Add another link' }))
+    await user.type(screen.getByLabelText('Media link 2'), 'https://example.com/a')
+    await submit(user)
+
+    expect(screen.getByText('This link is already in the list.')).toBeInTheDocument()
+    expect(profileRequests()).toHaveLength(0)
+  })
+
+  it('removes a media link and always keeps one row', async () => {
+    mockApi()
+    const user = await openSignedIn()
+
+    await user.type(screen.getByLabelText('Media link 1'), 'https://example.com/a')
+    await user.click(screen.getByRole('button', { name: '+ Add another link' }))
+    await user.type(screen.getByLabelText('Media link 2'), 'https://example.com/b')
+    await user.click(screen.getByRole('button', { name: 'Remove media link 1' }))
+
+    expect(screen.getByLabelText('Media link 1')).toHaveValue('https://example.com/b')
+    expect(screen.queryByLabelText('Media link 2')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '+ Add another link' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Remove media link 1' }))
+    expect(screen.getByLabelText('Media link 1')).toHaveValue('')
+    expect(screen.getByRole('button', { name: '+ Add another link' })).toHaveFocus()
+  })
+
+  it('shows a 400 Problem and marks the fields it names', async () => {
+    mockApi(problem(400, 'INVALID_INPUT', 'displayName is required; mediaUrls[0] must be a full http or https URL'))
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    // The first row stays empty, so the API's mediaUrls[0] is the second row.
+    await user.click(screen.getByRole('button', { name: '+ Add another link' }))
+    await user.type(screen.getByLabelText('Media link 2'), 'https://example.com/a')
+    await submit(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('400 · INVALID_INPUT')
+    expect(screen.getByLabelText(/Display name/)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Media link 2')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Media link 1')).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('tells the user when they already have a profile', async () => {
+    mockApi(problem(400, 'PROFILE_EXISTS', 'You already have a profile.', 'Profile Already Exists'))
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await submit(user)
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('You already have a profile.')
+    expect(screen.getByLabelText(/Display name/)).toHaveValue('Deniz Yılmaz')
+  })
+
+  it('goes back to the sign-in notice on 401', async () => {
+    mockApi(problem(401, 'INVALID_TOKEN', 'The Bearer token is invalid or has expired.', 'Unauthorized'))
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await submit(user)
+
+    expect(await screen.findByText('Sign in required')).toBeInTheDocument()
+    expect(sessionStorage.getItem('cohobby.session')).toBeNull()
+  })
+
+  it('shows an error when the tags cannot be loaded', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    const expiresAt = new Date(Date.now() + 60_000).toISOString()
+    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+
+    renderApp('/profile/new')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server')
+    expect(screen.getByLabelText(/Primary category/)).toBeDisabled()
+  })
+
+  it('loads the tags again when the user presses Try again', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    mockApi()
+    const expiresAt = new Date(Date.now() + 60_000).toISOString()
+    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+    const user = userEvent.setup()
+    renderApp('/profile/new')
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('option', { name: 'Music' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Primary category/)).toBeEnabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('accepts links with an international host or an underscore', async () => {
+    mockApi(() => jsonResponse({ id: 'a8bea085-e3d3-41c0-8261-ea01419d1a70', userId: USER_ID }, 201))
+    const user = await openSignedIn()
+    await fillRequired(user)
+    await user.type(screen.getByLabelText('Media link 1'), 'https://bücher.de/my_band')
+
+    await submit(user)
+
+    expect(profileRequests()).toHaveLength(1)
+  })
+})
