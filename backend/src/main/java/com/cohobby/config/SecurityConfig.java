@@ -51,7 +51,7 @@ public class SecurityConfig {
                                             Environment environment,
                                             AuthenticationEntryPoint problemAuthenticationEntryPoint,
                                             AccessDeniedHandler problemAccessDeniedHandler) throws Exception {
-        boolean devProfile = environment.acceptsProfiles(Profiles.of("dev"));
+        boolean devProfile = environment.acceptsProfiles(Profiles.of("dev | demo"));
 
         http
                 .csrf(csrf -> csrf.disable())

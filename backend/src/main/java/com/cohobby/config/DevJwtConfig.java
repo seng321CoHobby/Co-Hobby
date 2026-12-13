@@ -17,13 +17,14 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 /**
- * Local JWT stub (DD-03), active only with the {@code dev} profile. It signs test tokens with a
- * shared HMAC key and validates Bearer tokens with the same key, so the API keeps the same
- * boundary as with the external identity provider. It must never be enabled in a deployed
- * environment: the {@code prod} profile does not load this class.
+ * Local JWT stub (DD-03), active with the {@code dev} profile and the {@code demo} profile. It signs
+ * test tokens with a shared HMAC key and validates Bearer tokens with the same key, so the API keeps
+ * the same boundary as with the external identity provider. The {@code demo} profile is only for the
+ * public course demo, where the stub is the labelled "Demo sign-in" (issue #72); the {@code prod}
+ * profile never loads this class.
  */
 @Configuration
-@Profile("dev")
+@Profile({"dev", "demo"})
 @EnableConfigurationProperties(DevJwtProperties.class)
 public class DevJwtConfig {
 
