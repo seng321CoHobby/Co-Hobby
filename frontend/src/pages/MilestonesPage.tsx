@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
 import { toApiError, type ApiError } from '../api/client.ts'
-import { loadProject, saveProject, STAGES, type NewProject, type ProjectResponse } from '../api/projects.ts'
+import {
+  forgetProject, loadProject, saveProject, STAGES, type NewProject, type ProgressStage, type ProjectResponse,
+} from '../api/projects.ts'
 import { useApi } from '../api/useApi.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import ProblemAlert from '../components/ProblemAlert.tsx'
@@ -17,10 +19,18 @@ export default function MilestonesPage() {
 
 function Milestones({ groupId, signedIn }: { groupId: string; signedIn: boolean }) {
   const [project, setProject] = useState<ProjectResponse | null>(() => loadProject(groupId))
+  const [notice, setNotice] = useState<ApiError | null>(null)
 
-  function created(next: ProjectResponse) {
+  function changed(next: ProjectResponse) {
     saveProject(next)
     setProject(next)
+  }
+
+  /** The remembered project no longer exists on the server: start again from the empty state. */
+  function gone(error: ApiError) {
+    forgetProject(groupId)
+    setProject(null)
+    setNotice(error)
   }
 
   return (
@@ -40,11 +50,12 @@ function Milestones({ groupId, signedIn }: { groupId: string; signedIn: boolean 
 
       <div className="two">
         <section>
-          <Board project={project} />
+          {notice && <div className="form-alert"><ProblemAlert error={notice} /></div>}
+          <Board project={project} signedIn={signedIn} onAdvanced={changed} onGone={gone} />
         </section>
         <aside>
           {!project && (
-            signedIn ? <StartProjectForm groupId={groupId} onCreated={created} /> : (
+            signedIn ? <StartProjectForm groupId={groupId} onCreated={(next) => { setNotice(null); changed(next) }} /> : (
               <div className="alert info">
                 <b>Sign in required</b>
                 Sign in as the group's owner to start the project.
@@ -59,8 +70,15 @@ function Milestones({ groupId, signedIn }: { groupId: string; signedIn: boolean 
 
 const STAGE_NOTES: Record<string, string> = { COMPLETED: 'Unlocks sharing' }
 
+interface BoardProps {
+  project: ProjectResponse | null
+  signedIn: boolean
+  onAdvanced: (project: ProjectResponse) => void
+  onGone: (error: ApiError) => void
+}
+
 /** The four stages; before the project exists every stage is still ahead. */
-function Board({ project }: { project: ProjectResponse | null }) {
+function Board({ project, signedIn, onAdvanced, onGone }: BoardProps) {
   const current = project ? STAGES.indexOf(project.progressStage) : -1
   return (
     <div className="panel white board">
@@ -78,11 +96,70 @@ function Board({ project }: { project: ProjectResponse | null }) {
           )
         })}
       </ol>
-      <p className="hint board-note">
-        {project
-          ? 'Stages move forward one step at a time. Skipping or going back is not allowed.'
-          : 'No project yet. The group owner starts it in PLANNING.'}
-      </p>
+      {project ? (
+        <AdvanceStage key={project.progressStage} project={project} signedIn={signedIn}
+          onAdvanced={onAdvanced} onGone={onGone} />
+      ) : (
+        <p className="hint board-note">No project yet. The group owner starts it in PLANNING.</p>
+      )}
+    </div>
+  )
+}
+
+/** The next stage, or null when the project is COMPLETED (terminal). */
+function nextStage(stage: ProgressStage): ProgressStage | null {
+  return STAGES[STAGES.indexOf(stage) + 1] ?? null
+}
+
+/** US-06: the UI offers only the next stage, as the prototype notes say. */
+function AdvanceStage({ project, signedIn, onAdvanced, onGone }: BoardProps & { project: ProjectResponse }) {
+  const api = useApi()
+  const { signOut } = useAuth()
+  const [error, setError] = useState<ApiError | null>(null)
+  const [busy, setBusy] = useState(false)
+  const next = nextStage(project.progressStage)
+
+  async function advance() {
+    if (!next) return
+    setError(null)
+    setBusy(true)
+    try {
+      onAdvanced(await api.patch<ProjectResponse>(`/projects/${project.id}/progress`, { progressStage: next }))
+    } catch (caught) {
+      const apiError = toApiError(caught)
+      setBusy(false)
+      if (apiError.status === 401) {
+        signOut()
+      } else if (apiError.status === 404) {
+        onGone(apiError)
+      } else {
+        setError(apiError)
+      }
+    }
+  }
+
+  return (
+    <div className="board-note">
+      <div className="advance">
+        <p className="hint">
+          {next
+            ? 'Stages move forward one step at a time. Skipping or going back is not allowed.'
+            : 'The project is COMPLETED. It can now be shared to the public feed.'}
+        </p>
+        {next && signedIn && (
+          <button type="button" className="btn primary" disabled={busy} onClick={advance}>
+            {busy ? 'Saving…' : `Advance to ${next}`}
+          </button>
+        )}
+      </div>
+      {error && (
+        <div className="form-alert">
+          <ProblemAlert error={error} />
+          {error.status === 409 && (
+            <p className="hint">The stage shown here may be out of date, for example after a change in another tab.</p>
+          )}
+        </div>
+      )}
     </div>
   )
 }

@@ -2,9 +2,11 @@ package com.cohobby.service;
 
 import com.cohobby.domain.HobbyGroup;
 import com.cohobby.domain.MemberRole;
+import com.cohobby.domain.ProgressStage;
 import com.cohobby.domain.Project;
 import com.cohobby.dto.NewProject;
 import com.cohobby.dto.ProjectResponse;
+import com.cohobby.error.ConflictException;
 import com.cohobby.error.ForbiddenException;
 import com.cohobby.error.NotFoundException;
 import com.cohobby.repository.HobbyGroupRepository;
@@ -13,7 +15,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Group projects (FR-3.1, UC-05): createProject (US-05). */
+/** Group projects (FR-3.1, FR-3.2, UC-05): createProject (US-05) and updateProjectProgress (US-06). */
 @Service
 public class ProjectService {
 
@@ -38,6 +40,31 @@ public class ProjectService {
         String description = request.description() == null || request.description().isBlank()
                 ? null : request.description().strip();
         Project project = new Project(group, request.title().strip(), description);
+        return toResponse(projectRepository.saveAndFlush(project));
+    }
+
+    /**
+     * Advances a project to the next stage (docs/diagrams/uml-seq-progress.md). The project row
+     * stays locked until the transaction ends, so two concurrent requests from the same stage
+     * cannot both succeed (NFR-R-01). Unknown project: 404; caller not the OWNER: 403; any stage
+     * other than the next one (same, skipped, backward, or after COMPLETED): 409.
+     */
+    @Transactional
+    public ProjectResponse updateProgress(UUID callerId, UUID projectId, ProgressStage target) {
+        Project project = projectRepository.findByIdForUpdate(projectId)
+                .orElseThrow(() -> new NotFoundException("Project " + projectId + " does not exist."));
+        requireOwner(project.getGroup(), callerId,
+                "Only the Project Owner of this group can advance the project progress stage.");
+
+        ProgressStage current = project.getProgressStage();
+        if (!current.canAdvanceTo(target)) {
+            String detail = current.next()
+                    .map(next -> "This project is in " + current + "; it can only advance to " + next
+                            + ", not to " + target + ".")
+                    .orElse("This project is already COMPLETED; it has no next stage.");
+            throw new ConflictException("Stage Skipped or Moved Backward", "STAGE_NOT_SEQUENTIAL", detail);
+        }
+        project.advanceTo(target);
         return toResponse(projectRepository.saveAndFlush(project));
     }
 
