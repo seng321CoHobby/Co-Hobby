@@ -28,44 +28,44 @@
 
 Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull request yet
 
-Status snapshot: 2026-12-10.
+Status snapshot: 2026-12-13, first part of the QA-03 sweep, on `develop` at `5368956`. The rows that depend on the deployment (#72), the release (#74) and the report (#75) are checked after them.
 
 ### D1 — MVP core functionality (US-01 to US-07)
 
 | ID | Check | Evidence | Issue / PR | Owner / Reviewer | Status | QA |
 |---|---|---|---|---|---|---|
-| D1.0a | Spring Boot backend skeleton: layered packages, Flyway schema, `Problem` error handler, local JWT stub, `/api/v1`, JaCoCo report from `mvn verify`. | `backend/`, `backend/README.md` | #61 / PR #77 | @Bruhun / @bakicanerdogan | ✅ | [ ] |
-| D1.0b | React web frontend skeleton with one route per Figma screen and the dev sign-in. | `frontend/`, `frontend/README.md` | #62 / PR #78 | @bakicanerdogan / @Bruhun | ✅ | [ ] |
-| D1.1 | US-01: public `GET /tags` and `POST /profiles` with the profile creation screen. | MockMvc + component tests | #64 / PR #79 | @bakicanerdogan / @yigitozkaya07 | 🟡 | [ ] |
-| D1.2 | US-02: `POST /groups` creates a group with the creator as `OWNER` and open `neededRoles`. | MockMvc + component tests | #65 | @beyazitKRGL / @Bruhun | 🔴 | [ ] |
-| D1.3 | US-03: public group search by `category` and `seekingRole`. | MockMvc + component tests | #66 | @yigitozkaya07 / @beyazitKRGL | 🔴 | [ ] |
-| D1.4 | US-04: owner-only member assignment with the `ROLE_SLOT_FULL` and duplicate `409` guards. | MockMvc + component tests | #67 | @Bruhun / @bakicanerdogan | 🔴 | [ ] |
-| D1.5 | US-05: `POST /projects` starts a project in `PLANNING` with `isShared: false`, owner only. | MockMvc + component tests | #68 | @sengProje64 / @xa1res | 🔴 | [ ] |
-| D1.6 | US-06: sequential stage transitions `PLANNING → WEEK_1 → WEEK_2 → COMPLETED`; skipped or backward stages return `409`. | MockMvc + component tests | #69 | @sengProje64 / @Bruhun | 🔴 | [ ] |
-| D1.7 | US-07: owner shares a `COMPLETED` project (`409` otherwise); public `GET /feed/projects` needs no token. | MockMvc + component tests | #70 | @xa1res / @beyazitKRGL | 🔴 | [ ] |
-| D1.8 | Every US-01 to US-07 acceptance criterion passes on the running MVP, and a 5-minute demo script exists. | `docs/13-mvp-acceptance.md` | #73 | @beyazitKRGL / @yigitozkaya07 | 🔴 | [ ] |
-| D1.9 | The MVP is deployed over HTTPS with demo seed data, and the working-system link is in `README.md`. | Live demo link, `README.md` "Live demo" | #72 | @Bruhun / @sengProje64 | 🔴 | [ ] |
+| D1.0a | Spring Boot backend skeleton: layered packages, Flyway schema, `Problem` error handler, local JWT stub, `/api/v1`, JaCoCo report from `mvn verify`. | `backend/`, `backend/README.md` | #61 / [PR #77](https://github.com/seng321CoHobby/Co-Hobby/pull/77) | @Bruhun / @bakicanerdogan | ✅ | [x] |
+| D1.0b | React web frontend skeleton with one route per Figma screen and the dev sign-in. | `frontend/`, `frontend/README.md` | #62 / [PR #78](https://github.com/seng321CoHobby/Co-Hobby/pull/78) | @bakicanerdogan / @Bruhun | ✅ | [x] |
+| D1.1 | US-01: public `GET /tags` and `POST /profiles` with the profile creation screen. | `ProfileApiMockMvcTest`, `ProfileCreationPage.test.tsx` | #64 / [PR #79](https://github.com/seng321CoHobby/Co-Hobby/pull/79), [PR #86](https://github.com/seng321CoHobby/Co-Hobby/pull/86) | @bakicanerdogan / @yigitozkaya07 | ✅ | [x] |
+| D1.2 | US-02: `POST /groups` creates a group with the creator as `OWNER` and open `neededRoles`. | `GroupApiMockMvcTest`, `CreateGroupPage.test.tsx` | #65 / [PR #81](https://github.com/seng321CoHobby/Co-Hobby/pull/81) | @beyazitKRGL / @Bruhun | ✅ | [x] |
+| D1.3 | US-03: public group search by `category` and `seekingRole`. | `GroupApiMockMvcTest`, `GroupSearchPage.test.tsx` | #66 / [PR #83](https://github.com/seng321CoHobby/Co-Hobby/pull/83) | @yigitozkaya07 / @beyazitKRGL | ✅ | [x] |
+| D1.4 | US-04: owner-only member assignment with the `ROLE_SLOT_FULL` and duplicate `409` guards. | `GroupMemberApiMockMvcTest`, `MemberAssignmentPage.test.tsx` | #67 / [PR #85](https://github.com/seng321CoHobby/Co-Hobby/pull/85) | @Bruhun / @bakicanerdogan | ✅ | [x] |
+| D1.5 | US-05: `POST /projects` starts a project in `PLANNING` with `isShared: false`, owner only. | `ProjectApiMockMvcTest`, `MilestonesPage.test.tsx` | #68 / [PR #87](https://github.com/seng321CoHobby/Co-Hobby/pull/87) | @sengProje64 / @xa1res | ✅ | [x] |
+| D1.6 | US-06: sequential stage transitions `PLANNING → WEEK_1 → WEEK_2 → COMPLETED`; skipped or backward stages return `409`. | `ProjectApiMockMvcTest`, `ProgressStageTest`, `MilestonesPage.test.tsx` | #69 / [PR #88](https://github.com/seng321CoHobby/Co-Hobby/pull/88) | @sengProje64 / @Bruhun | ✅ | [x] |
+| D1.7 | US-07: owner shares a `COMPLETED` project (`409` otherwise); public `GET /feed/projects` needs no token. | `ProjectApiMockMvcTest`, `ShareProjectPage.test.tsx`, `FeedPage.test.tsx` | #70 / [PR #91](https://github.com/seng321CoHobby/Co-Hobby/pull/91) | @xa1res / @beyazitKRGL | ✅ | [x] |
+| D1.8 | Every US-01 to US-07 acceptance criterion passes on the running MVP, and a 5-minute demo script exists. | [`13-mvp-acceptance.md`](13-mvp-acceptance.md) | #73 / [PR #89](https://github.com/seng321CoHobby/Co-Hobby/pull/89), [PR #93](https://github.com/seng321CoHobby/Co-Hobby/pull/93) | @beyazitKRGL / @yigitozkaya07 | ✅ | [x] |
+| D1.9 | The MVP is deployed over HTTPS with demo seed data, and the working-system link is in `README.md`. | Live demo link, `README.md` "Live demo" | #72 / [PR #94](https://github.com/seng321CoHobby/Co-Hobby/pull/94) | @Bruhun / @sengProje64 | 🟡 | [ ] |
 
 ### D2 — CI pipeline (GitHub Actions)
 
 | ID | Check | Evidence | Issue / PR | Owner / Reviewer | Status | QA |
 |---|---|---|---|---|---|---|
-| D2.1 | `.github/workflows/ci.yml` runs on `push` and `pull_request` to `develop` and `main`. | Actions tab | #63 | @sengProje64 / @yigitozkaya07 | 🔴 | [ ] |
-| D2.2 | The backend job runs `mvn -B verify` on Temurin 21. | CI run link | #63 | @sengProje64 / @yigitozkaya07 | 🔴 | [ ] |
-| D2.3 | The frontend job runs `npm ci`, `npm run lint`, `npm test -- --coverage` and `npm run build`. | CI run link | #63 | @sengProje64 / @yigitozkaya07 | 🔴 | [ ] |
-| D2.4 | The Surefire test report and the JaCoCo HTML report are uploaded as workflow artifacts. | Artifacts on the CI run | #63 | @sengProje64 / @yigitozkaya07 | 🔴 | [ ] |
-| D2.5 | The CI checks are required status checks on `develop` and `main`, and the README shows a CI badge. | Repository rulesets, `README.md` | #63 | @sengProje64 / @yigitozkaya07 | 🔴 | [ ] |
-| D2.6 | The OpenAPI lint workflow still passes, with a pinned Redocly CLI version. | `validate-openapi.yml` | #63 | @sengProje64 / @yigitozkaya07 | 🔴 | [ ] |
+| D2.1 | `.github/workflows/ci.yml` runs on `push` and `pull_request` to `develop` and `main`. | [`ci.yml`](../.github/workflows/ci.yml) | #63 / [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) | @sengProje64 / @yigitozkaya07 | ✅ | [x] |
+| D2.2 | The backend job runs `mvn -B verify` on Temurin 21. | [CI run 49155103782](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49155103782) | #63 / [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) | @sengProje64 / @yigitozkaya07 | ✅ | [x] |
+| D2.3 | The frontend job runs `npm ci`, `npm run lint`, `npm test -- --coverage` and `npm run build`. | [CI run 49155103782](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49155103782) | #63 / [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) | @sengProje64 / @yigitozkaya07 | ✅ | [x] |
+| D2.4 | The Surefire test report and the JaCoCo HTML report are uploaded as workflow artifacts. | [CI run 49155103782](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49155103782): `backend-test-reports`, `backend-coverage-report`, `frontend-coverage-report` | #63 / [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) | @sengProje64 / @yigitozkaya07 | ✅ | [x] |
+| D2.5 | The CI checks are required status checks on `develop` and `main`, and the README shows a CI badge. | Repository rulesets, `README.md` | #63 / [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) | @sengProje64 / @yigitozkaya07 | 🟡 badge done; no check is required yet | [ ] |
+| D2.6 | The OpenAPI lint workflow still passes, with a pinned Redocly CLI version. | `validate-openapi.yml` | #63 / [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) | @sengProje64 / @yigitozkaya07 | 🟡 passes locally; no PR has triggered it on GitHub since the pin | [ ] |
 
 ### D3 — Unit tests and coverage
 
 | ID | Check | Evidence | Issue / PR | Owner / Reviewer | Status | QA |
 |---|---|---|---|---|---|---|
-| D3.1 | JaCoCo `check` fails the build below 50% overall line coverage. | `backend/pom.xml`, a failing-gate example or the CI log | #63 | @sengProje64 / @yigitozkaya07 | 🔴 | [ ] |
-| D3.2 | Every story has service unit tests and MockMvc tests for each status code in its acceptance criteria. | Story PRs #64–#70 | #64–#70 | Story owners | 🔴 | [ ] |
-| D3.3 | Shared fixtures, the role-matrix test (`401` / `403` on every write endpoint) and the `Problem` schema assertion exist. | `backend/src/test/` | #71 | @yigitozkaya07 / @sengProje64 | 🔴 | [ ] |
-| D3.4 | `docs/12-test-report.md` gives the test strategy, test counts per layer, overall and service-layer coverage, and links the CI run and JaCoCo artifact it came from. | `docs/12-test-report.md` | #71 | @yigitozkaya07 / @sengProje64 | 🔴 | [ ] |
-| D3.5 | The coverage figure in the test report, the release notes and the submission report matches the JaCoCo artifact of the release CI run, and it is at least 50%. | Release CI run artifact | #71, #74, #75 | @yigitozkaya07, @sengProje64, @xa1res | 🔴 | [ ] |
+| D3.1 | JaCoCo `check` fails the build below 50% overall line coverage. | `backend/pom.xml`; [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) shows the build failing when the minimum is above the coverage | #63 / [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) | @sengProje64 / @yigitozkaya07 | ✅ | [x] |
+| D3.2 | Every story has service unit tests and MockMvc tests for each status code in its acceptance criteria. | Test classes of D1.1–D1.7 | #64–#70 / [PR #79](https://github.com/seng321CoHobby/Co-Hobby/pull/79), [PR #81](https://github.com/seng321CoHobby/Co-Hobby/pull/81), [PR #83](https://github.com/seng321CoHobby/Co-Hobby/pull/83), [PR #85](https://github.com/seng321CoHobby/Co-Hobby/pull/85), [PR #86](https://github.com/seng321CoHobby/Co-Hobby/pull/86), [PR #87](https://github.com/seng321CoHobby/Co-Hobby/pull/87), [PR #88](https://github.com/seng321CoHobby/Co-Hobby/pull/88), [PR #91](https://github.com/seng321CoHobby/Co-Hobby/pull/91) | Story owners | ✅ | [x] |
+| D3.3 | Shared fixtures, the role-matrix test (`401` / `403` on every write endpoint) and the `Problem` schema assertion exist. | `WriteEndpointAuthMatrixTest`, `OwnerOnlyMatrixIT`, `ProblemSchemaContractTest`, `support/` | #71 / [PR #84](https://github.com/seng321CoHobby/Co-Hobby/pull/84), [PR #90](https://github.com/seng321CoHobby/Co-Hobby/pull/90) | @yigitozkaya07 / @sengProje64 | ✅ | [x] |
+| D3.4 | `docs/12-test-report.md` gives the test strategy, test counts per layer, overall and service-layer coverage, and links the CI run and JaCoCo artifact it came from. | [`12-test-report.md`](12-test-report.md) | #71 / [PR #90](https://github.com/seng321CoHobby/Co-Hobby/pull/90), [PR #92](https://github.com/seng321CoHobby/Co-Hobby/pull/92) | @yigitozkaya07 / @sengProje64 | ✅ | [x] |
+| D3.5 | The coverage figure in the test report, the release notes and the submission report matches the JaCoCo artifact of the release CI run, and it is at least 50%. | Release CI run artifact | #71, #74, #75 | @yigitozkaya07, @sengProje64, @xa1res | 🟡 test report done (94.1%); to be compared with the release run | [ ] |
 
 ## 3. Submission Requirements (SRC-1)
 
@@ -78,7 +78,7 @@ Status snapshot: 2026-12-10.
 | S5 | The report links the Sprint 3 issues, pull requests, test report, CI pipeline runs and coverage report. | Traceability table in the report | #75 | 🔴 | [ ] |
 | S6 | The report gives the link to the working (deployed) system. | Live demo link | #72, #75 | 🔴 | [ ] |
 | S7 | The GitHub Release attaches the JaCoCo coverage report and the test report, and its notes link the CI run and the live demo. | `sprint-3` GitHub Release | #74 | 🔴 | [ ] |
-| S8 | Every link in the report, README and `CONTRIBUTIONS.md` resolves from a logged-out browser. | QA-03 sweep | #76 | 🔴 | [ ] |
+| S8 | Every link in the report, README and `CONTRIBUTIONS.md` resolves from a logged-out browser. | QA-03 sweep | #76 | 🟡 all 402 links in the Markdown files of `develop` worked without signing in on 2026-12-13; to be repeated with the report | [ ] |
 | S9 | The report is uploaded to the Teams assignment before 2026-12-14 23:59 (PDF export if needed). | Teams submission | #75 | 🔴 | [ ] |
 
 ## 4. Evaluation Points (SRC-1)
@@ -98,15 +98,15 @@ The assignment grades the six points below. Each one points to the rows above th
 
 | ID | Check | How to verify | Status | QA |
 |---|---|---|---|---|
-| P1 | Repository history stays intact: no force-push, history rewrite or squash on `main` or `develop`. The release PR uses a merge commit. | Commit graph; compare `sprint-2` with `main` | ✅ so far | [ ] |
-| P2 | Every Sprint 3 pull request targets `develop` (the release PR targets `main`), references its issue (`Refs #N`) and has at least one approval before merge. | Closed PR list from #77 on | ✅ so far (PR #77, PR #78) | [ ] |
-| P3 | Commits follow Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `ci:`, …) and reference the issue. | `git log origin/main..origin/develop` | ✅ so far | [ ] |
-| P4 | CI is green on every story PR before merge, and the latest run on `main` is green after the release. | Actions tab | 🔴 CI not yet in place (#63) | [ ] |
-| P5 | Every Sprint 3 issue (#60–#76) has the `sprint-3` label, an area label, the `Sprint 3` milestone, one Responsible owner and one Reviewer. | Issue list filtered by milestone | ✅ checked 2026-12-10 | [ ] |
-| P6 | Every commit author email is linked to the member's GitHub account. | Commit list on GitHub | ✅ so far | [ ] |
-| P7 | No secrets are committed; deployment secrets live in the host's environment settings (NFR-S-04). | Repository search, #72 PR | 🔴 | [ ] |
+| P1 | Repository history stays intact: no force-push, history rewrite or squash on `main` or `develop`. The release PR uses a merge commit. | Commit graph; compare `sprint-2` with `main` | ✅ so far: no force-push to `main` or `develop`, and `sprint-2` is in the history of `main` | [ ] |
+| P2 | Every Sprint 3 pull request targets `develop` (the release PR targets `main`), references its issue (`Refs #N`) and has at least one approval before merge. | Closed PR list from #77 on | ✅ so far: PRs #77–#93 all have an issue reference and an approval | [ ] |
+| P3 | Commits follow Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `ci:`, …) and reference the issue. | `git log origin/main..origin/develop` | ✅ so far: all 34 non-merge commits since the last release | [ ] |
+| P4 | CI is green on every story PR before merge, and the latest run on `main` is green after the release. | Actions tab | 🟡 CI exists since PR #82. PRs #79, #81 and #86 were merged without a CI run; `develop` with their changes is green | [ ] |
+| P5 | Every Sprint 3 issue (#60–#76) has the `sprint-3` label, an area label, the `Sprint 3` milestone, one Responsible owner and one Reviewer. | Issue list filtered by milestone | ✅ checked 2026-12-13 | [x] |
+| P6 | Every commit author email is linked to the member's GitHub account. | Commit list on GitHub | ✅ so far: every commit since the last release | [ ] |
+| P7 | No secrets are committed; deployment secrets live in the host's environment settings (NFR-S-04). | Repository search, #72 PR | 🟡 nothing found in `develop` on 2026-12-13; PR #94 (deployment) still to be checked | [ ] |
 | P8 | The release follows this order: all Sprint 3 PRs merged into `develop` with CI green, then the reviewed release PR to `main`, then CI green on `main`, then the `sprint-3` tag and GitHub Release, then the final links in the report. | #74, #75 | 🔴 | [ ] |
-| P9 | Every Sprint 3 issue is closed after its evidence is merged, or explicitly carried over to Sprint 4. | Issue list after the release | 🔴 | [ ] |
+| P9 | Every Sprint 3 issue is closed after its evidence is merged, or explicitly carried over to Sprint 4. | Issue list after the release | 🟡 open: #63, #67, #72, #74, #75, #76 | [ ] |
 
 ## 6. Mid-Sprint Check (2026-12-10)
 
@@ -136,28 +136,38 @@ The plan asked for a check around 2026-12-08 against the implementation order in
 ## 7. Ownership and Contribution Balance (SRC-1, SRC-4)
 
 **Target:** every member is Responsible for at least one Sprint 3 implementation or delivery issue and reviews at least one PR. Final authored-PR and review counts go into `CONTRIBUTIONS.md` (#75).
+PRs are counted up to #93. OPS-05 (#63) was planned for @sengProje64; @yigitozkaya07 implemented it (PR #82) and @sengProje64 reviewed it.
 
 | Member | Responsible (Sprint 3) | Reviewer (Sprint 3) | Meets target? |
 |---|---|---|---|
-| @Bruhun (Enes Alp Erkmen) | ARCH-04 #61, US-04 #67, OPS-06 #72 | #60, #62, #65, #69, #74, #75 | To confirm in QA-03 |
-| @bakicanerdogan (Baki Can Erdoğan) | ARCH-05 #62, US-01 #64 | #61, #67 | To confirm in QA-03 |
-| @beyazitKRGL (Yıldırım Beyazıt Köroğlu) | US-02 #65, PO-01 #73 | #66, #70, #76 | To confirm in QA-03 |
-| @yigitozkaya07 (Hüseyin Yiğit Özkaya) | US-03 #66, QA-02 #71, QA-03 #76 | #63, #64, #73 | To confirm in QA-03 |
-| @sengProje64 (Abdullah Şar) | OPS-05 #63, US-05 #68, US-06 #69, OPS-07 #74 | #71, #72 | To confirm in QA-03 |
-| @xa1res (Mete Dugan) | PROC-02 #60, US-07 #70, DOC-10 #75 | #68 | To confirm in QA-03 |
+| @Bruhun (Enes Alp Erkmen) | ARCH-04 #61, US-04 #67, OPS-06 #72 | #60, #62, #65, #69, #74, #75 | Yes — merged PRs #77, #85, #86; approved #78, #80, #81, #88 |
+| @bakicanerdogan (Baki Can Erdoğan) | ARCH-05 #62, US-01 #64 | #61, #67 | Yes — merged PRs #78, #79; approved #77, #85, #86 |
+| @beyazitKRGL (Yıldırım Beyazıt Köroğlu) | US-02 #65, PO-01 #73 | #66, #70, #76 | Yes — merged PRs #81, #89, #93; approved #83, #91 |
+| @yigitozkaya07 (Hüseyin Yiğit Özkaya) | US-03 #66, QA-02 #71, QA-03 #76 | #63, #64, #73 | Yes — merged PRs #82, #83, #84, #90, #92; approved #79, #89, #93 |
+| @sengProje64 (Abdullah Şar) | OPS-05 #63, US-05 #68, US-06 #69, OPS-07 #74 | #71, #72 | Yes — merged PRs #87, #88; approved #82, #84, #90, #92 |
+| @xa1res (Mete Dugan) | PROC-02 #60, US-07 #70, DOC-10 #75 | #68 | Yes — merged PRs #80, #91; approved #87 |
 
 ## 8. Open Items Before the Deadline
 
 | Order | Item | Owner / Reviewer | Target | Status |
 |---|---|---|---|---|
-| 1 | Review and merge PR #79 (US-01) | @bakicanerdogan / @yigitozkaya07 | ASAP | 🟡 |
-| 2 | CI pipeline with the 50% coverage gate (#63) | @sengProje64 / @yigitozkaya07 | 12-11 | 🔴 |
-| 3 | US-02 to US-06 PRs (#65–#69) | Story owners | 12-12 | 🔴 |
-| 4 | US-07 PR (#70) | @xa1res / @beyazitKRGL | 12-12 | 🔴 |
-| 5 | Test suite and `docs/12-test-report.md` (#71) | @yigitozkaya07 / @sengProje64 | 12-12 | 🔴 |
-| 6 | Deployment and live demo link (#72) | @Bruhun / @sengProje64 | 12-12 | 🔴 |
-| 7 | MVP acceptance and demo script (#73) | @beyazitKRGL / @yigitozkaya07 | 12-13 | 🔴 |
+| 1 | Review and merge PR #79 (US-01) | @bakicanerdogan / @yigitozkaya07 | ASAP | ✅ |
+| 2 | CI pipeline with the 50% coverage gate (#63) | @sengProje64 / @yigitozkaya07 | 12-11 | ✅ gate merged; required checks still missing (§9) |
+| 3 | US-02 to US-06 PRs (#65–#69) | Story owners | 12-12 | ✅ |
+| 4 | US-07 PR (#70) | @xa1res / @beyazitKRGL | 12-12 | ✅ |
+| 5 | Test suite and `docs/12-test-report.md` (#71) | @yigitozkaya07 / @sengProje64 | 12-12 | ✅ |
+| 6 | Deployment and live demo link (#72) | @Bruhun / @sengProje64 | 12-12 | 🟡 PR #94 |
+| 7 | MVP acceptance and demo script (#73) | @beyazitKRGL / @yigitozkaya07 | 12-13 | ✅ |
 | 8 | Release PR, `sprint-3` tag and GitHub Release (#74) | @sengProje64, @xa1res / @Bruhun | 12-13 | 🔴 |
 | 9 | Submission report, `CONTRIBUTIONS.md`, README (#75) | @xa1res, @yigitozkaya07 / @Bruhun | 12-14 | 🔴 |
-| 10 | QA-03 final sweep against this checklist (#76) | @yigitozkaya07, @xa1res / @beyazitKRGL | 12-14 | 🔴 |
+| 10 | QA-03 final sweep against this checklist (#76) | @yigitozkaya07, @xa1res / @beyazitKRGL | 12-14 | 🟡 first part done |
 | 11 | Teams upload | @xa1res | 12-14 23:59 | 🔴 |
+
+## 9. QA-03 Findings (2026-12-13)
+
+| # | Finding | What is needed | Who |
+|---|---|---|---|
+| Q1 | No status check is required on `develop` or `main` (D2.5), so a PR can be merged while CI is red. | Add `backend` and `frontend` to both rulesets. | Organisation admin |
+| Q2 | The `lint` job only runs when `api/openapi.yaml` changes. If it were a required check, every other PR would wait for a check that never starts. | Do not make `lint` required, or first remove the `paths` filter from `validate-openapi.yml`. | @yigitozkaya07 |
+| Q3 | The code of #67 is merged, but the issue is still open (P9). | Close it. | @Bruhun |
+| Q4 | PRs #82–#84 and #89–#93 have no `sprint-3` label or milestone, unlike the other Sprint 3 PRs. | Add them, so that the PR list can be filtered for the report. | PR authors |
