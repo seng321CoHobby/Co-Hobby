@@ -4,7 +4,7 @@
 **Team:** 19
 **Project:** Co-Hobby
 **Sprint:** 3
-**Status:** First run on 2026-12-13, before the release (#74). Authored by @beyazitKRGL (Product Owner, Issue #73, PO-01); reviewer @yigitozkaya07. To be re-run on the release candidate once every story is merged.
+**Status:** Second run on 2026-12-13, with every story implemented (US-07 in PR #91), before the release (#74). Authored by @beyazitKRGL (Product Owner, Issue #73, PO-01); reviewer @yigitozkaya07. The first run (US-07 not implemented yet) is summarised in §5.
 
 > This is the product-side check that the MVP shows the core functionality before it is released.
 > Each acceptance criterion from [`05-product-backlog.md`](05-product-backlog.md) (US-01 to US-07)
@@ -15,37 +15,26 @@
 
 | Story | Feature | Result | Notes |
 |---|---|---|---|
-| US-01 | F-1.1 Tags and profiles | ✅ Pass (8/8) | Merged (#79). |
+| US-01 | F-1.1 Tags and profiles | ✅ Pass (8/8) | Merged (#79, tests #86). |
 | US-02 | F-2.1 Group creation | ✅ Pass (5/5) | Merged (#81). |
-| US-03 | F-2.1 Group search | ✅ Pass (5/5) | PR #83 is approved but still targets `feature/US-02-create-group`; it must be retargeted to `develop`. |
-| US-04 | F-2.2 Member assignment | ✅ Pass (9/9) | PR #85 is open and conflicts with #83 in `GroupController`, `HobbyGroupRepository` and `frontend/src/api/groups.ts`. |
-| US-05 | F-3.1 Project creation | ✅ Pass (6/6) | PR #87 is open. |
-| US-06 | F-3.1 Stage transitions | ✅ Pass (10/10) | PR #88 is open and is stacked on #87. |
-| US-07 | F-3.2 Sharing and public feed | ❌ Fail (not implemented) | No PR yet. `POST /projects/{id}/share` and `GET /feed/projects` answer `404 NOT_FOUND`. Tracked in #70. |
+| US-03 | F-2.1 Group search | ✅ Pass (5/5) | Merged (#83). |
+| US-04 | F-2.2 Member assignment | ✅ Pass (9/9) | Merged (#85). |
+| US-05 | F-3.1 Project creation | ✅ Pass (6/6) | Merged (#87). |
+| US-06 | F-3.1 Stage transitions | ✅ Pass (10/10) | Merged (#88). |
+| US-07 | F-3.2 Sharing and public feed | ✅ Pass (7/7) | PR #91, approved; to be merged before the release. |
 
-**Product Owner decision:** US-01 to US-06 meet their acceptance criteria on the combined build.
-The MVP is **not ready to release** until US-07 (#70) is merged, because the public feed is the last
-step of the end-to-end flow (§6, step 6). No other failure was found, so no extra bug issue was
-opened. The release (#74) should re-run this check (§5) on the release candidate.
+**Product Owner decision:** every US-01 to US-07 acceptance criterion passes on the running system
+(50 of 50 API checks), and the end-to-end flow in the demo script (§6) works in the browser. The MVP
+is **ready to release once #91 is merged**. The first run found 4 problems (§5, F1–F4); all are fixed
+now, so no bug issue had to be opened. The known limitations are listed in §5.
 
 ## 2. What was tested
 
-`develop` at `b0051aa` (US-01 and US-02 merged), with the open PR branches merged on top of it in a
-local branch, so that every story implemented so far runs together:
-
-| PR | Branch | Head |
-|---|---|---|
-| #82 OPS-05 CI pipeline | `feature/OPS-05-ci-pipeline` | `9f98e6a` |
-| #83 US-03 Group search | `feature/US-03-group-search` | `497a51d` |
-| #84 QA-02 Test suite | `feature/QA-02-test-suite` | `e828ff4` |
-| #85 US-04 Member assignment | `feature/US-04-add-member` | `e160101` |
-| #86 US-01 Profile tests | `feature/US-01-profile-tests` | `9e50b99` |
-| #87 US-05 Project creation | `feature/US-05-create-project` | `4a35297` |
-| #88 US-06 Stage transitions | `feature/US-06-stage-progress` | `d764ea1` |
-
-The only merge conflict was #83 against #85: both add code to the same files. Keeping both sides
-was enough, and nothing else changed. The deployment (#72) was not live yet, so the check ran
-locally, as the issue allows:
+`develop` at `be8fd71`, which has US-01 to US-06, CI (#82) and the QA-02 tests (#84, #90), with
+PR #91 (US-07, `feature/US-07-share-feed` at `703b53b`) merged on top of it in a local branch. There
+was no conflict. That PR was later updated with the same `develop` (`790798c`), so its code is the
+same as the build checked here. The deployment (#72) was not live yet, so the check ran locally, as
+the issue allows:
 
 - Backend: JDK 21, `SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`, PostgreSQL 16 on
   `localhost:5432`. Flyway applied V1 and V2 on an empty database.
@@ -55,9 +44,8 @@ locally, as the issue allows:
 
 ## 3. Acceptance criteria results (running API)
 
-Every error response was also checked for the `application/problem+json` content type. 45 of 50
-calls passed. The 5 failures are all US-07, and the 2 US-07 calls that "passed" are not counted
-as a pass for the story (see the last row of its table).
+Every error response was also checked for the `application/problem+json` content type. All 50
+calls passed.
 
 ### US-01: Hobby tags and profile creation
 
@@ -135,26 +123,24 @@ as a pass for the story (see the last row of its table).
 
 | Criterion | Call | Expected | Actual | Result |
 |---|---|---|---|---|
-| Share before `COMPLETED` | `POST /projects/{id}/share` | 409 | 404 (no endpoint) | ❌ |
-| Share a `COMPLETED` project | `POST /projects/{id}/share` | 200, `isShared: true` | 404 (no endpoint) | ❌ |
-| Non-owner | called by the MEMBER | 403 | 404 (no endpoint) | ❌ |
-| Public feed | `GET /feed/projects` (no token) | 200 with the project | 404 (no endpoint) | ❌ |
-| Invalid feed request | `GET /feed/projects?limit=-1` | 400 | 404 (no endpoint) | ❌ |
-| Missing token / unknown project | | 401 / 404 | 401 / 404 | Not counted: only the security layer and the unknown-path handler answer. |
-
-Screens 01 (Feed) and 07 (Share Project) still show the "Not built yet" placeholder that links to #70.
+| Share before `COMPLETED` | `POST /projects/{id}/share` | 409 | 409 `PROJECT_NOT_COMPLETED` | ✅ |
+| Missing token | `POST /projects/{id}/share` | 401 | 401 | ✅ |
+| Non-owner | called by the MEMBER | 403 | 403 | ✅ |
+| Unknown project | random project ID | 404 | 404 | ✅ |
+| Share a `COMPLETED` project | `POST /projects/{id}/share` | 200, `isShared: true` | 200, `isShared: true` | ✅ |
+| Public feed | `GET /feed/projects` (no token) | 200 with the project | 200 with the project | ✅ |
+| Invalid feed request | `GET /feed/projects?limit=-1` | 400 | 400 | ✅ |
 
 ## 4. Automated tests and UI walk-through
 
 **Automated tests on the combined build**
 
-- Frontend: `npm run lint` clean, `tsc -b` clean, **124 of 124** Vitest tests pass.
-- Backend: `./mvnw -B verify` ran 271 unit and MockMvc tests. All story tests pass. 46 tests in
-  `WriteEndpointAuthMatrixTest` and `ProblemSchemaContractTest` (QA-02, #84) error with
-  `No qualifying bean of type 'com.cohobby.service.GroupService'`. Both classes use a bare
-  `@WebMvcTest`, which loads every controller but mocks no service. This is the problem already
-  reported in the review of #84, so no new issue was opened. The Testcontainers `*IT` tests were
-  skipped because Docker was not available. CI (#82) runs them.
+- Backend: `./mvnw -B clean verify`: **290 of 290** unit and web tests pass, and JaCoCo line coverage
+  is about 92%, above the 50% gate. The Testcontainers `*IT` tests were skipped on this machine
+  (no Docker); @yigitozkaya07 ran them with Docker on the same combination, and all 52 pass
+  (comment on #91). CI is green on #91.
+- Frontend: `npm run lint` clean, `tsc -b` clean, **141 of 141** Vitest tests pass, and `npm run build`
+  succeeds.
 
 **UI walk-through** (screens from [`09-ui-ux.md`](09-ui-ux.md), signed in with Dev sign-in)
 
@@ -166,22 +152,33 @@ Screens 01 (Feed) and 07 (Share Project) still show the "Not built yet" placehol
 | 04 Group Detail | Opened the group as its OWNER | ✅ Roles table "2 of 3 roles open", owner actions shown |
 | 05 Member Assignment | Assigned a second user as Drummer | ✅ "Member assigned", Drummer shown as "Just filled" |
 | 06 Milestones | Created "First EP", advanced to WEEK_1, WEEK_2, COMPLETED | ✅ Stage bar updates. At COMPLETED the screen says the project can now be shared |
-| 07 Share Project, 01 Feed | | ❌ Placeholders (US-07, #70) |
+| 06 → 07 Share Project | At COMPLETED, opened "Share project" and confirmed | ✅ "Project shared", with a link to the feed |
+| 01 Feed | Opened the feed, then again after signing out | ✅ Shared projects listed, newest first, also without a token |
 
 ## 5. Failures, follow-ups and known limitations
 
-| # | Finding | Type | Tracked in | Needed before release? |
-|---|---|---|---|---|
-| F1 | US-07 sharing and the public feed are not implemented. | Story not done | #70 | **Yes** |
-| F2 | QA-02 matrix tests fail to load their context once controllers exist. | Test setup | Review on #84 | Yes (CI must be green) |
-| F3 | #83 still targets `feature/US-02-create-group` and not `develop`. | Process | Review on #83 | Yes |
-| F4 | #83 and #85 conflict in the same three files. Whichever merges second has to resolve it. | Merge order | #83, #85 | Yes |
-| L1 | Group Detail (04) and Member Assignment (05) get the group from router state, because the API has no single-group `GET`. After a page refresh, Screen 04 asks the user to open the group from the search again, and Screen 05's breadcrumb shows the raw group ID. | Known limitation | — | No |
-| L2 | The owner adds a member by pasting their user ID. There is no invite or request flow, by design for the first release (`05-product-backlog.md`, scope control). | Known limitation | — | No |
-| L3 | `listAvailableGroups` loads members and role slots lazily per group (N+1 queries). Fine at demo size. | Known limitation | Review on #83 | No |
+**First run** (earlier on 2026-12-13, on `develop` `b0051aa` with the open PRs #82–#88). US-01 to
+US-06 passed all 43 checks; US-07 was not implemented. The problems found then are all fixed:
 
-**Re-run before release (#74):** run §3 and §4 on the release candidate and update the result
-columns and the summary in §1. The check takes about 10 minutes with the calls listed above.
+| # | Finding | Fixed by |
+|---|---|---|
+| F1 | US-07 sharing and the public feed were not implemented (5 checks failed with 404). | #91 (approved) |
+| F2 | The QA-02 matrix tests could not load their context once controllers existed. | #84 (`5a8a9fa`), merged |
+| F3 | #83 targeted `feature/US-02-create-group` and not `develop`. | Base changed, #83 merged |
+| F4 | #83 and #85 conflicted in the same three files. | Resolved when #85 was merged |
+
+**Known limitations** (accepted for the first release, not blockers):
+
+| # | Limitation | Source |
+|---|---|---|
+| L1 | Group Detail (04) and Member Assignment (05) get the group from router state, because the API has no single-group `GET`. After a page refresh, Screen 04 asks the user to open the group from the search again, and Screen 05's breadcrumb shows the raw group ID. | Contract |
+| L2 | The owner adds a member by pasting their user ID. There is no invite or request flow, by design for the first release (`05-product-backlog.md`, scope control). | Scope |
+| L3 | `listAvailableGroups` loads members and role slots lazily per group (N+1 queries). Fine at demo size. | Review on #83 |
+| L4 | The feed shows title, description and stage but no group name, so two projects with the same title look alike. `ProjectResponse` has no group name. | Review on #91 |
+| L5 | Share Project (07) knows a project's title only in the browser that created it, because the API has no single-project `GET`. Elsewhere it shows the project ID, and sharing still works. | Contract |
+
+**Before the release (#74):** merge #91, then run §3 once more on the release candidate (or the
+deployed app, #72) and confirm the results above still hold. It takes about 10 minutes.
 
 ## 6. Demo script (5 minutes)
 
@@ -197,9 +194,9 @@ window A for the group owner and window B, in a private window, for the drummer.
 | 2:00–2:45 | 4. Find the group | 03 Group Search → 04 Group Detail | Window B: search Music + Drummer with no sign-in needed. Open the group: "2 of 3 roles open". Sam sees their user ID to send to the owner. | `listAvailableGroups` |
 | 2:45–3:30 | 5. Fill the role | 05 Member Assignment | Window A: paste Sam's ID and assign them as Drummer. The Drummer option is now "Just filled" and can't be picked again (the API would answer 409 `ROLE_SLOT_FULL`). Window B: search Drummer again, and the group is gone. | `addGroupMember` |
 | 3:30–4:30 | 6. Run the project | 06 Milestones | Window A: start "First EP" in PLANNING, advance to WEEK_1, WEEK_2, COMPLETED. Point out that only the next stage is offered, so a stage can't be skipped or undone. | `createProject`, `updateProjectProgress` |
-| 4:30–5:00 | 7. Share and browse | 07 Share Project → 01 Feed | Window A: share the completed project. Window B: open the public feed without signing in and find "First EP". **Needs US-07 (#70).** | `shareProject`, `getSharedProjectsFeed` |
+| 4:30–5:00 | 7. Share and browse | 07 Share Project → 01 Feed | Window A: share the completed project. Window B: open the public feed without signing in and find "First EP". | `shareProject`, `getSharedProjectsFeed` |
 
-If US-07 is not merged in time, end the demo at step 6 and state that sharing is the known open item.
+Fallback: if the deployment is not reachable, run the demo on the local setup in §2.
 
 ## 7. Traceability
 
