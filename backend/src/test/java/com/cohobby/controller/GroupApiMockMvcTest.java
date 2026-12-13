@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -66,6 +67,55 @@ class GroupApiMockMvcTest {
 
     @Autowired
     private DevJwtProperties devJwtProperties;
+
+    // ---- listAvailableGroups: GET /groups (US-03), public ----
+
+    @Test
+    void searchReturns200WithMatchingGroupsWithoutAToken() throws Exception {
+        when(groupService.listAvailableGroups("Music", "Drummer")).thenReturn(List.of(
+                new GroupListingResponse(GROUP_ID, "Ankara Indie Collective", "Weekend jams.", "Music", "Guitarist",
+                        List.of("Drummer", "Vocalist"),
+                        List.of(new GroupMemberResponse(CREATOR_ID, MemberRole.OWNER, "Guitarist")))));
+
+        mockMvc.perform(get("/groups").param("category", "Music").param("seekingRole", "Drummer"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$[0].id").value(GROUP_ID.toString()))
+                .andExpect(jsonPath("$[0].groupName").value("Ankara Indie Collective"))
+                .andExpect(jsonPath("$[0].neededRoles[0]").value("Drummer"))
+                .andExpect(jsonPath("$[0].members[0].memberRole").value("OWNER"));
+    }
+
+    @Test
+    void searchWithNoMatchReturns200WithAnEmptyList() throws Exception {
+        when(groupService.listAvailableGroups("Short Film", null)).thenReturn(List.of());
+
+        mockMvc.perform(get("/groups").param("category", "Short Film"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void searchWithoutACategoryReturns400Problem() throws Exception {
+        mockMvc.perform(get("/groups").param("seekingRole", "Drummer"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
+                .andExpect(jsonPath("$.detail").value("Required query parameter category is missing."));
+        verifyNoInteractions(groupService);
+    }
+
+    @Test
+    void searchWithAnUnknownCategoryReturns400Problem() throws Exception {
+        when(groupService.listAvailableGroups("Painting", null))
+                .thenThrow(new BadRequestException("category Painting is not a known category."));
+
+        mockMvc.perform(get("/groups").param("category", "Painting"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
+                .andExpect(jsonPath("$.detail").value("category Painting is not a known category."));
+    }
 
     @Test
     void validGroupReturns201WithTheCreatorAsOwner() throws Exception {
