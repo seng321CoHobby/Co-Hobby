@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Only registered with the {@code dev} profile and not part of api/openapi.yaml.
  */
 @RestController
-@Profile("dev")
+@Profile({"dev", "demo"})
 public class DevTokenController {
 
     private final DevTokenService devTokenService;

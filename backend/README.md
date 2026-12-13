@@ -50,20 +50,22 @@ Flyway applies `src/main/resources/db/migration` on start-up. Stop the database 
 | Profile | Use | Tokens |
 |---|---|---|
 | `dev` | Local development and tests | Local JWT stub (HS256, shared secret), `POST /api/v1/dev/token` enabled |
+| `demo` | Public course demo (Render, root `docker-compose.yml`) | Local JWT stub shown as "Demo sign-in"; `COHOBBY_DEV_JWT_SECRET` is required (no default); demo seed data from `db/demo` |
 | `prod` | Deployed environments | External identity provider: set `COHOBBY_JWT_ISSUER_URI`; the stub is not loaded |
 
 A profile is required: without `dev` or `prod` the app has no JWT decoder and will not start.
-**Never enable `dev` in a deployed environment** (DD-03).
+**Never enable `dev` in a deployed environment** (DD-03). The course demo uses `demo` instead, with a generated secret.
 
 ### Environment variables
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `COHOBBY_DB_URL` | `jdbc:postgresql://localhost:5432/cohobby` | JDBC URL |
+| `DATABASE_URL` | none | Docker image only: `postgresql://user:password@host:port/db` as given by Render or Railway; split into the three `COHOBBY_DB_*` values by `docker-entrypoint.sh` |
 | `COHOBBY_DB_USER` / `COHOBBY_DB_PASSWORD` | `cohobby` / `cohobby` | Database credentials |
 | `PORT` | `8080` | HTTP port |
 | `COHOBBY_CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated frontend origins |
-| `COHOBBY_DEV_JWT_SECRET` | built-in dev value | `dev` only: HMAC key, at least 32 bytes |
+| `COHOBBY_DEV_JWT_SECRET` | built-in dev value (`dev`), none (`demo`) | `dev` and `demo`: HMAC key, at least 32 bytes |
 | `COHOBBY_JWT_ISSUER_URI` | none | `prod` only: issuer URI of the identity provider |
 
 ## Get a test token (dev profile)
