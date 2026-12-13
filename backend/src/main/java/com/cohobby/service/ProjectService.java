@@ -11,11 +11,15 @@ import com.cohobby.error.ForbiddenException;
 import com.cohobby.error.NotFoundException;
 import com.cohobby.repository.HobbyGroupRepository;
 import com.cohobby.repository.ProjectRepository;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Group projects (FR-3.1, FR-3.2, UC-05): createProject (US-05) and updateProjectProgress (US-06). */
+/**
+ * Group projects (FR-3.1 to FR-3.3, UC-05): createProject (US-05), updateProjectProgress (US-06),
+ * shareProject and getSharedProjectsFeed (US-07).
+ */
 @Service
 public class ProjectService {
 
@@ -66,6 +70,31 @@ public class ProjectService {
         }
         project.advanceTo(target);
         return toResponse(projectRepository.saveAndFlush(project));
+    }
+
+    /**
+     * Publishes a COMPLETED project to the public feed. The row is locked like a stage change, so
+     * a share cannot race a concurrent advance. Unknown project: 404; caller not the OWNER: 403;
+     * project not COMPLETED: 409. Sharing a project that is already shared returns it unchanged.
+     */
+    @Transactional
+    public ProjectResponse shareProject(UUID callerId, UUID projectId) {
+        Project project = projectRepository.findByIdForUpdate(projectId)
+                .orElseThrow(() -> new NotFoundException("Project " + projectId + " does not exist."));
+        requireOwner(project.getGroup(), callerId, "Only the Project Owner of this group can share the project.");
+
+        if (project.getProgressStage() != ProgressStage.COMPLETED) {
+            throw new ConflictException("Project is not COMPLETED", "PROJECT_NOT_COMPLETED",
+                    "Finish all milestones before sharing. Current stage: " + project.getProgressStage() + ".");
+        }
+        project.share();
+        return toResponse(projectRepository.saveAndFlush(project));
+    }
+
+    /** The public feed: every shared project, the most recently shared first. Empty when none. */
+    @Transactional(readOnly = true)
+    public List<ProjectResponse> getSharedProjectsFeed() {
+        return projectRepository.findSharedFeed().stream().map(ProjectService::toResponse).toList();
     }
 
     /** 403 unless the caller is the group's OWNER (the owner is a group_member row). */

@@ -10,10 +10,15 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
 })
 
+/** Answers the dev token request; the feed on '/' gets an empty list. */
+function answer(token: () => Response) {
+  fetchMock.mockImplementation(async (url) => (url === '/api/v1/feed/projects' ? jsonResponse([]) : token()))
+}
+
 describe('dev sign-in', () => {
   it('signs in with a token from the local JWT stub and signs out again', async () => {
     const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString()
-    fetchMock.mockResolvedValue(jsonResponse({
+    answer(() => jsonResponse({
       accessToken: 'dev-token',
       tokenType: 'Bearer',
       userId: USER_ID,
@@ -37,7 +42,9 @@ describe('dev sign-in', () => {
   })
 
   it('tells the user when the backend cannot be reached', async () => {
-    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    answer(() => {
+      throw new TypeError('Failed to fetch')
+    })
     const user = userEvent.setup()
     renderApp('/')
 

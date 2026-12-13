@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { toApiError, type ApiError } from '../api/client.ts'
 import {
   forgetProject, loadProject, saveProject, STAGES, type NewProject, type ProgressStage, type ProjectResponse,
@@ -46,6 +46,11 @@ function Milestones({ groupId, signedIn }: { groupId: string; signedIn: boolean 
             {project?.description ?? 'Start the group project in PLANNING, then advance one stage at a time to COMPLETED.'}
           </p>
         </div>
+        {/* Offered in every stage, so the 409 rule stays visible (Screen 07 prototype notes). */}
+        {project && signedIn && !project.isShared && (
+          <Link className="btn primary" to={`/projects/${project.id}/share`}>Share project</Link>
+        )}
+        {project?.isShared && <span className="status done">Shared on the feed</span>}
       </div>
 
       <div className="two">

@@ -35,6 +35,21 @@ export function loadProject(groupId: string): ProjectResponse | null {
   }
 }
 
+/** The remembered project with this id, from any group; null when this browser does not know it. */
+export function findProject(projectId: string): ProjectResponse | null {
+  try {
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index)
+      if (!key?.startsWith(storageKey(''))) continue
+      const project = loadProject(key.slice(storageKey('').length))
+      if (project?.id === projectId) return project
+    }
+  } catch {
+    // Storage is unavailable: the project is simply not known here.
+  }
+  return null
+}
+
 export function forgetProject(groupId: string) {
   try {
     localStorage.removeItem(storageKey(groupId))
