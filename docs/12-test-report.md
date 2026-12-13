@@ -4,7 +4,7 @@
 **Team:** 19
 **Project:** Co-Hobby
 **Sprint:** 3
-**Status:** Figures of 2026-12-13, with all stories (US-01 to US-07) and the deployment (#72) on `develop` at `a9cd344`. Authored by @yigitozkaya07 (Issue #71, QA-02); reviewer @sengProje64. If application code or tests change before the release (#74), §1, §3 and §4 need an update from the release CI run.
+**Status:** Figures of 2026-12-13, with all stories (US-01 to US-07) and the deployment (#72): the code released to `main` with PR #97 (`de7ede7`). Authored by @yigitozkaya07 (Issue #71, QA-02); reviewer @sengProje64. §4 links the release CI run.
 
 ## 1. Summary
 
@@ -62,9 +62,10 @@ The build fails below 50% overall (`jacoco.line.minimum` in `backend/pom.xml`). 
 figure below 70% only raises a warning.
 
 **Where the figures come from.** They were measured locally with `./mvnw -B clean verify` and
-`npm test -- --coverage` on `develop` at `a9cd344`. The CI run of that commit is green, has the
-same test counts and frontend coverage, and passed the backend coverage gate:
-[run 49160236232](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49160236232). Its
+`npm test -- --coverage` on `develop` at `a9cd344`, which has the same content as `main`
+after the release merge (`de7ede7`). The CI run on `main` is green, has the same test counts and
+frontend coverage, and passed the backend coverage gate:
+[run 49160619459](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49160619459). Its
 artifacts `backend-coverage-report` (JaCoCo), `backend-test-reports` and `frontend-coverage-report`
 hold the full reports.
 
