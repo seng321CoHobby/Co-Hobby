@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-/** Issues signed test tokens for the local JWT stub. Exists only in the {@code dev} profile. */
+/** Issues signed test tokens for the local JWT stub. Exists only in the {@code dev} and {@code demo} profiles. */
 @Service
 @Profile({"dev", "demo"})
 public class DevTokenService {

@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * POST /api/v1/dev/token: returns a signed test token for local development.
- * Only registered with the {@code dev} profile and not part of api/openapi.yaml.
+ * POST /api/v1/dev/token: returns a signed test token for local development and the public demo.
+ * Only registered with the {@code dev} and {@code demo} profiles and not part of api/openapi.yaml.
  */
 @RestController
 @Profile({"dev", "demo"})
