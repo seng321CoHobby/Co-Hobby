@@ -56,12 +56,13 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 
 ## Live demo
 
-**Live URL:** _to be added after the Render deploy_ (web app on `https://cohobby-web.onrender.com`, API on `https://cohobby-api.onrender.com/api/v1`).
+**Live URL:** https://cohobby-web.onrender.com (API: https://cohobby-api.onrender.com/api/v1, e.g. [`/feed/projects`](https://cohobby-api.onrender.com/api/v1/feed/projects)).
 
 - Hosted on Render's free plan from `render.yaml` (Blueprint): the REST API (Docker), PostgreSQL 16 and the web app (static site), all over HTTPS. Secrets live in Render's environment settings; none are committed (NFR-S-04).
-- **Demo sign-in:** the deployed build uses the local JWT stub (DD-03) as a clearly labelled "Demo sign-in" button, through the `demo` backend profile. It creates a test user with no password. This is a course-demo limitation: a real release uses the `prod` profile with an external identity provider.
+- **Demo sign-in:** the deployed build uses the local JWT stub (DD-03) as a clearly labelled "Demo sign-in" button, through the `demo` backend profile. It creates a test user with no password. This is a course-demo limitation: anyone can also get a token for a seeded user ID (Ada, Cem, ...) and change that user's groups. A real release uses the `prod` profile with an external identity provider.
 - Demo seed data (`backend/src/main/resources/db/demo`) adds three groups, four profiles and one completed, shared project, so the feed is not empty.
 - Free instances sleep after about 15 minutes without traffic; the first request after that takes up to a minute.
+- Render's free PostgreSQL expires about 30 days after it is created, so the demo may go offline after the course review unless the database is upgraded or re-created.
 
 ## Run locally
 
