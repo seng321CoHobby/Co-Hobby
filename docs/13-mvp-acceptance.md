@@ -4,7 +4,7 @@
 **Team:** 19
 **Project:** Co-Hobby
 **Sprint:** 3
-**Status:** Second run on 2026-12-13, with every story implemented (US-07 in PR #91), before the release (#74). Authored by @beyazitKRGL (Product Owner, Issue #73, PO-01); reviewer @yigitozkaya07. The first run (US-07 not implemented yet) is summarised in §5.
+**Status:** Final check on 2026-12-13 on `develop` at `634cfcf`, with every story merged, before the release (#74). Authored by @beyazitKRGL (Product Owner, Issue #73, PO-01); reviewer @yigitozkaya07. Earlier runs on the same day are summarised in §5.
 
 > This is the product-side check that the MVP shows the core functionality before it is released.
 > Each acceptance criterion from [`05-product-backlog.md`](05-product-backlog.md) (US-01 to US-07)
@@ -21,20 +21,18 @@
 | US-04 | F-2.2 Member assignment | ✅ Pass (9/9) | Merged (#85). |
 | US-05 | F-3.1 Project creation | ✅ Pass (6/6) | Merged (#87). |
 | US-06 | F-3.1 Stage transitions | ✅ Pass (10/10) | Merged (#88). |
-| US-07 | F-3.2 Sharing and public feed | ✅ Pass (7/7) | PR #91, approved; to be merged before the release. |
+| US-07 | F-3.2 Sharing and public feed | ✅ Pass (7/7) | Merged (#91). |
 
 **Product Owner decision:** every US-01 to US-07 acceptance criterion passes on the running system
 (50 of 50 API checks), and the end-to-end flow in the demo script (§6) works in the browser. The MVP
-is **ready to release once #91 is merged**. The first run found 4 problems (§5, F1–F4); all are fixed
-now, so no bug issue had to be opened. The known limitations are listed in §5.
+is **ready to release**. The first run found 4 problems (§5, F1–F4); all are fixed now, so no bug
+issue had to be opened. The known limitations are listed in §5.
 
 ## 2. What was tested
 
-`develop` at `be8fd71`, which has US-01 to US-06, CI (#82) and the QA-02 tests (#84, #90), with
-PR #91 (US-07, `feature/US-07-share-feed` at `703b53b`) merged on top of it in a local branch. There
-was no conflict. That PR was later updated with the same `develop` (`790798c`), so its code is the
-same as the build checked here. The deployment (#72) was not live yet, so the check ran locally, as
-the issue allows:
+`develop` at `634cfcf`: every story is merged (US-01 to US-07), together with CI (#82), the QA-02
+tests (#84, #90) and this document (#89). The deployment (#72) was not live yet, so the check ran
+locally, as the issue allows, on an empty database:
 
 - Backend: JDK 21, `SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run`, PostgreSQL 16 on
   `localhost:5432`. Flyway applied V1 and V2 on an empty database.
@@ -133,12 +131,12 @@ calls passed.
 
 ## 4. Automated tests and UI walk-through
 
-**Automated tests on the combined build**
+**Automated tests on `develop` (`634cfcf`)**
 
 - Backend: `./mvnw -B clean verify`: **290 of 290** unit and web tests pass, and JaCoCo line coverage
   is about 92%, above the 50% gate. The Testcontainers `*IT` tests were skipped on this machine
-  (no Docker); @yigitozkaya07 ran them with Docker on the same combination, and all 52 pass
-  (comment on #91). CI is green on #91.
+  (no Docker); @yigitozkaya07 ran them with Docker on the same code, and all 52 pass
+  (comment on #91). CI is green on `develop`.
 - Frontend: `npm run lint` clean, `tsc -b` clean, **141 of 141** Vitest tests pass, and `npm run build`
   succeeds.
 
@@ -155,14 +153,18 @@ calls passed.
 | 06 → 07 Share Project | At COMPLETED, opened "Share project" and confirmed | ✅ "Project shared", with a link to the feed |
 | 01 Feed | Opened the feed, then again after signing out | ✅ Shared projects listed, newest first, also without a token |
 
+The walk-through was repeated end to end on the final check, from Dev sign-in and profile creation
+to the shared project on the feed after signing out, with no problem.
+
 ## 5. Failures, follow-ups and known limitations
 
-**First run** (earlier on 2026-12-13, on `develop` `b0051aa` with the open PRs #82–#88). US-01 to
-US-06 passed all 43 checks; US-07 was not implemented. The problems found then are all fixed:
+**Earlier runs on 2026-12-13.** The first run (`develop` `b0051aa` with the open PRs #82–#88): US-01
+to US-06 passed all 43 checks, and US-07 was not implemented. The second run (`develop` `be8fd71`
+with #91): all 50 checks passed. The problems found in the first run are all fixed:
 
 | # | Finding | Fixed by |
 |---|---|---|
-| F1 | US-07 sharing and the public feed were not implemented (5 checks failed with 404). | #91 (approved) |
+| F1 | US-07 sharing and the public feed were not implemented (5 checks failed with 404). | #91, merged |
 | F2 | The QA-02 matrix tests could not load their context once controllers existed. | #84 (`5a8a9fa`), merged |
 | F3 | #83 targeted `feature/US-02-create-group` and not `develop`. | Base changed, #83 merged |
 | F4 | #83 and #85 conflicted in the same three files. | Resolved when #85 was merged |
@@ -171,14 +173,15 @@ US-06 passed all 43 checks; US-07 was not implemented. The problems found then a
 
 | # | Limitation | Source |
 |---|---|---|
-| L1 | Group Detail (04) and Member Assignment (05) get the group from router state, because the API has no single-group `GET`. After a page refresh, Screen 04 asks the user to open the group from the search again, and Screen 05's breadcrumb shows the raw group ID. | Contract |
+| L1 | Group Detail (04) and Member Assignment (05) get the group from router state, because the API has no single-group `GET`. After a page refresh (or when opened from a pasted link), Screen 04 asks the user to open the group from the search again, and Screen 05's breadcrumb shows the group ID instead of its name. | Contract |
 | L2 | The owner adds a member by pasting their user ID. There is no invite or request flow, by design for the first release (`05-product-backlog.md`, scope control). | Scope |
 | L3 | `listAvailableGroups` loads members and role slots lazily per group (N+1 queries). Fine at demo size. | Review on #83 |
 | L4 | The feed shows title, description and stage but no group name, so two projects with the same title look alike. `ProjectResponse` has no group name. | Review on #91 |
 | L5 | Share Project (07) knows a project's title only in the browser that created it, because the API has no single-project `GET`. Elsewhere it shows the project ID, and sharing still works. | Contract |
 
-**Before the release (#74):** merge #91, then run §3 once more on the release candidate (or the
-deployed app, #72) and confirm the results above still hold. It takes about 10 minutes.
+**Before the release (#74):** this final check covers `develop` at `634cfcf`. If anything else is
+merged into `develop` before the `sprint-3` tag, run §3 again on the release candidate (about 10
+minutes).
 
 ## 6. Demo script (5 minutes)
 
