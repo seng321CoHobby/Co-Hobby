@@ -113,7 +113,7 @@ function SideActions({ group }: { group: GroupListingResponse }) {
       <div className="panel">
         <h3>Manage this group</h3>
         <div className="stack owner-actions">
-          <Link className="btn primary block" to={`/groups/${group.id}/members/new`}>Assign a member to an open role</Link>
+          <Link className="btn primary block" to={`/groups/${group.id}/members/new`} state={{ group }}>Assign a member to an open role</Link>
           <Link className="btn block" to={`/groups/${group.id}/project`}>Start the group project</Link>
         </div>
       </div>

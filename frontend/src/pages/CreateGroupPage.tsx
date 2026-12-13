@@ -275,7 +275,8 @@ function Created({ group }: { group: GroupListingResponse }) {
         </div>
         <RoleLegend owner={group.creatorSkillRole} open={group.neededRoles} />
         <div className="actions">
-          <Link className="btn primary" to={`/groups/${group.id}`}>Go to the group</Link>
+          <Link className="btn" to={`/groups/${group.id}`}>Go to the group</Link>
+          <Link className="btn primary" to={`/groups/${group.id}/members/new`} state={{ group }}>Assign members</Link>
         </div>
       </section>
     </div>
