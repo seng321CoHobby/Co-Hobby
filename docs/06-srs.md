@@ -305,7 +305,7 @@ See `docs/07-nfr-quality-measures.md`.
 
 ## 8. Requirements Traceability Matrix
 
-Each row traces a functional requirement to its user story, use case and API operation. Operation names come from `api/openapi.yaml`. The implementation status comes from the Sprint 3 MVP acceptance check ([`13-mvp-acceptance.md`](13-mvp-acceptance.md), second run on 2026-12-13): "Merged" means merged into `develop`; "Accepted" means every acceptance criterion passed on the running system.
+Each row traces a functional requirement to its user story, use case and API operation. Operation names come from `api/openapi.yaml`. The implementation status comes from the Sprint 3 MVP acceptance check ([`13-mvp-acceptance.md`](13-mvp-acceptance.md), final check on 2026-12-13): "Merged" means merged into `develop`; "Accepted" means every acceptance criterion passed on the running system.
 
 | FR | User Story | Use Case | API Operation(s) | Implementation status (Sprint 3) |
 |---|---|---|---|---|
@@ -315,7 +315,7 @@ Each row traces a functional requirement to its user story, use case and API ope
 | FR-2.3 | US-04 | UC-04 | addGroupMember | Merged (#85), accepted |
 | FR-3.1 | US-05 | UC-05 | createProject | Merged (#87), accepted |
 | FR-3.2 | US-06 | UC-05 | updateProjectProgress | Merged (#88), accepted |
-| FR-3.3 | US-07 | UC-05 | shareProject, getSharedProjectsFeed | PR #91 approved, to be merged before release; accepted |
+| FR-3.3 | US-07 | UC-05 | shareProject, getSharedProjectsFeed | Merged (#91), accepted |
 
 ## 9. UML Models
 
