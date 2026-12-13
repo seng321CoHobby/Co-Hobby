@@ -227,4 +227,21 @@ describe('Create Group', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server')
     expect(screen.getByLabelText(/Category/)).toBeDisabled()
   })
+
+  it('loads the tags again after "Try again"', async () => {
+    fetchMock.mockImplementationOnce(async () =>
+      problem(503, 'API_UNAVAILABLE', 'The API did not answer.', 'Cannot reach the server')())
+    const expiresAt = new Date(Date.now() + 60_000).toISOString()
+    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+    const user = userEvent.setup()
+    renderApp('/groups/new')
+    await screen.findByRole('alert')
+    mockApi()
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('option', { name: 'Music' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/Category/)).toBeEnabled()
+  })
 })

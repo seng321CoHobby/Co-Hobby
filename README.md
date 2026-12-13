@@ -1,5 +1,7 @@
 # Co-Hobby
 
+[![CI](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml?query=branch%3Adevelop)
+
 **Course:** SENG 321  
 **Team Number:** 19  
 **Project Name:** Co-Hobby
@@ -44,6 +46,12 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 | 6 | UML diagrams (use case, state, class, sequence) | [docs/diagrams/](docs/diagrams/) | [#33](https://github.com/seng321CoHobby/Co-Hobby/issues/33), [#34](https://github.com/seng321CoHobby/Co-Hobby/issues/34) |
 | 7 | Sprint 2 assessment checklist | [docs/10-sprint-2-assessment-checklist.md](docs/10-sprint-2-assessment-checklist.md) | [#24](https://github.com/seng321CoHobby/Co-Hobby/issues/24) |
 | 8 | Combined Sprint 2 submission report | [docs/seng_321_sprint_2_submission.md](docs/seng_321_sprint_2_submission.md) | [#36](https://github.com/seng321CoHobby/Co-Hobby/issues/36) |
+
+## Sprint 3 deliverables
+
+| # | Deliverable | File | Issue |
+|---|---|---|---|
+| 1 | Sprint 3 assessment checklist | [docs/11-sprint-3-assessment-checklist.md](docs/11-sprint-3-assessment-checklist.md) | [#60](https://github.com/seng321CoHobby/Co-Hobby/issues/60) |
 
 ## Backend
 

@@ -53,7 +53,7 @@ function fieldErrorsFrom(detail: string): FieldErrors {
 function CreateGroupForm() {
   const api = useApi()
   const { signOut } = useAuth()
-  const { tags, error: tagsError } = useTags()
+  const { tags, error: tagsError, retry: retryTags } = useTags()
   const [groupName, setGroupName] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState('')
@@ -158,7 +158,12 @@ function CreateGroupForm() {
       <section>
         <form onSubmit={handleSubmit} noValidate>
           {error && <div className="form-alert"><ProblemAlert error={error} /></div>}
-          {tagsError && <div className="form-alert"><ProblemAlert error={tagsError} /></div>}
+          {tagsError && (
+            <div className="form-alert">
+              <ProblemAlert error={tagsError} />
+              <button type="button" className="btn link" onClick={retryTags}>Try again</button>
+            </div>
+          )}
 
           <div className="field">
             <label htmlFor="groupName">Group name <span className="req" aria-hidden="true">*</span></label>
