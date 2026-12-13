@@ -59,6 +59,31 @@ public class HobbyGroup {
         return owner;
     }
 
+    /**
+     * Adds a user as a MEMBER who fills the given open vacancy of this group. The caller checks
+     * first that the slot is open and that the user is not a member yet.
+     */
+    public GroupMember addMember(UUID userId, GroupRoleSlot slot) {
+        if (slot.getGroup() != this) {
+            throw new IllegalArgumentException("Role slot " + slot.getId() + " belongs to another group");
+        }
+        GroupMember member = new GroupMember(this, userId, MemberRole.MEMBER, slot.getSkillRole());
+        members.add(member);
+        slot.fill(member);
+        return member;
+    }
+
+    /** Whether this user is already a member (OWNER or MEMBER) of the group. */
+    public boolean hasMember(UUID userId) {
+        return members.stream().anyMatch(member -> member.getUserId().equals(userId));
+    }
+
+    /** Whether this user is the group's OWNER. */
+    public boolean isOwnedBy(UUID userId) {
+        return members.stream().anyMatch(member ->
+                member.getMemberRole() == MemberRole.OWNER && member.getUserId().equals(userId));
+    }
+
     /** Adds an open vacancy for this skill role. */
     public GroupRoleSlot addOpenRole(SkillRole skillRole) {
         GroupRoleSlot slot = new GroupRoleSlot(this, skillRole);

@@ -56,7 +56,7 @@ Each screen shows its success state and its main error or empty states. Status c
 | 2 | `201` + the returned `userId` | `400` (invalid media URL), `401` |
 | 3 | Matching groups with open roles | `200` empty list, `400` (missing `category`) |
 | 4 | Hobbyist view and owner view of the same group | Owner-only actions hidden for non-owners (API still returns `403`) |
-| 5 | `200`, role filled, new `MEMBER` | `409 ROLE_SLOT_FULL`, `409` duplicate member, `404`, `403`, `400` |
+| 5 | `200`, role filled, new `MEMBER` | `409 ROLE_SLOT_FULL`, `409 ALREADY_MEMBER` duplicate member, `404`, `403`, `400` |
 | 6 | Board in `WEEK_1` with only the next stage offered | Empty state with the create form (`PLANNING`), `409` stage skipped/backward, `403`, `404`; `400` (notes) |
 | 7 | `200`, `isShared: true` | `409` project not `COMPLETED`, `403`, `404` |
 | 8 | `201`, creator is `OWNER` | `400` (empty `neededRoles`), `401` |
@@ -105,7 +105,7 @@ The API has no join operation, so the hobbyist cannot join by themselves (see §
 | Create profile | `createProfile` | `401` | Not signed in; the hobbyist signs in and retries. |
 | Create profile | `createProfile` | `400` (`INVALID_INPUT`) | A required field is missing or a media URL is invalid. |
 | Owner adds member | `addGroupMember` | `409` (`ROLE_SLOT_FULL`) | The role was filled in the meantime; the hobbyist picks another group. |
-| Owner adds member | `addGroupMember` | `409` (`ROLE_SLOT_FULL`) | The user is already a member of the group. |
+| Owner adds member | `addGroupMember` | `409` (`ALREADY_MEMBER`) | The user is already a member of the group. |
 | Owner adds member | `addGroupMember` | `404` | The group or the user ID is unknown, for example a mistyped ID. |
 | Owner adds member | `addGroupMember` | `403` | The caller is not the group's `OWNER`. |
 | Owner adds member | `addGroupMember` | `401` | The owner is not signed in. |
@@ -127,7 +127,7 @@ A hobbyist who wants a role sends their user ID to the owner outside the platfor
 | Create group | `createGroup` | `401` | Not signed in; the owner signs in and retries. |
 | Create group | `createGroup` | `400` (`INVALID_INPUT`) | `neededRoles` is empty or a required field is missing. |
 | Add member | `addGroupMember` | `409` (`ROLE_SLOT_FULL`) | The role is already filled. |
-| Add member | `addGroupMember` | `409` (`ROLE_SLOT_FULL`) | The user is already a member. As in SRS UC-04, both conflicts use the same code. |
+| Add member | `addGroupMember` | `409` (`ALREADY_MEMBER`) | The user is already a member. As in SRS UC-04, the two conflicts use separate codes. |
 | Add member | `addGroupMember` | `404` | The group or the user is unknown. |
 | Add member | `addGroupMember` | `403` | Only the `OWNER` can add members. |
 | Add member | `addGroupMember` | `401` | Not signed in. |
@@ -147,13 +147,13 @@ The owner then shares the project from the share dialog (Screen 7) with `sharePr
 | Step | Operation | Response | Branch |
 |---|---|---|---|
 | Create project | `createProject` | `401` | Not signed in. |
-| Create project | `createProject` | `400` (`INVALID_INPUT`) | `title` or `groupId` is missing or invalid. |
+| Create project | `createProject` | `400` (`INVALID_INPUT` / `MALFORMED_BODY`) | `title` or `groupId` is missing (`INVALID_INPUT`), or `groupId` is not a UUID (`MALFORMED_BODY`). |
 | Create project | `createProject` | `403` | Only the group's `OWNER` can create a project. |
 | Create project | `createProject` | `404` | The group is unknown. |
 | Advance stage | `updateProjectProgress` | `409` | A stage was skipped or the project was moved backward. The board offers only the next stage, so this mainly covers stale views. |
 | Advance stage | `updateProjectProgress` | `403` | Only the `OWNER` can advance the stage. |
 | Advance stage | `updateProjectProgress` | `404` | The project is unknown. |
-| Advance stage | `updateProjectProgress` | `400` (`INVALID_INPUT`) | `progressStage` is missing or not a known stage. |
+| Advance stage | `updateProjectProgress` | `400` (`INVALID_INPUT` / `MALFORMED_BODY`) | `progressStage` is missing (`INVALID_INPUT`) or not a known stage name (`MALFORMED_BODY`). |
 | Advance stage | `updateProjectProgress` | `401` | Not signed in. |
 | Share | `shareProject` | `409` | The project is not `COMPLETED` yet. |
 | Share | `shareProject` | `403` | Only the `OWNER` can share the project. |

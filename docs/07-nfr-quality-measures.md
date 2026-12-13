@@ -89,7 +89,7 @@ linked here (rule 3 in Section 4).
 | NFR-R-01 | JUnit 5 + **Testcontainers (PostgreSQL)** integration tests for every 409 path (duplicate member, filled vacancy, skipped stage, share before `COMPLETED`), including a concurrent-request test for the same vacancy | `ci.yml` → `mvn verify` | Test report | Sprint 3 |
 | NFR-R-02 | JUnit 5 + MockMvc contract assertions that every 400/409 response matches the `Problem` schema (`application/problem+json`) and unknown UUIDs return 404; all CI tests run against the local JWT stub | `ci.yml` → `mvn verify` and `contract` job | Test report, Schemathesis report | Sprint 3 |
 | NFR-M-01 | **Redocly CLI** lint of `api/openapi.yaml` (existing `validate-openapi.yml`) | Every PR touching `api/openapi.yaml` | Workflow check status | Active now |
-| NFR-M-02 | **JaCoCo** coverage report with a minimum-coverage rule; **Checkstyle** (Google style) and **SpotBugs** for the backend; ESLint for the frontend; GitHub branch rulesets for issue reference and approval | `ci.yml` / `frontend.yml` | JaCoCo HTML/XML report, lint output | Sprint 3 |
+| NFR-M-02 | **JaCoCo** coverage report with a minimum-coverage rule; **Checkstyle** (Google style) and **SpotBugs** for the backend; ESLint for the frontend; GitHub branch rulesets for issue reference and approval | `ci.yml` (`backend` and `frontend` jobs) | JaCoCo HTML/XML report, lint output | Sprint 3 |
 | NFR-A-01 | **Lighthouse CI** accessibility category + **axe-core** (`@axe-core/cli`) on the main screens | `frontend.yml` + manual contrast review | Lighthouse/axe reports | Sprint 4 |
 | NFR-A-02 | Manual keyboard-only navigation checklist (`Tab`, `Shift+Tab`, `Enter`, `Space`, visible focus) across the `US-01`–`US-07` screens | Manual QA pass before each release | Completed checklist linked here | Sprint 4 |
 
@@ -100,16 +100,18 @@ All of them run on `pull_request` targeting `develop` and `main`, and on `push` 
 
 1. **`validate-openapi.yml` (keep, small change)** — keep the Redocly lint; pin the CLI version
    (`@redocly/cli@<pinned>`) so lint results do not change between runs.
-2. **`ci.yml` (new) — backend build and test**
-   - `build-test` job: `actions/checkout@v4` → `actions/setup-java@v4` (Temurin 21, Maven cache) → `mvn -B verify`.
-   - `mvn verify` runs unit tests (Surefire), integration tests with Testcontainers PostgreSQL (Failsafe), Checkstyle, SpotBugs, and the JaCoCo `check` goal.
-   - Coverage threshold (validation target, from NFR-M-02): **≥ 70% line coverage** on the core backend domain and service classes. The build fails below the threshold.
-   - Upload the JaCoCo and test reports with `actions/upload-artifact@v4`.
-3. **`ci.yml` → `contract` job (new)** — depends on `build-test`; starts the API with the local JWT stub, then runs Schemathesis against `api/openapi.yaml` to check that responses match the documented schemas and status codes (400, 401, 403, 404, 409).
-4. **`frontend.yml` (new, once the framework is chosen)** — install, ESLint, unit tests, production build, then Lighthouse CI (performance and accessibility) and axe-core against the built app.
+2. **`ci.yml` (added in Sprint 3, #63) — build, test and coverage gate**
+   - `backend` job: `actions/checkout@v4` → `actions/setup-java@v4` (Temurin 21, Maven cache) → `./mvnw -B verify`.
+   - `mvn verify` runs unit tests (Surefire), integration tests with Testcontainers PostgreSQL (Failsafe), and the JaCoCo `report` and `check` goals over the merged unit and integration coverage.
+   - **Coverage gate (assignment minimum): ≥ 50% line coverage** over the whole backend. The JaCoCo `check` goal fails the build below it (`jacoco.line.minimum` in `backend/pom.xml`).
+   - **Service-layer target (NFR-M-02): ≥ 70% line coverage** on `com.cohobby.service`. It is reported in the job summary and raises a warning below 70%, but does not fail the build.
+   - The Surefire/Failsafe test reports and the JaCoCo HTML report are uploaded with `actions/upload-artifact@v4`; the coverage figures are printed in the job summary.
+   - `frontend` job: `actions/setup-node@v4` → `npm ci` → `npm run lint` → `npm test -- --coverage` → `npm run build`; the coverage report is uploaded as an artifact.
+3. **`ci.yml` → `contract` job (new)** — depends on `backend`; starts the API with the local JWT stub, then runs Schemathesis against `api/openapi.yaml` to check that responses match the documented schemas and status codes (400, 401, 403, 404, 409).
+4. **Frontend audits (later)** — install, ESLint, unit tests and the production build run in the `ci.yml` `frontend` job; Lighthouse CI (performance and accessibility) and axe-core against the built app are still to be added.
 5. **`load-test.yml` (new, Sprint 4)** — manual `workflow_dispatch` that runs the k6 scenario from 3.3 against a given base URL and uploads the summary.
 
-After the workflows exist, the `main` and `develop` branch rulesets are updated so that `lint`, `build-test`, and `contract` are **required status checks**.
+After the workflows exist, the `main` and `develop` branch rulesets are updated so that `lint`, `backend`, `frontend` and, once it exists, `contract` are **required status checks**.
 
 ### 3.3 Demo-Day Load-Test Scenario (Scalability Verification)
 
@@ -127,7 +129,7 @@ A pull request may be merged only when every item is true:
 
 - [ ] The PR targets `develop` (or `main` only for a release/hotfix PR) and references its issue (`Refs #N` / `Closes #N`).
 - [ ] Commit messages follow Conventional Commits (`docs/04-git-flow-policy.md`).
-- [ ] All required checks are green: `lint` (OpenAPI), `build-test`, `contract`, and `frontend` when frontend files changed.
+- [ ] All required checks are green: `lint` (OpenAPI, when `api/openapi.yaml` changed), `backend`, `frontend`, and `contract` once it is added.
 - [ ] Coverage does not fall below the current threshold, and new domain rules come with tests (including 401/403/409 cases where they apply).
 - [ ] `api/openapi.yaml` is updated in the same PR when an endpoint, schema, or status code changes.
 - [ ] At least one approval from the accountable reviewer; no unresolved review comments.

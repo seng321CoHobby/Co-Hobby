@@ -31,7 +31,9 @@ sequenceDiagram
                         DB-->>API: none
                         API-->>PO: 404 Not Found
                     else User found
-                        alt userId already a member OR role vacancy full
+                        alt userId already a member
+                            API-->>PO: 409 Conflict (ALREADY_MEMBER)
+                        else Role vacancy full
                             API-->>PO: 409 Conflict (ROLE_SLOT_FULL)
                         else Vacancy open
                             API->>DB: insert GroupMember(userId, MEMBER, skillRole)
@@ -54,4 +56,4 @@ sequenceDiagram
 | 401 | Missing/invalid auth | `'401'` |
 | 403 | Caller is not the Project Owner | `'403'` |
 | 404 | Group or user not found | `'404'` |
-| 409 | Duplicate member or filled vacancy (`ROLE_SLOT_FULL`) | `'409'` |
+| 409 | Duplicate member (`ALREADY_MEMBER`) or filled vacancy (`ROLE_SLOT_FULL`) | `'409'` |
