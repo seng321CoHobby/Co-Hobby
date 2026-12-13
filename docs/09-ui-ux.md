@@ -147,13 +147,13 @@ The owner then shares the project from the share dialog (Screen 7) with `sharePr
 | Step | Operation | Response | Branch |
 |---|---|---|---|
 | Create project | `createProject` | `401` | Not signed in. |
-| Create project | `createProject` | `400` (`INVALID_INPUT`) | `title` or `groupId` is missing or invalid. |
+| Create project | `createProject` | `400` (`INVALID_INPUT` / `MALFORMED_BODY`) | `title` or `groupId` is missing (`INVALID_INPUT`), or `groupId` is not a UUID (`MALFORMED_BODY`). |
 | Create project | `createProject` | `403` | Only the group's `OWNER` can create a project. |
 | Create project | `createProject` | `404` | The group is unknown. |
 | Advance stage | `updateProjectProgress` | `409` | A stage was skipped or the project was moved backward. The board offers only the next stage, so this mainly covers stale views. |
 | Advance stage | `updateProjectProgress` | `403` | Only the `OWNER` can advance the stage. |
 | Advance stage | `updateProjectProgress` | `404` | The project is unknown. |
-| Advance stage | `updateProjectProgress` | `400` (`INVALID_INPUT`) | `progressStage` is missing or not a known stage. |
+| Advance stage | `updateProjectProgress` | `400` (`INVALID_INPUT` / `MALFORMED_BODY`) | `progressStage` is missing (`INVALID_INPUT`) or not a known stage name (`MALFORMED_BODY`). |
 | Advance stage | `updateProjectProgress` | `401` | Not signed in. |
 | Share | `shareProject` | `409` | The project is not `COMPLETED` yet. |
 | Share | `shareProject` | `403` | Only the `OWNER` can share the project. |
