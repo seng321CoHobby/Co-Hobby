@@ -124,7 +124,7 @@ Each requirement maps to exactly one user story. No scope is added beyond the se
 |---|---|---|---|
 | FR-2.1 | The system shall allow a creator to create a group with open roles. | US-02 | A request with `groupName`, `category`, `creatorSkillRole` and at least one entry in `neededRoles` returns 201 and the creator is the OWNER; a missing field or empty `neededRoles` returns 400; no token returns 401. |
 | FR-2.2 | The system shall allow searching groups by category and role. | US-03 | `GET /groups` with the required `category` and optional `seekingRole` returns 200 with the matching open groups, or an empty list when none match, without authentication; a missing `category` returns 400. |
-| FR-2.3 | The system shall allow the Project Owner to assign a member to an open role. | US-04 | The OWNER submits `userId` and `skillRole` and receives 200 with the updated group, in which the user is a MEMBER; a non-owner gets 403; an unknown group or user gets 404; a duplicate member or a filled role gets 409 (ROLE_SLOT_FULL). |
+| FR-2.3 | The system shall allow the Project Owner to assign a member to an open role. | US-04 | The OWNER submits `userId` and `skillRole` and receives 200 with the updated group, in which the user is a MEMBER; a non-owner gets 403; an unknown group or user gets 404; a duplicate member gets 409 (ALREADY_MEMBER) and a filled role gets 409 (ROLE_SLOT_FULL). |
 
 ### 3.3 Epic 3 — Project Execution and Showcase
 
@@ -230,7 +230,7 @@ Each use case below lists its actors, preconditions, main flow, alternate/error 
   - E1: Missing or invalid authentication → 401.
   - E2: Requester is not OWNER → 403.
   - E3: Unknown group or user ID → 404.
-  - E4: Duplicate member or role already filled → 409 (ROLE_SLOT_FULL).
+  - E4: User is already a member of the group → 409 (ALREADY_MEMBER); role already filled → 409 (ROLE_SLOT_FULL).
   - E5: Invalid or incomplete request body (e.g. userId or skillRole is missing) → 400.
 - **Postconditions:** Role vacancy is filled; group contains the new MEMBER.
 
@@ -297,7 +297,7 @@ Every endpoint is listed with its operationId and its representative success and
 
 - **Success (200 or 201):** the created or updated resource as a `ProfileResponse`, `GroupListingResponse` or `ProjectResponse`; `getTags` returns an array of `TagCategory`.
 - **400:** a `Problem` with code `INVALID_INPUT`, e.g. detail "Required field skillRole is missing."
-- **409 on `addGroupMember`:** a `Problem` with title "Role Vacancy Full" and code `ROLE_SLOT_FULL`, e.g. "The Drummer vacancy has already been filled."
+- **409 on `addGroupMember`:** a `Problem` with title "Role Vacancy Full" and code `ROLE_SLOT_FULL`, e.g. "The Drummer vacancy has already been filled."; for a duplicate member, title "Already a Member" and code `ALREADY_MEMBER`.
 
 ## 7. Non-Functional Requirements
 
@@ -305,17 +305,17 @@ See `docs/07-nfr-quality-measures.md`.
 
 ## 8. Requirements Traceability Matrix
 
-Each row traces a functional requirement to its user story, use case and API operation. Operation names come from `api/openapi.yaml`.
+Each row traces a functional requirement to its user story, use case and API operation. Operation names come from `api/openapi.yaml`. The implementation status comes from the Sprint 3 MVP acceptance check ([`13-mvp-acceptance.md`](13-mvp-acceptance.md), final check on 2026-12-13): "Merged" means merged into `develop`; "Accepted" means every acceptance criterion passed on the running system.
 
-| FR | User Story | Use Case | API Operation(s) |
-|---|---|---|---|
-| FR-1.1, FR-1.2 | US-01 | UC-01 | getTags, createProfile |
-| FR-2.1 | US-02 | UC-02 | createGroup |
-| FR-2.2 | US-03 | UC-03 | listAvailableGroups |
-| FR-2.3 | US-04 | UC-04 | addGroupMember |
-| FR-3.1 | US-05 | UC-05 | createProject |
-| FR-3.2 | US-06 | UC-05 | updateProjectProgress |
-| FR-3.3 | US-07 | UC-05 | shareProject, getSharedProjectsFeed |
+| FR | User Story | Use Case | API Operation(s) | Implementation status (Sprint 3) |
+|---|---|---|---|---|
+| FR-1.1, FR-1.2 | US-01 | UC-01 | getTags, createProfile | Merged (#79, #86), accepted |
+| FR-2.1 | US-02 | UC-02 | createGroup | Merged (#81), accepted |
+| FR-2.2 | US-03 | UC-03 | listAvailableGroups | Merged (#83), accepted |
+| FR-2.3 | US-04 | UC-04 | addGroupMember | Merged (#85), accepted |
+| FR-3.1 | US-05 | UC-05 | createProject | Merged (#87), accepted |
+| FR-3.2 | US-06 | UC-05 | updateProjectProgress | Merged (#88), accepted |
+| FR-3.3 | US-07 | UC-05 | shareProject, getSharedProjectsFeed | Merged (#91), accepted |
 
 ## 9. UML Models
 

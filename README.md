@@ -1,5 +1,7 @@
 # Co-Hobby
 
+[![CI](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml?query=branch%3Adevelop)
+
 **Course:** SENG 321  
 **Team Number:** 19  
 **Project Name:** Co-Hobby
@@ -44,6 +46,41 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 | 6 | UML diagrams (use case, state, class, sequence) | [docs/diagrams/](docs/diagrams/) | [#33](https://github.com/seng321CoHobby/Co-Hobby/issues/33), [#34](https://github.com/seng321CoHobby/Co-Hobby/issues/34) |
 | 7 | Sprint 2 assessment checklist | [docs/10-sprint-2-assessment-checklist.md](docs/10-sprint-2-assessment-checklist.md) | [#24](https://github.com/seng321CoHobby/Co-Hobby/issues/24) |
 | 8 | Combined Sprint 2 submission report | [docs/seng_321_sprint_2_submission.md](docs/seng_321_sprint_2_submission.md) | [#36](https://github.com/seng321CoHobby/Co-Hobby/issues/36) |
+
+## Sprint 3 deliverables
+
+| # | Deliverable | File | Issue |
+|---|---|---|---|
+| 1 | Sprint 3 assessment checklist | [docs/11-sprint-3-assessment-checklist.md](docs/11-sprint-3-assessment-checklist.md) | [#60](https://github.com/seng321CoHobby/Co-Hobby/issues/60) |
+| 2 | MVP acceptance check and demo script | [docs/13-mvp-acceptance.md](docs/13-mvp-acceptance.md) | [#73](https://github.com/seng321CoHobby/Co-Hobby/issues/73) |
+
+## Live demo
+
+**Live URL:** https://cohobby-web.onrender.com (API: https://cohobby-api.onrender.com/api/v1, e.g. [`/feed/projects`](https://cohobby-api.onrender.com/api/v1/feed/projects)).
+
+- Hosted on Render's free plan from `render.yaml` (Blueprint): the REST API (Docker), PostgreSQL 16 and the web app (static site), all over HTTPS. Secrets live in Render's environment settings; none are committed (NFR-S-04).
+- **Demo sign-in:** the deployed build uses the local JWT stub (DD-03) as a clearly labelled "Demo sign-in" button, through the `demo` backend profile. It creates a test user with no password. This is a course-demo limitation: anyone can also get a token for a seeded user ID (Ada, Cem, ...) and change that user's groups. A real release uses the `prod` profile with an external identity provider.
+- Demo seed data (`backend/src/main/resources/db/demo`) adds three groups, four profiles and one completed, shared project, so the feed is not empty.
+- Free instances sleep after about 15 minutes without traffic; the first request after that takes up to a minute.
+- Render's free PostgreSQL expires about 30 days after it is created, so the demo may go offline after the course review unless the database is upgraded or re-created.
+
+## Run locally
+
+With Docker, from the repository root:
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:3000 (the API is on http://localhost:8080/api/v1). This runs the web app, the API with the `demo` profile and PostgreSQL. `docker compose down -v` stops it and deletes the data. For backend or frontend development without Docker, see [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md).
+
+## Backend
+
+The Spring Boot REST API lives in [`backend/`](backend/). See [backend/README.md](backend/README.md) for how to build, test, run it locally, and get a development token.
+
+## Frontend
+
+The React web app lives in [`frontend/`](frontend/). See [frontend/README.md](frontend/README.md) for how to install, run, lint, test, and build it.
 
 ## Project tracking
 

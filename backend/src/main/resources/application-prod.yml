@@ -1,0 +1,7 @@
+# Deployed environments: tokens come from the external identity provider (DD-03).
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${COHOBBY_JWT_ISSUER_URI}

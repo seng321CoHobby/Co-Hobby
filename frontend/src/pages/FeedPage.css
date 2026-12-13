@@ -1,0 +1,14 @@
+/* Screen 01 only; shared classes are in styles/app.css. Every rule starts with
+   .feed-page, so it cannot change another screen once the CSS is bundled. */
+.feed-page .cta { margin-top: 20px; }
+.feed-page .steps { list-style: none; margin: 28px 0 40px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.feed-page .steps li { display: flex; gap: 12px; align-items: flex-start; }
+.feed-page .steps .num { flex: none; width: 22px; height: 22px; border-radius: 2px; background: var(--blue-soft); color: var(--blue-dark); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.feed-page h2 { font-size: 19px; }
+.feed-page .small { margin: 4px 0 12px; }
+.feed-page .tbl td { overflow-wrap: anywhere; }
+.feed-page .tbl td:first-child { width: 30%; }
+.feed-page .tbl td:last-child, .feed-page .tbl th:last-child { width: 130px; }
+@media (max-width: 720px) {
+  .feed-page .steps { grid-template-columns: 1fr; }
+}

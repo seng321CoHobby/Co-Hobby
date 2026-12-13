@@ -1,0 +1,11 @@
+/* Screen 07 only; shared classes are in styles/app.css. Every rule starts with
+   .share-page, so it cannot change another screen once the CSS is bundled. */
+.share-page .share-box { max-width: 480px; margin-top: 20px; }
+.share-page h2 { font-size: 17px; }
+.share-page .small { margin-top: 4px; }
+.share-page .stage-row { list-style: none; margin: 16px 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.share-page .stage-row .tag { text-align: center; }
+.share-page .stage-row .tag[aria-current="step"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.share-page .project-card { border: 1px solid var(--line); border-radius: 2px; padding: 14px 16px; overflow-wrap: anywhere; }
+.share-page .alert, .share-page .share-alert { margin-top: 16px; }
+.share-page .actions { padding-top: 16px; }
