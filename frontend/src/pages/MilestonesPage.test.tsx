@@ -141,6 +141,13 @@ describe('Milestones: start the project (US-05)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('404 · NOT_FOUND')
   })
 
+  it('does not offer the advance action before a project exists', () => {
+    signIn()
+    openMilestones()
+
+    expect(screen.queryByRole('button', { name: /Advance to/ })).not.toBeInTheDocument()
+  })
+
   it('signs the user out when the token is rejected', async () => {
     signIn()
     answerCreate(problem(401, 'INVALID_TOKEN', 'Unauthorized'))
@@ -150,5 +157,95 @@ describe('Milestones: start the project (US-05)', () => {
     await user.click(createButton())
 
     expect(await screen.findByText('Sign in required')).toBeInTheDocument()
+  })
+})
+
+describe('Milestones: advance stages (US-06)', () => {
+  /** A project this browser already created, now in the given stage. */
+  function rememberProject(progressStage: string) {
+    localStorage.setItem(`cohobby.project.${GROUP_ID}`, JSON.stringify({ ...CREATED, progressStage }))
+  }
+
+  function answerAdvance(response: (stage: string) => Response) {
+    fetchMock.mockImplementation(async (url, init) => {
+      if (url === `/api/v1/projects/${PROJECT_ID}/progress`) {
+        return response(JSON.parse(String(init?.body)).progressStage)
+      }
+      throw new Error(`unexpected request: ${String(url)}`)
+    })
+  }
+
+  it('offers only the next stage and walks to COMPLETED one step at a time', async () => {
+    signIn()
+    rememberProject('PLANNING')
+    answerAdvance((stage) => jsonResponse({ ...CREATED, progressStage: stage }))
+    const user = openMilestones()
+
+    await user.click(screen.getByRole('button', { name: 'Advance to WEEK_1' }))
+    await user.click(await screen.findByRole('button', { name: 'Advance to WEEK_2' }))
+    await user.click(await screen.findByRole('button', { name: 'Advance to COMPLETED' }))
+
+    expect(await screen.findByText('The project is COMPLETED. It can now be shared to the public feed.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Advance to/ })).not.toBeInTheDocument()
+    expect(stages().getByText('COMPLETED').closest('li')).toHaveAttribute('aria-current', 'step')
+    expect(stages().getAllByText('Done')).toHaveLength(3)
+
+    const sent = fetchMock.mock.calls.map(([, init]) => {
+      expect(init?.method).toBe('PATCH')
+      expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer dev-token')
+      return JSON.parse(String(init?.body))
+    })
+    expect(sent).toEqual([{ progressStage: 'WEEK_1' }, { progressStage: 'WEEK_2' }, { progressStage: 'COMPLETED' }])
+    expect(JSON.parse(localStorage.getItem(`cohobby.project.${GROUP_ID}`) ?? '{}').progressStage).toBe('COMPLETED')
+  })
+
+  it('shows the 409 problem and keeps the current stage when the stage is out of date', async () => {
+    signIn()
+    rememberProject('WEEK_1')
+    answerAdvance(problem(409, 'STAGE_NOT_SEQUENTIAL', 'Stage Skipped or Moved Backward',
+      'This project is in WEEK_2; it can only advance to COMPLETED, not to WEEK_2.'))
+    const user = openMilestones()
+
+    await user.click(screen.getByRole('button', { name: 'Advance to WEEK_2' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Stage Skipped or Moved Backward')
+    expect(alert).toHaveTextContent('409 · STAGE_NOT_SEQUENTIAL')
+    expect(stages().getByText('WEEK_1').closest('li')).toHaveAttribute('aria-current', 'step')
+    expect(screen.getByRole('button', { name: 'Advance to WEEK_2' })).toBeEnabled()
+  })
+
+  it('shows the 403 warning to a signed-in user who is not the owner', async () => {
+    signIn()
+    rememberProject('PLANNING')
+    answerAdvance(problem(403, 'FORBIDDEN', 'Forbidden',
+      'Only the Project Owner of this group can advance the project progress stage.'))
+    const user = openMilestones()
+
+    await user.click(screen.getByRole('button', { name: 'Advance to WEEK_1' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('403 · FORBIDDEN')
+    expect(stages().getByText('PLANNING').closest('li')).toHaveAttribute('aria-current', 'step')
+  })
+
+  it('goes back to the empty state when the project no longer exists', async () => {
+    signIn()
+    rememberProject('WEEK_1')
+    answerAdvance(problem(404, 'NOT_FOUND', 'Project not found', 'It may have been removed.'))
+    const user = openMilestones()
+
+    await user.click(screen.getByRole('button', { name: 'Advance to WEEK_2' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('404 · NOT_FOUND')
+    expect(screen.getByRole('button', { name: 'Create project in PLANNING' })).toBeInTheDocument()
+    expect(localStorage.getItem(`cohobby.project.${GROUP_ID}`)).toBeNull()
+  })
+
+  it('shows the board but no advance action to a signed-out visitor', () => {
+    rememberProject('WEEK_1')
+    openMilestones()
+
+    expect(stages().getByText('WEEK_1').closest('li')).toHaveAttribute('aria-current', 'step')
+    expect(screen.queryByRole('button', { name: /Advance to/ })).not.toBeInTheDocument()
   })
 })

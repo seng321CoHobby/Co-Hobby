@@ -14,6 +14,7 @@ import com.cohobby.domain.SkillRole;
 import com.cohobby.domain.TagCategory;
 import com.cohobby.dto.NewProject;
 import com.cohobby.dto.ProjectResponse;
+import com.cohobby.error.ConflictException;
 import com.cohobby.error.ForbiddenException;
 import com.cohobby.error.NotFoundException;
 import com.cohobby.repository.HobbyGroupRepository;
@@ -22,6 +23,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -33,6 +36,7 @@ class ProjectServiceTest {
     private static final UUID OWNER_ID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6");
     private static final UUID OTHER_USER_ID = UUID.fromString("7c9e6679-7425-40de-944b-e07fc1f90ae7");
     private static final UUID GROUP_ID = UUID.fromString("b3c2a1d0-1111-4c3b-9a5e-0123456789ab");
+    private static final UUID PROJECT_ID = UUID.fromString("9b2f6c1e-2222-4d3c-8a7b-0123456789cd");
 
     @Mock
     private ProjectRepository projectRepository;
@@ -93,10 +97,81 @@ class ProjectServiceTest {
         verify(projectRepository, never()).saveAndFlush(any());
     }
 
+    @ParameterizedTest
+    @CsvSource({"PLANNING, WEEK_1", "WEEK_1, WEEK_2", "WEEK_2, COMPLETED"})
+    void ownerAdvancesToTheNextStage(ProgressStage current, ProgressStage next) {
+        Project project = projectIn(current);
+        when(projectRepository.saveAndFlush(project)).thenReturn(project);
+
+        ProjectResponse response = projectService.updateProgress(OWNER_ID, PROJECT_ID, next);
+
+        assertThat(response.progressStage()).isEqualTo(next);
+        assertThat(project.getProgressStage()).isEqualTo(next);
+        assertThat(response.isShared()).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"PLANNING, WEEK_2", "PLANNING, COMPLETED", "PLANNING, PLANNING", "WEEK_2, WEEK_1", "WEEK_1, PLANNING"})
+    void skippedSameOrBackwardStageGets409(ProgressStage current, ProgressStage target) {
+        Project project = projectIn(current);
+
+        assertThatThrownBy(() -> projectService.updateProgress(OWNER_ID, PROJECT_ID, target))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("This project is in " + current + "; it can only advance to "
+                        + current.next().orElseThrow() + ", not to " + target + ".")
+                .extracting("code").isEqualTo("STAGE_NOT_SEQUENTIAL");
+        assertThat(project.getProgressStage()).isEqualTo(current);
+        verify(projectRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void completedProjectCannotAdvance() {
+        projectIn(ProgressStage.COMPLETED);
+
+        assertThatThrownBy(() -> projectService.updateProgress(OWNER_ID, PROJECT_ID, ProgressStage.WEEK_1))
+                .isInstanceOf(ConflictException.class)
+                .hasMessage("This project is already COMPLETED; it has no next stage.");
+        verify(projectRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void callerWhoIsNotTheOwnerCannotAdvance() {
+        Project project = projectIn(ProgressStage.PLANNING);
+
+        assertThatThrownBy(() -> projectService.updateProgress(OTHER_USER_ID, PROJECT_ID, ProgressStage.WEEK_1))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessage("Only the Project Owner of this group can advance the project progress stage.");
+        assertThat(project.getProgressStage()).isEqualTo(ProgressStage.PLANNING);
+        verify(projectRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void unknownProjectGets404() {
+        when(projectRepository.findByIdForUpdate(PROJECT_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> projectService.updateProgress(OWNER_ID, PROJECT_ID, ProgressStage.WEEK_1))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("Project " + PROJECT_ID + " does not exist.");
+    }
+
+    /** A project of an owned group, already moved to the given stage, returned by the locking lookup. */
+    private Project projectIn(ProgressStage stage) {
+        Project project = new Project(ownedGroup(), "First EP Recording", null);
+        for (ProgressStage step = ProgressStage.PLANNING; step != stage; step = step.next().orElseThrow()) {
+            project.advanceTo(step.next().orElseThrow());
+        }
+        when(projectRepository.findByIdForUpdate(PROJECT_ID)).thenReturn(Optional.of(project));
+        return project;
+    }
+
     private void groupExists() {
+        when(groupRepository.findById(GROUP_ID)).thenReturn(Optional.of(ownedGroup()));
+    }
+
+    private static HobbyGroup ownedGroup() {
         TagCategory music = new TagCategory("Music");
         HobbyGroup group = new HobbyGroup("Ankara Indie Collective", null, music);
         group.addOwner(OWNER_ID, new SkillRole(music, "Guitarist"));
-        when(groupRepository.findById(GROUP_ID)).thenReturn(Optional.of(group));
+        return group;
     }
 }

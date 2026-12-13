@@ -35,6 +35,14 @@ export function loadProject(groupId: string): ProjectResponse | null {
   }
 }
 
+export function forgetProject(groupId: string) {
+  try {
+    localStorage.removeItem(storageKey(groupId))
+  } catch {
+    // Nothing was remembered.
+  }
+}
+
 export function saveProject(project: ProjectResponse) {
   try {
     localStorage.setItem(storageKey(project.groupId), JSON.stringify(project))

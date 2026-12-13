@@ -64,6 +64,18 @@ public class Project {
         this.updatedAt = Instant.now();
     }
 
+    /**
+     * Moves the project to the next stage. Callers check {@link ProgressStage#canAdvanceTo} first
+     * and answer 409; this guard only stops a caller that forgot to.
+     */
+    public void advanceTo(ProgressStage target) {
+        if (!progressStage.canAdvanceTo(target)) {
+            throw new IllegalStateException("Cannot move a project from " + progressStage + " to " + target);
+        }
+        this.progressStage = target;
+        this.updatedAt = Instant.now();
+    }
+
     public UUID getId() {
         return id;
     }
