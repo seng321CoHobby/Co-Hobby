@@ -1,0 +1,21 @@
+/* Screen 06 only; shared classes are in styles/app.css. Every rule starts with
+   .milestones-page, so it cannot change another screen once the CSS is bundled. */
+.milestones-page h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; overflow-wrap: anywhere; }
+.milestones-page h2 { font-size: 17px; margin-bottom: 16px; }
+.milestones-page .stage-tag { font-size: 12px; }
+.milestones-page .form-alert { margin-bottom: 16px; }
+.milestones-page .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.milestones-page .stage { position: relative; padding-top: 28px; min-width: 0; }
+.milestones-page .stage b { display: block; font-size: 14px; }
+.milestones-page .stage .hint { margin-top: 2px; }
+/* The line between the stage markers; the part already passed is blue. */
+.milestones-page .stage::before { content: ""; position: absolute; top: 8px; left: 0; right: 0; height: 2px; background: var(--line-strong); }
+.milestones-page .stage.done::before { background: var(--blue); }
+.milestones-page .stage .dot { position: absolute; top: 0; left: 0; width: 18px; height: 18px; border: 2px solid var(--line-strong); border-radius: 2px; background: #fff; z-index: 1; }
+.milestones-page .stage.done .dot { background: var(--blue); border-color: var(--blue); }
+.milestones-page .stage.current .dot { border-color: var(--blue); box-shadow: inset 0 0 0 3px #fff; background: var(--blue); }
+.milestones-page .stage.next .dot { border-color: var(--ochre); }
+.milestones-page .board-note { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 14px; }
+@media (max-width: 720px) {
+  .milestones-page .stages { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
+}

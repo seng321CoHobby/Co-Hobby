@@ -20,6 +20,28 @@ export interface GroupListingResponse extends NewGroupListing {
   members: GroupMember[]
 }
 
+/** The query of listAvailableGroups: `category` is required, `seekingRole` optional. */
+export interface GroupSearch {
+  category: string
+  seekingRole?: string
+}
+
+/** The query string for a search, e.g. `category=Music&seekingRole=Drummer`. */
+export function groupSearchQuery({ category, seekingRole }: GroupSearch): string {
+  const params = new URLSearchParams({ category })
+  if (seekingRole) params.set('seekingRole', seekingRole)
+  return params.toString()
+}
+
+/**
+ * What the detail screen needs from the search screen: the API has no single-group endpoint,
+ * so Screen 04 shows the listing item the user picked (passed as router state).
+ */
+export interface GroupDetailState {
+  group: GroupListingResponse
+  search: GroupSearch
+}
+
 /** The AddMemberRequest schema in api/openapi.yaml. */
 export interface AddMemberRequest {
   userId: string
