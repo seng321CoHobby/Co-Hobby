@@ -50,6 +50,7 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 | # | Deliverable | File | Issue |
 |---|---|---|---|
 | 1 | Sprint 3 assessment checklist | [docs/11-sprint-3-assessment-checklist.md](docs/11-sprint-3-assessment-checklist.md) | [#60](https://github.com/seng321CoHobby/Co-Hobby/issues/60) |
+| 2 | MVP acceptance check and demo script | [docs/13-mvp-acceptance.md](docs/13-mvp-acceptance.md) | [#73](https://github.com/seng321CoHobby/Co-Hobby/issues/73) |
 
 ## Backend
 
