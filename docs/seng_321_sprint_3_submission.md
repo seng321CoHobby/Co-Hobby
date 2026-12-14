@@ -163,7 +163,7 @@ The policy from Sprint 1 ([`docs/04-git-flow-policy.md`](04-git-flow-policy.md))
 - **Review comments led to changes before merge.** Examples:
   - The US-07 PR was updated with `develop` after its base stories merged, then approved again (PR #91).
   - The live demo PR added review follow-ups (PR #96).
-- **CI:** from PR #82 on, every PR runs the `backend` and `frontend` jobs.
+- **CI:** from PR #82 on, every PR runs the `backend` and `frontend` jobs. Since 2026-12-14, both are required status checks on `develop` and `main`, so a PR with red CI cannot be merged (checklist D2.5).
 - **Milestone and labels:** all Sprint 3 issues (#60–#76) belong to the **Sprint 3** milestone (due 2026-12-14) and carry the `sprint-3` label and an area label.
 - **Release:** all story PRs were merged into `develop` with CI green. Then reviewed release PR #97 merged `develop` into `main` with a merge commit, CI was green on `main`, and the `sprint-3` tag and GitHub Release were published (#74).
 - **History:** no history on `main` or `develop` was rewritten.
@@ -191,7 +191,7 @@ Checklist IDs refer to [`docs/11-sprint-3-assessment-checklist.md`](11-sprint-3-
 
 ## 8 Known Limitations
 
-- **Required status checks:** the `backend` and `frontend` checks are not yet required by the rulesets, so GitHub would allow a merge with red CI (checklist D2.5, finding Q1). No PR was merged with red CI. PRs #79, #81 and #86 were merged before the CI workflow existed; `develop` with their changes is green.
+- **PRs without a CI run:** PRs #79, #81 and #86 were merged before the CI workflow existed; `develop` with their changes is green.
 - **Demo sign-in:** the live demo uses the JWT stub instead of an external identity provider (§2). The free Render database expires about 30 days after it was created.
 - **Planned tools not in CI yet:** Checkstyle, SpotBugs, Schemathesis, load tests and Lighthouse. They are Sprint 4 validation targets in `07-nfr-quality-measures.md`.
 - **No end-to-end browser test:** the UI flow is checked by hand in the MVP acceptance check (#73).
