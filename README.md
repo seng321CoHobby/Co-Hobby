@@ -52,7 +52,13 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 | # | Deliverable | File | Issue |
 |---|---|---|---|
 | 1 | Sprint 3 assessment checklist | [docs/11-sprint-3-assessment-checklist.md](docs/11-sprint-3-assessment-checklist.md) | [#60](https://github.com/seng321CoHobby/Co-Hobby/issues/60) |
-| 2 | MVP acceptance check and demo script | [docs/13-mvp-acceptance.md](docs/13-mvp-acceptance.md) | [#73](https://github.com/seng321CoHobby/Co-Hobby/issues/73) |
+| 2 | Working MVP: backend (Spring Boot REST API) | [backend/](backend/) | [#61](https://github.com/seng321CoHobby/Co-Hobby/issues/61), [#64](https://github.com/seng321CoHobby/Co-Hobby/issues/64)–[#70](https://github.com/seng321CoHobby/Co-Hobby/issues/70) |
+| 3 | Working MVP: web frontend (React) | [frontend/](frontend/) | [#62](https://github.com/seng321CoHobby/Co-Hobby/issues/62), [#64](https://github.com/seng321CoHobby/Co-Hobby/issues/64)–[#70](https://github.com/seng321CoHobby/Co-Hobby/issues/70) |
+| 4 | Deployment and live demo | [render.yaml](render.yaml), [docker-compose.yml](docker-compose.yml), [Live demo](#live-demo) | [#72](https://github.com/seng321CoHobby/Co-Hobby/issues/72) |
+| 5 | GitHub Actions CI pipeline with a 50% coverage gate | [.github/workflows/ci.yml](.github/workflows/ci.yml) | [#63](https://github.com/seng321CoHobby/Co-Hobby/issues/63) |
+| 6 | Unit tests, coverage and test report | [docs/12-test-report.md](docs/12-test-report.md) | [#71](https://github.com/seng321CoHobby/Co-Hobby/issues/71) |
+| 7 | MVP acceptance check and demo script | [docs/13-mvp-acceptance.md](docs/13-mvp-acceptance.md) | [#73](https://github.com/seng321CoHobby/Co-Hobby/issues/73) |
+| 8 | Combined Sprint 3 submission report | [docs/seng_321_sprint_3_submission.md](docs/seng_321_sprint_3_submission.md) | [#75](https://github.com/seng321CoHobby/Co-Hobby/issues/75) |
 
 ## Live demo
 
@@ -88,6 +94,7 @@ The React web app lives in [`frontend/`](frontend/). See [frontend/README.md](fr
 - [Pull Requests](https://github.com/seng321CoHobby/Co-Hobby/pulls)
 - [`sprint-1` release tag](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-1)
 - [`sprint-2` release tag](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-2)
+- [`sprint-3` release tag](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-3)
 
 ## Repository workflow
 

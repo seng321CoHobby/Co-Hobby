@@ -5,8 +5,9 @@
 - **GitHub Repository:** https://github.com/seng321CoHobby/Co-Hobby
 - **Sprint 1 Release Tag:** [`sprint-1`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-1)
 - **Sprint 2 Release Tag:** [`sprint-2`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-2)
+- **Sprint 3 Release Tag:** [`sprint-3`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-3)
 
-Sprint 1 contributions are listed first. Sprint 2 contributions are in [Sprint 2 – Individual Contributions](#sprint-2--individual-contributions).
+Sprint 1 contributions are listed first. Sprint 2 contributions are in [Sprint 2 – Individual Contributions](#sprint-2--individual-contributions), and Sprint 3 contributions in [Sprint 3 – Individual Contributions](#sprint-3--individual-contributions).
 
 
 ---
@@ -250,6 +251,138 @@ Each Sprint 2 issue names one Responsible author and one Reviewer, plus any Cont
   - **Issues:** [Issue #27 – `[DOC-06]`](https://github.com/seng321CoHobby/Co-Hobby/issues/27), [Issue #28 – `[NFR-01]`](https://github.com/seng321CoHobby/Co-Hobby/issues/28), [Issue #35 – `[QA-01]`](https://github.com/seng321CoHobby/Co-Hobby/issues/35)
   - **Pull Requests:** [PR #43](https://github.com/seng321CoHobby/Co-Hobby/pull/43), [PR #44](https://github.com/seng321CoHobby/Co-Hobby/pull/44), [PR #57](https://github.com/seng321CoHobby/Co-Hobby/pull/57)
   - **Reviewed PRs:** [PR #42](https://github.com/seng321CoHobby/Co-Hobby/pull/42), [PR #50](https://github.com/seng321CoHobby/Co-Hobby/pull/50), [PR #51](https://github.com/seng321CoHobby/Co-Hobby/pull/51), [PR #53](https://github.com/seng321CoHobby/Co-Hobby/pull/53), [PR #56](https://github.com/seng321CoHobby/Co-Hobby/pull/56)
+  - **Commits:** [Commits by `@yigitozkaya07`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=yigitozkaya07)
+
+
+---
+
+
+## Sprint 3 – Individual Contributions
+
+- **Sprint:** 3 – MVP, CI and Tests (due 2026-12-14)
+- **Sprint 3 Release Tag:** [`sprint-3`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-3) (published from `main` through release PR [#97](https://github.com/seng321CoHobby/Co-Hobby/pull/97), OPS-07 #74)
+- **Live demo:** <https://cohobby-web.onrender.com>
+
+Each Sprint 3 issue names one Responsible member and one Reviewer. The table lists what each member was responsible for, authored and reviewed, counted up to PR #99 (2026-12-13); the sections below link the evidence.
+
+| Name & Surname | GitHub Username | Project Role | Sprint 3 Issues (Responsible) | Authored PRs | Reviewed PRs |
+|---|---|---|---|---|---|
+| Yıldırım Beyazıt Köroğlu | [@beyazitKRGL](https://github.com/beyazitKRGL) | Product Owner | #65, #73 | #81, #89, #93, #98 | #83, #91, #95 |
+| Baki Can Erdoğan | [@bakicanerdogan](https://github.com/bakicanerdogan) | Implementation Engineer | #62, #64 | #78, #79 | #77, #85, #86 |
+| Enes Alp Erkmen | [@Bruhun](https://github.com/Bruhun) | Architect | #61, #67, #72 | #77, #85, #86, #94, #96 | #78, #80, #81, #88, #97 |
+| Mete Dugan | [@xa1res](https://github.com/xa1res) | Scrum Master | #60, #70, #75 | #80, #91 | #87 |
+| Abdullah Şar | [@sengProje64](https://github.com/sengProje64) | DevOps Engineer | #63, #68, #69, #74 | #87, #88, #97 | #82, #84, #90, #92, #94, #96, #99 |
+| Hüseyin Yiğit Özkaya | [@yigitozkaya07](https://github.com/yigitozkaya07) | QA Engineer | #66, #71, #76 | #82, #83, #84, #90, #92, #95, #99 | #79, #89, #93, #98 |
+
+*Notes:*
+
+- *OPS-05 (#63) was planned for @sengProje64. @yigitozkaya07 implemented it (PR #82) and @sengProje64 reviewed it.*
+- *PRs #58 and #59 (@sengProje64, reviewed by @xa1res) corrected Sprint 2 documents after the `sprint-2` release, so they are not counted here.*
+
+
+---
+
+
+### Sprint 3 — Yıldırım Beyazıt Köroğlu
+- **Role & Responsibilities:** **Product Owner** — owns the MVP acceptance and the demo, and implemented one user story.
+- **Completed Work in Sprint 3:**
+  - Implemented group creation with open roles (US-02): `POST /groups`, which stores the group, its OWNER and the open role slots in one transaction, and the Create Group screen, with tests (PR #81).
+  - Ran the MVP acceptance check for US-01 to US-07 and recorded it in `docs/13-mvp-acceptance.md`: all 50 API checks and the browser walk-through passed on the final run (PRs #89, #93).
+  - Updated the implementation status in the SRS traceability matrix (`docs/06-srs.md` §8).
+  - Wrote the 5-minute demo script and updated it for the live demo (PR #98).
+  - Reviewed US-03, US-07 and the first part of the QA sweep.
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #65 – `[US-02]`](https://github.com/seng321CoHobby/Co-Hobby/issues/65), [Issue #73 – `[PO-01]`](https://github.com/seng321CoHobby/Co-Hobby/issues/73)
+  - **Pull Requests:** [PR #81](https://github.com/seng321CoHobby/Co-Hobby/pull/81), [PR #89](https://github.com/seng321CoHobby/Co-Hobby/pull/89), [PR #93](https://github.com/seng321CoHobby/Co-Hobby/pull/93), [PR #98](https://github.com/seng321CoHobby/Co-Hobby/pull/98)
+  - **Reviewed PRs:** [PR #83](https://github.com/seng321CoHobby/Co-Hobby/pull/83), [PR #91](https://github.com/seng321CoHobby/Co-Hobby/pull/91), [PR #95](https://github.com/seng321CoHobby/Co-Hobby/pull/95)
+  - **Commits:** [Commits by `@beyazitKRGL`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=beyazitKRGL)
+
+
+---
+
+
+### Sprint 3 — Baki Can Erdoğan
+- **Role & Responsibilities:** **Implementation Engineer** — set up the web frontend and implemented the first user story.
+- **Completed Work in Sprint 3:**
+  - Set up the React and Vite frontend: routes for the eight prototype screens, the shared API client with Problem error handling, the dev sign-in, and the styles from the Figma prototypes (PR #78).
+  - Implemented hobby tags and profile creation (US-01): `GET /tags`, `POST /profiles`, the tag seed data, and the Profile Creation screen (PR #79).
+  - Made the media link check run in linear time (`047efe9`).
+  - Reviewed the backend skeleton, US-04 (including a live test with parallel requests for one role), and the additional US-01 tests.
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #62 – `[ARCH-05]`](https://github.com/seng321CoHobby/Co-Hobby/issues/62), [Issue #64 – `[US-01]`](https://github.com/seng321CoHobby/Co-Hobby/issues/64)
+  - **Pull Requests:** [PR #78](https://github.com/seng321CoHobby/Co-Hobby/pull/78), [PR #79](https://github.com/seng321CoHobby/Co-Hobby/pull/79)
+  - **Reviewed PRs:** [PR #77](https://github.com/seng321CoHobby/Co-Hobby/pull/77), [PR #85](https://github.com/seng321CoHobby/Co-Hobby/pull/85), [PR #86](https://github.com/seng321CoHobby/Co-Hobby/pull/86)
+  - **Commits:** [Commits by `@bakicanerdogan`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=bakicanerdogan)
+
+
+---
+
+
+### Sprint 3 — Enes Alp Erkmen
+- **Role & Responsibilities:** **Architect** — set up the backend, implemented one user story, and deployed the MVP.
+- **Completed Work in Sprint 3:**
+  - Set up the Spring Boot backend: the layered structure, the Flyway schema, JWT security, and `application/problem+json` error handling (PR #77).
+  - Implemented owner-only member assignment to open roles (US-04): `POST /groups/{groupId}/members` with row locking, so two parallel requests cannot fill the same role, and the Member Assignment screen (PR #85).
+  - Added more backend and frontend tests for US-01 (PR #86).
+  - Deployed the MVP: Dockerfiles, `docker compose` for the whole system, the Render blueprint, the demo seed data, and the live demo links in `README.md` (PRs #94, #96).
+  - Opened the Sprint 3 issues (#60 to #76), and reviewed and merged the release PR (#97).
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #61 – `[ARCH-04]`](https://github.com/seng321CoHobby/Co-Hobby/issues/61), [Issue #67 – `[US-04]`](https://github.com/seng321CoHobby/Co-Hobby/issues/67), [Issue #72 – `[OPS-06]`](https://github.com/seng321CoHobby/Co-Hobby/issues/72)
+  - **Pull Requests:** [PR #77](https://github.com/seng321CoHobby/Co-Hobby/pull/77), [PR #85](https://github.com/seng321CoHobby/Co-Hobby/pull/85), [PR #86](https://github.com/seng321CoHobby/Co-Hobby/pull/86), [PR #94](https://github.com/seng321CoHobby/Co-Hobby/pull/94), [PR #96](https://github.com/seng321CoHobby/Co-Hobby/pull/96)
+  - **Reviewed PRs:** [PR #78](https://github.com/seng321CoHobby/Co-Hobby/pull/78), [PR #80](https://github.com/seng321CoHobby/Co-Hobby/pull/80), [PR #81](https://github.com/seng321CoHobby/Co-Hobby/pull/81), [PR #88](https://github.com/seng321CoHobby/Co-Hobby/pull/88), [PR #97](https://github.com/seng321CoHobby/Co-Hobby/pull/97) (release)
+  - **Commits:** [Commits by `@Bruhun`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=Bruhun)
+
+
+---
+
+
+### Sprint 3 — Mete Dugan
+- **Role & Responsibilities:** **Scrum Master** — accountable for the Sprint 3 plan and the submission report, and implemented one user story.
+- **Completed Work in Sprint 3:**
+  - Built the Sprint 3 assessment checklist (`docs/11-sprint-3-assessment-checklist.md`) with the mid-sprint check, and confirmed the milestone, owner and reviewer of every Sprint 3 issue (PR #80).
+  - Implemented sharing completed projects and the public feed (US-07): `POST /projects/{projectId}/share`, `GET /feed/projects`, and the Share Project and Feed screens, with tests (PR #91).
+  - Reviewed US-05 against the API contract and its acceptance criteria.
+  - Responsible for the Sprint 3 submission report (#75).
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #60 – `[PROC-02]`](https://github.com/seng321CoHobby/Co-Hobby/issues/60), [Issue #70 – `[US-07]`](https://github.com/seng321CoHobby/Co-Hobby/issues/70), [Issue #75 – `[DOC-10]`](https://github.com/seng321CoHobby/Co-Hobby/issues/75)
+  - **Pull Requests:** [PR #80](https://github.com/seng321CoHobby/Co-Hobby/pull/80), [PR #91](https://github.com/seng321CoHobby/Co-Hobby/pull/91)
+  - **Reviewed PRs:** [PR #87](https://github.com/seng321CoHobby/Co-Hobby/pull/87)
+  - **Commits:** [Commits by `@xa1res`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=xa1res)
+
+
+---
+
+
+### Sprint 3 — Abdullah Şar
+- **Role & Responsibilities:** **DevOps Engineer** — implemented two user stories, reviewed the CI and test work, and published the release.
+- **Completed Work in Sprint 3:**
+  - Implemented project creation in the PLANNING stage (US-05): `POST /projects` and the project form on the Milestones screen (PR #87).
+  - Implemented sequential milestone stages (US-06): `PATCH /projects/{projectId}/progress`, with the stage rules in one domain class and tests for every stage transition (PR #88).
+  - Published the Sprint 3 release: the `develop` → `main` release PR, the `sprint-3` tag, and the GitHub Release with the CI test and coverage reports (PR #97).
+  - Reviewed the CI pipeline, the test suite, the test report and the deployment. The review of PR #84 found a problem in the shared test setup, which was fixed before the merge.
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #63 – `[OPS-05]`](https://github.com/seng321CoHobby/Co-Hobby/issues/63), [Issue #68 – `[US-05]`](https://github.com/seng321CoHobby/Co-Hobby/issues/68), [Issue #69 – `[US-06]`](https://github.com/seng321CoHobby/Co-Hobby/issues/69), [Issue #74 – `[OPS-07]`](https://github.com/seng321CoHobby/Co-Hobby/issues/74)
+  - **Pull Requests:** [PR #87](https://github.com/seng321CoHobby/Co-Hobby/pull/87), [PR #88](https://github.com/seng321CoHobby/Co-Hobby/pull/88), [PR #97](https://github.com/seng321CoHobby/Co-Hobby/pull/97) (release)
+  - **Reviewed PRs:** [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82), [PR #84](https://github.com/seng321CoHobby/Co-Hobby/pull/84), [PR #90](https://github.com/seng321CoHobby/Co-Hobby/pull/90), [PR #92](https://github.com/seng321CoHobby/Co-Hobby/pull/92), [PR #94](https://github.com/seng321CoHobby/Co-Hobby/pull/94), [PR #96](https://github.com/seng321CoHobby/Co-Hobby/pull/96), [PR #99](https://github.com/seng321CoHobby/Co-Hobby/pull/99)
+  - **Commits:** [Commits by `@sengProje64`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=sengProje64)
+
+
+---
+
+
+### Sprint 3 — Hüseyin Yiğit Özkaya
+- **Role & Responsibilities:** **QA Engineer** — implemented one user story and the CI pipeline, and is accountable for the test suite, the test report and the final QA sweep.
+- **Completed Work in Sprint 3:**
+  - Implemented group search by category and role (US-03): `GET /groups` and the Group Search and Group Detail screens, with tests (PR #83).
+  - Built the GitHub Actions CI pipeline with the 50% coverage gate (PR #82, for #63).
+  - Added the shared test fixtures, the 401 and 403 role matrices for the write endpoints, and the checks of the Problem error format (PRs #84, #90).
+  - Wrote the test report (`docs/12-test-report.md`): 342 backend and 141 frontend tests, with 94.1% and 97.25% line coverage (PRs #90, #92, #99).
+  - Did the first part of the final QA sweep and recorded its findings in the assessment checklist (PRs #95, #99).
+  - Reviewed US-01 and added the fixes from that review to PR #79; reviewed the MVP acceptance documents.
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #66 – `[US-03]`](https://github.com/seng321CoHobby/Co-Hobby/issues/66), [Issue #71 – `[QA-02]`](https://github.com/seng321CoHobby/Co-Hobby/issues/71), [Issue #76 – `[QA-03]`](https://github.com/seng321CoHobby/Co-Hobby/issues/76)
+  - **Pull Requests:** [PR #82](https://github.com/seng321CoHobby/Co-Hobby/pull/82), [PR #83](https://github.com/seng321CoHobby/Co-Hobby/pull/83), [PR #84](https://github.com/seng321CoHobby/Co-Hobby/pull/84), [PR #90](https://github.com/seng321CoHobby/Co-Hobby/pull/90), [PR #92](https://github.com/seng321CoHobby/Co-Hobby/pull/92), [PR #95](https://github.com/seng321CoHobby/Co-Hobby/pull/95), [PR #99](https://github.com/seng321CoHobby/Co-Hobby/pull/99)
+  - **Reviewed PRs:** [PR #79](https://github.com/seng321CoHobby/Co-Hobby/pull/79), [PR #89](https://github.com/seng321CoHobby/Co-Hobby/pull/89), [PR #93](https://github.com/seng321CoHobby/Co-Hobby/pull/93), [PR #98](https://github.com/seng321CoHobby/Co-Hobby/pull/98)
   - **Commits:** [Commits by `@yigitozkaya07`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=yigitozkaya07)
 
 
