@@ -5,7 +5,7 @@
 - **Team Number:** 19
 - **GitHub Repository URL:** <https://github.com/seng321CoHobby/Co-Hobby>
 - **Sprint 3 Release Tag:** [`sprint-3`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-3), an annotated tag on `main` at `de7ede7`. It was published by OPS-07 ([#74](https://github.com/seng321CoHobby/Co-Hobby/issues/74)) through release PR [#97](https://github.com/seng321CoHobby/Co-Hobby/pull/97). The GitHub Release attaches the JaCoCo coverage report, the backend test reports and the frontend coverage report.
-- **Working system (live demo):** <https://cohobby-web.onrender.com> (API: <https://cohobby-api.onrender.com/api/v1>). Sign in with the "Demo sign-in" button (§2).
+- **Working system (live demo):** <https://cohobby-web.onrender.com> (API: <https://cohobby-api.onrender.com/api/v1>). Sign in with the "Demo sign-in" button (§2). On Render's free tier, the first load can take up to a minute while the service wakes up.
 - **CI run of the release on `main`:** [run 49160619459](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49160619459) (green)
 - **Test report:** [`docs/12-test-report.md`](12-test-report.md)
 - **MVP acceptance check and demo script:** [`docs/13-mvp-acceptance.md`](13-mvp-acceptance.md)
@@ -136,7 +136,7 @@ Roles are unchanged from Sprint 1 ([`docs/03-roles-and-raci.md`](03-roles-and-ra
 | #60 | PROC-02 Sprint 3 plan and assessment checklist | `@xa1res` | — | `@Bruhun` |
 | #61 | ARCH-04 Spring Boot backend skeleton | `@Bruhun` | — | `@bakicanerdogan` |
 | #62 | ARCH-05 React web frontend skeleton | `@bakicanerdogan` | — | `@Bruhun` |
-| #63 | OPS-05 GitHub Actions CI pipeline with a coverage gate | `@sengProje64` | `@yigitozkaya07` (implemented PR #82) | `@yigitozkaya07` |
+| #63 | OPS-05 GitHub Actions CI pipeline with a coverage gate | `@sengProje64` | `@yigitozkaya07` (implemented PR #82) | `@sengProje64` (approved PR #82) |
 | #64 | US-01 Hobby tags and profile creation | `@bakicanerdogan` | `@Bruhun` (tests, PR #86) | `@yigitozkaya07` |
 | #65 | US-02 Group creation with open roles | `@beyazitKRGL` | — | `@Bruhun` |
 | #66 | US-03 Group search by category and role | `@yigitozkaya07` | — | `@beyazitKRGL` |
@@ -158,7 +158,7 @@ Every member is Responsible for at least one implementation or delivery issue an
 The policy from Sprint 1 ([`docs/04-git-flow-policy.md`](04-git-flow-policy.md)) was applied to every Sprint 3 change:
 
 - **Branches:** each issue was developed on `feature/<ID>-<short-name>` from `develop`, for example `feature/US-07-share-feed`. Dependent stories were stacked on the branch of the story before them and merged in dependency order.
-- **Pull requests:** every PR targets `develop` and references its issue (`Refs #N`). The only exception is release PR #97, which merges `develop` into `main`. All 23 merged PRs from #77 to #99 had at least one approval before merge. Direct pushes to `main` and `develop` are blocked by the "Direct Push Prevention" ruleset.
+- **Pull requests:** every PR targets `develop` and references its issue (`Refs #N`). The only exceptions are release PR #97, which merges `develop` into `main`, and the post-release documentation merges #103 and #105, which bring the final checklist and report updates from `develop` into `main`. All 23 merged PRs from #77 to #99 had at least one approval before merge. Direct pushes to `main` and `develop` are blocked by the "Direct Push Prevention" ruleset.
 - **Commits:** Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `ci:`, `ops:`) with the issue reference. Between `sprint-2` and `sprint-3` there are 38 non-merge commits. Every commit author email is linked to the member's GitHub account (see "Note on Commit Author Identities" in `CONTRIBUTIONS.md`).
 - **Review comments led to changes before merge.** Examples:
   - The US-07 PR was updated with `develop` after its base stories merged, then approved again (PR #91).
@@ -180,7 +180,7 @@ Checklist IDs refer to [`docs/11-sprint-3-assessment-checklist.md`](11-sprint-3-
 | User stories US-01 to US-07 | [#64](https://github.com/seng321CoHobby/Co-Hobby/issues/64)–[#70](https://github.com/seng321CoHobby/Co-Hobby/issues/70) | §1.1 | Story owners | Story reviewers | `backend/src`, `frontend/src` | D1.1–D1.7, D3.2 |
 | MVP acceptance and demo script | [#73](https://github.com/seng321CoHobby/Co-Hobby/issues/73) | [#89](https://github.com/seng321CoHobby/Co-Hobby/pull/89), [#93](https://github.com/seng321CoHobby/Co-Hobby/pull/93), [#98](https://github.com/seng321CoHobby/Co-Hobby/pull/98) | `@beyazitKRGL` | `@yigitozkaya07` | `docs/13-mvp-acceptance.md` | D1.8, E1 |
 | Deployment and live demo | [#72](https://github.com/seng321CoHobby/Co-Hobby/issues/72) | [#94](https://github.com/seng321CoHobby/Co-Hobby/pull/94), [#96](https://github.com/seng321CoHobby/Co-Hobby/pull/96) | `@Bruhun` | `@sengProje64` | `Dockerfile`s, `docker-compose.yml`, `render.yaml`, `README.md` | D1.9, S6 |
-| CI pipeline and coverage gate | [#63](https://github.com/seng321CoHobby/Co-Hobby/issues/63) | [#82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) | `@sengProje64` (implemented by `@yigitozkaya07`) | `@yigitozkaya07` | `.github/workflows/ci.yml`, `backend/pom.xml` | D2.1–D2.6, D3.1, E2 |
+| CI pipeline and coverage gate | [#63](https://github.com/seng321CoHobby/Co-Hobby/issues/63) | [#82](https://github.com/seng321CoHobby/Co-Hobby/pull/82) | `@sengProje64` (implemented by `@yigitozkaya07`) | `@sengProje64` | `.github/workflows/ci.yml`, `backend/pom.xml` | D2.1–D2.6, D3.1, E2 |
 | Test fixtures, role-matrix tests, test report | [#71](https://github.com/seng321CoHobby/Co-Hobby/issues/71) | [#84](https://github.com/seng321CoHobby/Co-Hobby/pull/84), [#90](https://github.com/seng321CoHobby/Co-Hobby/pull/90), [#92](https://github.com/seng321CoHobby/Co-Hobby/pull/92) | `@yigitozkaya07` | `@sengProje64` | `backend/src/test`, `docs/12-test-report.md` | D3.3–D3.5, E3 |
 | Sprint 3 release | [#74](https://github.com/seng321CoHobby/Co-Hobby/issues/74) | [#97](https://github.com/seng321CoHobby/Co-Hobby/pull/97) | `@sengProje64`, `@xa1res` | `@Bruhun` | [`sprint-3` tag](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-3), GitHub Release | S3, S7, P8 |
 | Submission report and contributions | [#75](https://github.com/seng321CoHobby/Co-Hobby/issues/75) | [#100](https://github.com/seng321CoHobby/Co-Hobby/pull/100), [#101](https://github.com/seng321CoHobby/Co-Hobby/pull/101) | `@xa1res`, `@yigitozkaya07` | `@Bruhun` | this file, `CONTRIBUTIONS.md`, `README.md` | S1, S2, S4, S5, E6 |
