@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GROUP_ID, jsonResponse, PROJECT_ID, renderApp } from '../test/renderApp.tsx'
 
@@ -91,5 +92,23 @@ describe('Feed: public shared projects (US-07)', () => {
     expect(main.getByRole('link', { name: 'Find groups' })).toHaveAttribute('href', '/groups')
     expect(main.getByRole('link', { name: 'Create my profile' })).toHaveAttribute('href', '/profile/new')
     await screen.findByText('No shared projects yet')
+  })
+})
+
+describe('Feed: error recovery (UX-03)', () => {
+  it('loads the feed again after "Try again"', async () => {
+    const user = userEvent.setup()
+    let calls = 0
+    answerFeed(() => (++calls === 1
+      ? jsonResponse({ title: 'Service Unavailable', status: 503, code: 'SERVICE_UNAVAILABLE' }, 503, 'application/problem+json')
+      : jsonResponse(SHARED)))
+    renderApp('/')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Service Unavailable')
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('First EP Recording')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })

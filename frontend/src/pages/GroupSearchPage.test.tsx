@@ -136,3 +136,20 @@ describe('Group Search', () => {
       .toHaveAttribute('href', '/groups?category=Music&seekingRole=Drummer')
   })
 })
+
+describe('Group Search: error recovery (UX-03)', () => {
+  it('runs the same search again after "Try again"', async () => {
+    let calls = 0
+    mockApi(() => (++calls === 1
+      ? jsonResponse({ title: 'Service Unavailable', status: 503, code: 'SERVICE_UNAVAILABLE' }, 503, 'application/problem+json')
+      : jsonResponse([ANKARA])))
+    const user = userEvent.setup()
+    renderApp('/groups?category=Music')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Service Unavailable')
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('heading', { name: 'Ankara Indie Collective' })).toBeInTheDocument()
+    expect(groupRequests()).toEqual(['/api/v1/groups?category=Music', '/api/v1/groups?category=Music'])
+  })
+})

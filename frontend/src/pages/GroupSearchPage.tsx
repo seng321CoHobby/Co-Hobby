@@ -52,7 +52,7 @@ export default function GroupSearchPage() {
 }
 
 function SearchForm({ initial, onSearch }: { initial: GroupSearch; onSearch: (search: GroupSearch) => void }) {
-  const { tags, error: tagsError } = useTags()
+  const { tags, error: tagsError, retry: retryTags } = useTags()
   const [category, setCategory] = useState(initial.category)
   const [seekingRole, setSeekingRole] = useState(initial.seekingRole ?? '')
   const [categoryError, setCategoryError] = useState('')
@@ -71,7 +71,12 @@ function SearchForm({ initial, onSearch }: { initial: GroupSearch; onSearch: (se
 
   return (
     <form className="panel search-form" onSubmit={handleSubmit} noValidate role="search" aria-label="Group search">
-      {tagsError && <div className="form-alert"><ProblemAlert error={tagsError} /></div>}
+      {tagsError && (
+        <div className="form-alert">
+          <ProblemAlert error={tagsError} />
+          <button type="button" className="btn link retry" onClick={retryTags}>Try again</button>
+        </div>
+      )}
       <div className="search-row">
         <div>
           <label className="lbl" htmlFor="category">Category <span className="req" aria-hidden="true">*</span></label>
@@ -109,6 +114,7 @@ function SearchResults({ search, onClearRole }: { search: GroupSearch; onClearRo
   const api = useApi()
   const query = groupSearchQuery(search)
   const [results, setResults] = useState<Results | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -118,14 +124,24 @@ function SearchResults({ search, onClearRole }: { search: GroupSearch; onClearRo
         if (!controller.signal.aborted) setResults({ query, error: toApiError(caught) })
       })
     return () => controller.abort()
-  }, [api, query])
+  }, [api, query, attempt])
+
+  function retry() {
+    setResults(null)
+    setAttempt((n) => n + 1)
+  }
 
   // Results of an earlier search are not shown while the new one loads.
   if (!results || results.query !== query) {
-    return <p className="small results-status" role="status">Searching…</p>
+    return <p className="loading results-status" role="status">Searching…</p>
   }
   if (results.error) {
-    return <div className="results"><ProblemAlert error={results.error} /></div>
+    return (
+      <div className="results">
+        <ProblemAlert error={results.error} />
+        <button type="button" className="btn link retry" onClick={retry}>Try again</button>
+      </div>
+    )
   }
 
   const groups = results.groups ?? []
