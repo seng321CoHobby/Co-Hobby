@@ -27,9 +27,11 @@ that depend on them are marked *(after #NNN)*. Check them on the final build bef
 
 **30 minutes before**
 
-- [ ] Wake up the live system. Render's free plan puts the API to sleep, and the first request can
-  take up to a minute. Open <https://cohobby-web.onrender.com> and
-  <https://cohobby-api.onrender.com/api/v1/tags> and wait until both answer.
+- [ ] Wake up the live system. Render's free plan puts the API to sleep after 15 minutes without
+  traffic, and the first request then takes about two minutes (136 seconds on 2026-12-21). Open
+  <https://cohobby-web.onrender.com> and <https://cohobby-api.onrender.com/api/v1/tags> and wait
+  until both answer. Reload the API link again about 5 minutes before the slot, so it has not gone
+  back to sleep while the room was waiting.
 - [ ] Start the backup stack on the backup laptop (`docker compose up`) and open
   <http://localhost:3000>, so the switch in §3 takes seconds.
 - [ ] Open two browser windows on the presenting laptop: **window A** (normal) for the group owner and
