@@ -12,8 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cohobby.config.DevJwtConfig;
-import com.cohobby.config.DevJwtProperties;
+import com.cohobby.config.JwtConfig;
+import com.cohobby.config.AuthProperties;
 import com.cohobby.config.SecurityConfig;
 import com.cohobby.dto.NewProfile;
 import com.cohobby.dto.ProfileResponse;
@@ -45,8 +45,8 @@ import org.springframework.test.web.servlet.ResultActions;
 
 /** getTags and createProfile over HTTP: status codes and bodies from api/openapi.yaml. */
 @WebMvcTest({TagController.class, ProfileController.class})
-@Import({SecurityConfig.class, DevJwtConfig.class, ProblemWriter.class})
-@ActiveProfiles("dev")
+@Import({SecurityConfig.class, JwtConfig.class, ProblemWriter.class})
+@ActiveProfiles("test")
 class ProfileApiMockMvcTest {
 
     private static final UUID USER_ID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6");
@@ -68,7 +68,7 @@ class ProfileApiMockMvcTest {
     private JwtEncoder jwtEncoder;
 
     @Autowired
-    private DevJwtProperties devJwtProperties;
+    private AuthProperties authProperties;
 
     @Test
     void getTagsReturns200WithoutAToken() throws Exception {
@@ -200,7 +200,7 @@ class ProfileApiMockMvcTest {
     void createProfileWithAnExpiredTokenReturns401() throws Exception {
         Instant expiry = Instant.now().minusSeconds(3600);
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(devJwtProperties.issuer())
+                .issuer(authProperties.issuer())
                 .subject(USER_ID.toString())
                 .issuedAt(expiry.minusSeconds(60))
                 .expiresAt(expiry)
@@ -253,7 +253,7 @@ class ProfileApiMockMvcTest {
     void createProfileWithATokenWhoseSubjectIsNotAUuidReturns401() throws Exception {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(devJwtProperties.issuer())
+                .issuer(authProperties.issuer())
                 .subject("alex")
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(600))

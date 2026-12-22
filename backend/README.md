@@ -49,12 +49,16 @@ Flyway applies `src/main/resources/db/migration` on start-up. Stop the database 
 
 | Profile | Use | Tokens |
 |---|---|---|
-| `dev` | Local development and tests | Local JWT stub (HS256, shared secret), `POST /api/v1/dev/token` enabled |
-| `demo` | Public course demo (Render, root `docker-compose.yml`) | Local JWT stub shown as "Demo sign-in"; `COHOBBY_DEV_JWT_SECRET` is required (no default); demo seed data from `db/demo` |
-| `prod` | Deployed environments | External identity provider: set `COHOBBY_JWT_ISSUER_URI`; the stub is not loaded |
+| `dev` | Local development | Real accounts; built-in signing key |
+| `demo` | Public course demo (Render, root `docker-compose.yml`) | Real accounts; demo seed data from `db/demo`; `POST /api/v1/dev/token` when `COHOBBY_DEMO_SIGN_IN_ENABLED=true` |
+| `prod` | Deployed environments | Real accounts; the demo sign-in cannot be switched on |
+| `test` | Automated tests (set by the tests themselves) | Fixed signing key, demo sign-in on |
 
-A profile is required: without `dev` or `prod` the app has no JWT decoder and will not start.
-**Never enable `dev` in a deployed environment** (DD-03). The course demo uses `demo` instead, with a generated secret.
+Outside `dev`, `COHOBBY_JWT_SECRET` is required and the app does not start without it.
+**Never enable `dev` in a deployed environment**: its signing key is in this repository.
+
+The web app has no login page yet (#110). To use its **Dev sign-in** button locally, run the API with
+the demo sign-in: `COHOBBY_DEMO_SIGN_IN_ENABLED=true SPRING_PROFILES_ACTIVE=dev,demo ./mvnw spring-boot:run`.
 
 ### Environment variables
 
@@ -65,19 +69,20 @@ A profile is required: without `dev` or `prod` the app has no JWT decoder and wi
 | `COHOBBY_DB_USER` / `COHOBBY_DB_PASSWORD` | `cohobby` / `cohobby` | Database credentials |
 | `PORT` | `8080` | HTTP port |
 | `COHOBBY_CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated frontend origins |
-| `COHOBBY_DEV_JWT_SECRET` | built-in dev value (`dev`), none (`demo`) | `dev` and `demo`: HMAC key, at least 32 bytes |
-| `COHOBBY_JWT_ISSUER_URI` | none | `prod` only: issuer URI of the identity provider |
+| `COHOBBY_JWT_SECRET` | built-in value in `dev`, none otherwise | HMAC key that signs the access tokens, at least 32 bytes |
+| `COHOBBY_ACCESS_TOKEN_TTL` | `15m` | Lifetime of access tokens |
+| `COHOBBY_REFRESH_TOKEN_TTL` | `7d` | Lifetime of refresh tokens and their cookie |
+| `COHOBBY_COOKIE_SECURE` | `true` | Sends the refresh cookie over HTTPS only. Chrome and Firefox also accept it on `http://localhost`; set `false` for Safari in local development |
+| `COHOBBY_COOKIE_SAME_SITE` | `Strict` | `SameSite` attribute of the refresh cookie |
+| `COHOBBY_DEMO_SIGN_IN_ENABLED` | `false` | `demo` only: `true` lets `POST /dev/token` give out tokens without a password |
 
-## Get a test token (dev profile)
+## Sign in
 
 ```bash
-# New random user
-curl -s -X POST http://localhost:8080/api/v1/dev/token
-
-# A fixed user, e.g. to act as the same group OWNER across requests
-curl -s -X POST http://localhost:8080/api/v1/dev/token \
+# Create an account; -c saves the refresh token cookie
+curl -s -c cookies.txt -X POST http://localhost:8080/api/v1/auth/register \
      -H 'Content-Type: application/json' \
-     -d '{"userId":"3fa85f64-5717-4562-b3fc-2c963f66afa6"}'
+     -d '{"email":"ada@example.com","password":"correct horse"}'
 ```
 
 Response:
@@ -86,12 +91,26 @@ Response:
 {"accessToken":"eyJhbGciOiJIUzI1NiJ9...","tokenType":"Bearer","userId":"3fa85f64-...","expiresAt":"..."}
 ```
 
-Send it on every non-public request: `Authorization: Bearer <accessToken>`. The token's `sub`
-claim is the user ID (a UUID); tokens expire after 8 hours.
+Send the access token on every non-public request: `Authorization: Bearer <accessToken>`. Its `sub`
+claim is the user ID (a UUID).
+
+| Endpoint | Does |
+|---|---|
+| `POST /auth/register` | Creates an account and signs in |
+| `POST /auth/login` | Signs in with email and password |
+| `POST /auth/refresh` | Exchanges the refresh cookie for a new access token and a new cookie |
+| `POST /auth/logout` | Revokes the refresh tokens of this session and deletes the cookie |
+
+- The access token lasts 15 minutes and cannot be revoked. The refresh token lasts 7 days, is stored
+  only as a hash, and is in an `httpOnly` cookie that is sent to `/api/v1/auth` only.
+- A refresh token works once. If it is used again, somebody copied it, so every token of that sign-in
+  is revoked. A client must therefore never send two refreshes at the same time.
+- With the demo sign-in on, `POST /dev/token` returns an 8-hour token without a password, for a new
+  random user or for `{"userId":"..."}`. It answers 403 for a registered account.
 
 ## Security rules
 
-- Public (no token): `GET /tags`, `GET /groups`, `GET /feed/projects`.
+- Public (no token): `GET /tags`, `GET /groups`, `GET /feed/projects` and `POST /auth/*`.
 - Everything else needs a valid Bearer JWT, otherwise **401**.
 - OWNER-only rules are checked in the service layer and answer **403**.
 
@@ -120,6 +139,7 @@ Services throw the exceptions in `com.cohobby.error` and `GlobalExceptionHandler
 | Bean Validation failure, bad JSON, missing query parameter | 400 | `INVALID_INPUT` / `MALFORMED_BODY` |
 | `BadRequestException` | 400 | `INVALID_INPUT` |
 | Missing or invalid token (security layer) | 401 | `UNAUTHENTICATED` / `INVALID_TOKEN` |
+| `UnauthorizedException` (auth endpoints) | 401 | `BAD_CREDENTIALS` / `INVALID_REFRESH_TOKEN` |
 | `ForbiddenException` | 403 | `FORBIDDEN` |
 | `NotFoundException`, unknown path | 404 | `NOT_FOUND` |
 | `ConflictException`, database constraint violation | 409 | `CONFLICT` |
@@ -136,7 +156,7 @@ src/main/java/com/cohobby/
 ├── repository/   Spring Data JPA repositories
 ├── domain/       JPA entities and enums (MemberRole, ProgressStage)
 ├── dto/          request/response records matching api/openapi.yaml
-├── config/       security, JWT decoding, dev JWT stub
+├── config/       security, JWT signing and decoding, demo sign-in switch
 └── error/        exceptions + global problem+json handler
 ```
 
@@ -155,5 +175,7 @@ Controllers never touch repositories, and services never return entities to cont
 | `group_role_slot` | Needed roles (open while `member_id` is null) | one slot per role per group; one member per slot |
 | `project` | Projects and milestones | valid stage; only `COMPLETED` projects can be shared |
 
-`V2__seed_tags.sql` seeds the predefined categories and roles (US-01). Add schema changes as
-new files (`V3__...sql`, `V4__...sql`); never edit a migration that is already on `develop`.
+`V2__seed_tags.sql` seeds the predefined categories and roles (US-01).
+`V3__users_and_refresh_tokens.sql` adds the accounts (US-08): `users` (unique lowercase email, BCrypt
+hash) and `refresh_tokens` (SHA-256 hash, family, expiry, revoked time). Add schema changes as new
+files (`V4__...sql`, `V5__...sql`); never edit a migration that is already on `develop`.

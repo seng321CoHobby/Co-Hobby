@@ -1,7 +1,7 @@
 # The whole MVP on one machine (issue #72): docker compose up --build
 #   Web app  http://localhost:3000
 #   API      http://localhost:8080/api/v1
-# Uses the demo profile: the JWT stub is the "Demo sign-in" and demo seed data is loaded.
+# Uses the demo profile: demo seed data is loaded and "Demo sign-in" works without a password.
 # For backend development with ./mvnw, backend/docker-compose.yml still starts only the database.
 services:
   db:
@@ -28,7 +28,9 @@ services:
       COHOBBY_DB_URL: jdbc:postgresql://db:5432/cohobby
       COHOBBY_DB_USER: cohobby
       COHOBBY_DB_PASSWORD: cohobby
-      COHOBBY_DEV_JWT_SECRET: local-compose-demo-secret-change-me-0123456789
+      COHOBBY_JWT_SECRET: local-compose-demo-secret-change-me-0123456789
+      # Remove once the web app has its login page (#110).
+      COHOBBY_DEMO_SIGN_IN_ENABLED: "true"
       COHOBBY_CORS_ALLOWED_ORIGINS: http://localhost:3000
     ports:
       - "8080:8080"

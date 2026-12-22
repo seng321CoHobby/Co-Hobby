@@ -1,6 +1,9 @@
 package com.cohobby.support;
 
+import com.cohobby.repository.UserRepository;
+import com.cohobby.service.AccessTokenService;
 import com.cohobby.service.DevTokenService;
+import java.util.Set;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
@@ -14,10 +17,13 @@ import org.springframework.util.ClassUtils;
 
 /**
  * Registers a Mockito mock for every {@code @Service} in com.cohobby.service except
- * DevTokenService, which the security tests use for real. A scan instead of a list of classes, so
- * that a story that adds a service does not break the tests that load every controller.
+ * the two that issue tokens, which the security tests use for real, and for the repository that one
+ * of them needs. A scan instead of a list of classes, so that a story that adds a service does not
+ * break the tests that load every controller.
  */
 class MockServices implements ImportBeanDefinitionRegistrar {
+
+    private static final Set<Class<?>> TOKEN_SERVICES = Set.of(AccessTokenService.class, DevTokenService.class);
 
     @Override
     public void registerBeanDefinitions(AnnotationMetadata importingClass, BeanDefinitionRegistry registry) {
@@ -26,14 +32,15 @@ class MockServices implements ImportBeanDefinitionRegistrar {
         for (BeanDefinition candidate : scanner.findCandidateComponents(DevTokenService.class.getPackageName())) {
             Class<?> service = ClassUtils.resolveClassName(
                     candidate.getBeanClassName(), getClass().getClassLoader());
-            if (service != DevTokenService.class) {
+            if (!TOKEN_SERVICES.contains(service)) {
                 registerMock(registry, service);
             }
         }
+        registerMock(registry, UserRepository.class);
     }
 
-    private static <T> void registerMock(BeanDefinitionRegistry registry, Class<T> service) {
+    private static <T> void registerMock(BeanDefinitionRegistry registry, Class<T> type) {
         registry.registerBeanDefinition(
-                service.getName(), new RootBeanDefinition(service, () -> Mockito.mock(service)));
+                type.getName(), new RootBeanDefinition(type, () -> Mockito.mock(type)));
     }
 }
