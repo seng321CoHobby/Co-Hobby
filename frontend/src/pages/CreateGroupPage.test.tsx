@@ -245,3 +245,18 @@ describe('Create Group', () => {
     expect(screen.getByLabelText(/Category/)).toBeEnabled()
   })
 })
+
+describe('Create Group: next steps (UX-03)', () => {
+  it('opens the new group\'s page from "Go to the group" without a search first', async () => {
+    mockApi(() => jsonResponse(CREATED, 201))
+    const user = await openSignedIn()
+    await fillRequired(user)
+    await submit(user)
+
+    await user.click(await screen.findByRole('link', { name: 'Go to the group' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Ankara Indie Collective' })).toBeInTheDocument()
+    expect(screen.queryByText('Open this group from the search')).not.toBeInTheDocument()
+    expect(screen.getByText('Manage this group')).toBeInTheDocument()
+  })
+})
