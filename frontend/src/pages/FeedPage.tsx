@@ -18,6 +18,7 @@ type FeedState = { status: 'loading' } | { status: 'ready'; projects: ProjectRes
 export default function FeedPage() {
   const api = useApi()
   const [feed, setFeed] = useState<FeedState>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -27,7 +28,12 @@ export default function FeedPage() {
         if (!controller.signal.aborted) setFeed({ status: 'error', error: toApiError(caught) })
       })
     return () => controller.abort()
-  }, [api])
+  }, [api, attempt])
+
+  function retry() {
+    setFeed({ status: 'loading' })
+    setAttempt((n) => n + 1)
+  }
 
   return (
     <main className="page feed-page">
@@ -56,18 +62,23 @@ export default function FeedPage() {
       <section aria-labelledby="shared-heading">
         <h2 id="shared-heading">Shared projects</h2>
         <p className="small">Completed projects that groups chose to share. No sign-in needed.</p>
-        <SharedProjects feed={feed} />
+        <SharedProjects feed={feed} onRetry={retry} />
       </section>
     </main>
   )
 }
 
-function SharedProjects({ feed }: { feed: FeedState }) {
+function SharedProjects({ feed, onRetry }: { feed: FeedState; onRetry: () => void }) {
   if (feed.status === 'loading') {
-    return <p className="hint" role="status">Loading shared projects…</p>
+    return <p className="loading" role="status">Loading shared projects…</p>
   }
   if (feed.status === 'error') {
-    return <div className="feed-alert"><ProblemAlert error={feed.error} /></div>
+    return (
+      <div className="feed-alert">
+        <ProblemAlert error={feed.error} />
+        <button type="button" className="btn link retry" onClick={onRetry}>Try again</button>
+      </div>
+    )
   }
   if (feed.projects.length === 0) {
     return (
