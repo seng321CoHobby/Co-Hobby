@@ -4,7 +4,7 @@
 **Team:** 19
 **Project:** Co-Hobby
 **Submission:** Final (due 2026-12-27; team target 2026-12-26)
-**Status:** Plan and first status snapshot on 2026-12-22 — authored by @xa1res (Issue #108, PROC-03); reviewer @Bruhun; to be ticked in the QA-07 sweep (Issue #122)
+**Status:** Plan on 2026-12-22, mid-point check on 2026-12-23 — authored by @xa1res (Issue #108, PROC-03); reviewer @Bruhun; to be ticked in the QA-07 sweep (Issue #122)
 
 > The final submission asks for the completed system with a single-command Docker launch,
 > integration and E2E test reports, SonarQube and technical debt reports, and a final release.
@@ -31,10 +31,10 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 | ID | Check | Expected evidence | Issue / PR | Owner / Reviewer | Status | QA |
 |---|---|---|---|---|---|---|
 | F1.1 | US-01 to US-07 still work on the final version. | [`13-mvp-acceptance.md`](13-mvp-acceptance.md), final check | #119 / [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124) | @beyazitKRGL / @yigitozkaya07 | 🟡 plan only; the check has not been run | [ ] |
-| F1.2 | US-08: register, log in, refresh and log out with a 15-minute access JWT and a rotating 7-day refresh token in an `httpOnly` cookie. | Auth integration tests, `api/openapi.yaml` | #109 | @Bruhun / @sengProje64 | 🔴 | [ ] |
+| F1.2 | US-08: register, log in, refresh and log out with a 15-minute access JWT and a rotating 7-day refresh token in an `httpOnly` cookie. | Auth integration tests, `api/openapi.yaml` | #109 / [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127) | @Bruhun / @sengProje64 | 🟡 waiting for review | [ ] |
 | F1.3 | US-09: login and register pages, protected routes, one refresh and retry on `401`, logout. `DevSignIn` is not in the normal build. | Component tests; the flow in the compose stack | #110 | @bakicanerdogan / @beyazitKRGL | 🔴 | [ ] |
 | F1.4 | The logo is in `docs/brand/`, the app header, the favicon and the README. | `docs/brand/README.md` | #111 | @bakicanerdogan / @xa1res | 🔴 | [ ] |
-| F1.5 | The web UI matches the prototypes, works at phone width, and has loading, empty and error states. | `docs/screenshots/ux-03/` | #112 / [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123) | @beyazitKRGL / @xa1res | 🟡 the logo and brand colours follow after #111 | [ ] |
+| F1.5 | The web UI matches the prototypes, works at phone width, and has loading, empty and error states. | `docs/screenshots/ux-03/` | #112 / [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123) | @beyazitKRGL / @xa1res | ✅ the logo and brand colours follow with #111 | [ ] |
 
 ### F2 — Single-command Docker launch and deployment
 
@@ -49,10 +49,10 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 
 | ID | Check | Expected evidence | Issue / PR | Owner / Reviewer | Status | QA |
 |---|---|---|---|---|---|---|
-| F3.1 | Integration tests (Failsafe, Testcontainers) cover the auth endpoints. | CI run | #109, #114 | @Bruhun, @yigitozkaya07 / @sengProje64 | 🔴 | [ ] |
+| F3.1 | Integration tests (Failsafe, Testcontainers) cover the auth endpoints. | CI run | #109, #114 | @Bruhun, @yigitozkaya07 / @sengProje64 | 🟡 the auth tests are in PR #127 | [ ] |
 | F3.2 | Playwright tests cover the main flows against the compose stack in a CI `e2e` job, with a downloadable HTML report. | CI run and its Playwright artifact | #114 | @yigitozkaya07 / @sengProje64 | 🔴 | [ ] |
 | F3.3 | The final test report gives the strategy, the number of unit, integration and E2E tests, results, coverage, and the CI run it came from. | [`12-test-report.md`](12-test-report.md) | #114 | @yigitozkaya07 / @sengProje64 | 🔴 the file still holds the Sprint 3 figures | [ ] |
-| F3.4 | Backend line coverage stays at or above the 50% gate with the auth code included. | JaCoCo artifact of the release CI run | #109, #114 | @Bruhun, @yigitozkaya07 / @sengProje64 | 🔴 | [ ] |
+| F3.4 | Backend line coverage stays at or above the 50% gate with the auth code included. | JaCoCo artifact of the release CI run | #109, #114 | @Bruhun, @yigitozkaya07 / @sengProje64 | 🟡 94.9% reported in PR #127; the release run is still to come | [ ] |
 
 ### F4 — SonarQube and technical debt reports
 
@@ -75,14 +75,14 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 
 | ID | Check | Expected evidence | Issue | Status | QA |
 |---|---|---|---|---|---|
-| S1 | Team information: team 19, Co-Hobby, and members with student numbers and GitHub accounts. | `docs/16-final-submission.md` | #120 | 🔴 | [ ] |
-| S2 | The repository link: <https://github.com/seng321CoHobby/Co-Hobby> | `docs/16-final-submission.md` | #120 | 🔴 | [ ] |
+| S1 | Team information: team 19, Co-Hobby, and members with student numbers and GitHub accounts. | `docs/16-final-submission.md` | #120 | 🟡 in the draft, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
+| S2 | The repository link: <https://github.com/seng321CoHobby/Co-Hobby> | `docs/16-final-submission.md` | #120 | 🟡 in the draft, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
 | S3 | The submitted version: the annotated `v1.0.0` tag on `main` and its GitHub Release. | Releases page | #121 | 🔴 | [ ] |
-| S4 | Each member's name and responsibilities. | `docs/16-final-submission.md`, [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) | #120 | 🔴 | [ ] |
-| S5 | Links to the issues, pull requests, technical documentation, architecture diagrams, test reports and CI runs. | Traceability table in the report | #120 | 🔴 | [ ] |
+| S4 | Each member's name and responsibilities. | `docs/16-final-submission.md`, [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) | #120 | 🟡 in the draft, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126); the final contributions are missing | [ ] |
+| S5 | Links to the issues, pull requests, technical documentation, architecture diagrams, test reports and CI runs. | Traceability table in the report | #120 | 🟡 in the draft, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126); the final links are missing | [ ] |
 | S6 | Links to the Sonar dashboard and the technical debt report. | `docs/16-final-submission.md` | #116, #120 | 🔴 | [ ] |
-| S7 | Docker instructions. | `README.md`, linked from the report | #113, #120 | 🔴 | [ ] |
-| S8 | The link to the working (deployed) system. | `README.md`, `docs/16-final-submission.md` | #118, #120 | 🔴 | [ ] |
+| S7 | Docker instructions. | `README.md`, linked from the report | #113, #120 | 🟡 in the draft, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126); the final instructions wait for #113 | [ ] |
+| S8 | The link to the working (deployed) system. | `README.md`, `docs/16-final-submission.md` | #118, #120 | 🟡 in the draft, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126); the final version waits for #118 | [ ] |
 | S9 | The GitHub Release attaches the test, coverage and technical debt reports, and its notes link the CI run, the Sonar report and the live system. | `v1.0.0` GitHub Release | #121 | 🔴 | [ ] |
 | S10 | Every link in the README and the final report opens from a logged-out browser. | QA-07 sweep | #122 | 🔴 | [ ] |
 | S11 | The submission is on Microsoft Teams before the deadline. | Teams submission | #122 | 🔴 | [ ] |
@@ -102,35 +102,37 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 
 ## 5. Process and GitHub Evidence (SRC-2, SRC-4)
 
-| ID | Check | How to verify | Status on 2026-12-22 | QA |
+| ID | Check | How to verify | Status on 2026-12-23 | QA |
 |---|---|---|---|---|
 | P1 | Repository history stays intact: no force-push, history rewrite or squash on `main` or `develop`. | Repository activity log | No force-push on `main` or `develop`; the ruleset blocks it for both branches | [ ] |
 | P2 | The release PR `develop` → `main` uses a merge commit. | Release PR | The ruleset allows merge and rebase, so choose "Create a merge commit" by hand | [ ] |
-| P3 | Every final PR targets `develop`, references its issue (`Refs #N`), and has one approval and green `backend` and `frontend` checks before merge. | PR list from #123 on | PRs #123 and #124 target `develop`, reference their issue and have green checks; both wait for review | [ ] |
-| P4 | Commits follow Conventional Commits and reference the issue. | `git log sprint-3..origin/develop` | To be checked in the sweep | [ ] |
+| P3 | Every final PR targets `develop`, references its issue (`Refs #N`), and has one approval and green `backend` and `frontend` checks before merge. | PR list from #123 on | PR #123 was merged with one approval and green checks. PRs #124–#127 target `develop`, reference their issue and have green checks; none has an approval yet | [ ] |
+| P4 | Commits follow Conventional Commits and reference the issue. | `git log sprint-3..origin/develop` | Followed by every non-merge commit since `sprint-3` on `develop`; to be checked again in the sweep | [ ] |
 | P5 | Every final issue has the `Final Submission` milestone, the `final` label, one Responsible owner and one Reviewer. | Issue list filtered by milestone | Confirmed for all 15 issues (#108–#122); no open issue is outside the milestone | [ ] |
 | P6 | No real secret is committed (NFR-S-04). | Repository search, Sonar hotspots | To be checked after #109 and #113 | [ ] |
-| P7 | Every final issue is closed after its evidence is merged. | Issue list | 15 open | [ ] |
+| P7 | Every final issue is closed after its evidence is merged. | Issue list | 15 open; #112 stays open for the logo | [ ] |
 
 ## 6. Status and Mid-Point Check
 
-Snapshot on 2026-12-22, on `develop` at `dc17d11`. The mid-point check on 2026-12-23 updates the last two columns.
+Mid-point check on 2026-12-23, on `develop` at `93f6d79`.
 
-| Issue | Owner | Target | Waits for | State on 2026-12-22 | Flag |
+**Result:** one of the 15 issues has its main PR merged (#112), four have an open PR (#108, #109, #119, #120) and ten have no PR yet. The critical path is the review of PR #127: #110, #113, #116 and #117 wait for it.
+
+| Issue | Owner | Target | Waits for | State on 2026-12-23 | Flag |
 |---|---|---|---|---|---|
-| #108 PROC-03 plan | @xa1res | 12-21 | — | This checklist | Behind by one day |
-| #109 US-08 auth backend | @Bruhun | 12-22 | — | No branch or PR | **Due today** — blocks #110, #113, #116, #117 |
-| #111 UX-04 logo | @bakicanerdogan | 12-22 | — | No branch or PR | **Due today** — holds the last task of #112 |
-| #115 OPS-09 Sonar in CI | @sengProje64 | 12-22 | — | No branch or PR | **Due today** — blocks #116 |
-| #110 US-09 auth frontend | @bakicanerdogan | 12-23 | #109 | No branch or PR | **At risk** — blocks #114, #116, #118 |
-| #112 UX-03 UI polish | @beyazitKRGL | 12-23 | #111 | PR #123 open, checks green, waiting for review by @xa1res | On track, except the logo |
-| #113 OPS-08 Docker | @sengProje64 | 12-23 | #109 | No branch or PR | **At risk** — blocks #114, #118 |
-| #117 ARCH-06 architecture | @Bruhun | 12-24 | #109 | No branch or PR | At risk |
-| #114 QA-04 E2E tests | @yigitozkaya07 | 12-25 | #110, #112, #113 | No branch or PR | At risk — blocks #119 |
+| #108 PROC-03 plan | @xa1res | 12-21 | — | PR #125 open, checks green, waiting for review by @Bruhun | Behind by two days |
+| #109 US-08 auth backend | @Bruhun | 12-22 | — | PR #127 open, checks green, waiting for review by @sengProje64 | **Behind by one day** — blocks #110, #113, #116, #117 |
+| #111 UX-04 logo | @bakicanerdogan | 12-22 | — | No branch or PR | **Behind by one day** — holds the last task of #112 |
+| #115 OPS-09 Sonar in CI | @sengProje64 | 12-22 | — | No branch or PR | **Behind by one day** — blocks #116 |
+| #110 US-09 auth frontend | @bakicanerdogan | 12-23 | #109 | No branch or PR | **Blocked, due today** — blocks #114, #116, #118 |
+| #112 UX-03 UI polish | @beyazitKRGL | 12-23 | #111 | PR #123 merged; the logo and brand colours are left | On track, except the logo |
+| #113 OPS-08 Docker | @sengProje64 | 12-23 | #109 | No branch or PR | **Blocked, due today** — blocks #114, #118 |
+| #117 ARCH-06 architecture | @Bruhun | 12-24 | #109 | No branch or PR | **Blocked, due tomorrow** |
+| #114 QA-04 E2E tests | @yigitozkaya07 | 12-25 | #110, #112, #113 | No branch or PR | At risk — waits for #110 and #113; blocks #119 |
 | #116 QA-06 technical debt | @yigitozkaya07 | 12-25 | #109, #110, #115 | No branch or PR | At risk |
 | #118 OPS-10 redeploy | @Bruhun | 12-26 | #110, #113 | Not started | At risk |
 | #119 PO-02 demo and defense | @beyazitKRGL | 12-26 | #114 | PR #124 open with the plan, checks green, waiting for review by @yigitozkaya07 | Plan on track; the check waits |
-| #120 DOC-11 final report | @xa1res | 12-26 | All others | Not started | Waiting |
+| #120 DOC-11 final report | @xa1res | 12-26 | All others | Draft PR #126 open, checks green | Draft on track; the final links wait |
 | #121 OPS-11 release | @sengProje64 | 12-26 | All others | Not started | Waiting |
 | #122 QA-07 final sweep | @xa1res | 12-26 | #121 | Not started | Waiting |
 
@@ -138,11 +140,12 @@ Snapshot on 2026-12-22, on `develop` at `dc17d11`. The mid-point check on 2026-1
 
 | ID | Risk | Proposed action | Who |
 |---|---|---|---|
-| R1 | US-08 (#109) has no PR yet, and four issues wait for it directly. | Open a draft PR with the migration and the `api/openapi.yaml` auth endpoints first, so #110 and #113 can start against the contract. | @Bruhun |
-| R2 | The live API sleeps on the free plan and wakes up slowly. On 2026-12-22 the first requests got no answer within 100 seconds, and then within 50 seconds; once awake it answered in 1.2 seconds. The README says up to a minute. | Correct the time in the README as part of #118, and wake the API well before the demo and before the jury opens the link. | @Bruhun |
+| R1 | US-08 (#109) is not merged yet, and four issues wait for it directly. | Review PR #127 today. Until it is merged, start #110 and #113 against the `api/openapi.yaml` auth endpoints on its branch. | @sengProje64, @bakicanerdogan |
+| R2 | The live API sleeps on the free plan and wakes up slowly. On 2026-12-22 the first requests got no answer within 100 seconds, and then within 50 seconds; once awake it answered in 1.2 seconds. On 2026-12-23 it answered about 2 minutes 20 seconds after the first request. The README says up to a minute. | Correct the time in the README as part of #118, and wake the API well before the demo and before the jury opens the link. | @Bruhun |
 | R3 | The final issues depend on each other in a circle: #121 waits for all others, #120 waits for all others, and #118 redeploys after the release. | Follow the release order below. | @sengProje64, @xa1res |
 | R4 | `render.yaml` says to deploy from `develop`, but #118 redeploys from `main`. | Set the Render branch to `main` as part of #118. | @Bruhun |
-| R5 | US-08 and US-09 are not in `05-product-backlog.md` or `06-srs.md`, so the auth work has no requirement to trace to. | Add both stories to the backlog, and the SRS where needed, before the release. | @beyazitKRGL |
+| R5 | US-08 and US-09 are not in `05-product-backlog.md`. PR #127 adds US-08 to `06-srs.md`, but not US-09. | Add both stories to the backlog, and US-09 to the SRS, before the release. | @beyazitKRGL |
+| R6 | The logo (#111) and Sonar in CI (#115) wait for nothing, but were due on 2026-12-22 and have no PR yet. | Open both PRs today. If the logo is late, release with the current header and favicon and record it as a known limitation. | @bakicanerdogan, @sengProje64 |
 
 ### Release order
 
