@@ -1,7 +1,8 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { GROUP_ID, jsonResponse, PROJECT_ID, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { GROUP_ID, jsonResponse, PROJECT_ID, renderApp } from '../test/renderApp.tsx'
+import { signInForTest } from '../test/session.ts'
 
 const COMPLETED = {
   id: PROJECT_ID,
@@ -26,8 +27,7 @@ function problem(status: number, code: string, title: string, detail?: string) {
 }
 
 function signIn() {
-  const expiresAt = new Date(Date.now() + 60_000).toISOString()
-  sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+  signInForTest()
 }
 
 /** The project as the Milestones screen of this browser remembers it. */
@@ -51,11 +51,11 @@ beforeEach(() => {
 })
 
 describe('Share project (US-07)', () => {
-  it('asks a signed-out visitor to sign in instead of offering the button', () => {
+  it('sends a signed-out visitor to the Login page instead of offering the button', () => {
     rememberProject()
     openShare()
 
-    expect(screen.getByText('Sign in required')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Share project' })).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -141,7 +141,7 @@ describe('Share project (US-07)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('404 · NOT_FOUND')
   })
 
-  it('signs the user out when the token is rejected', async () => {
+  it('sends the user to the Login page when the token is rejected', async () => {
     signIn()
     rememberProject()
     answerShare(problem(401, 'INVALID_TOKEN', 'Unauthorized'))
@@ -149,7 +149,7 @@ describe('Share project (US-07)', () => {
 
     await user.click(shareButton())
 
-    expect(await screen.findByText('Sign in required')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
   })
 
   it('does not offer sharing again for a project that is already shared', () => {

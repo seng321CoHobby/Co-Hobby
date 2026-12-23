@@ -1,77 +1,140 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { loginAccount, registerAccount, requestLogout, type AuthResponse } from '../api/auth.ts'
+import { ApiError } from '../api/client.ts'
 import { AuthContext, type AuthState } from './authContext.ts'
+import { refreshSession } from './refresh.ts'
 
-const STORAGE_KEY = 'cohobby.session'
+/**
+ * Only a flag is kept in localStorage, never a token: it says "this browser has signed in", so a
+ * page load tries to restore the session with the refresh cookie. Without it, a visitor who never
+ * signed in would send a refresh request (and get a 401) on every page load.
+ */
+const SIGNED_IN_HINT = 'cohobby.signed-in'
 
-interface Session {
+export interface Session {
   token: string
   userId: string
-  expiresAt: string
 }
 
-// The session lives in sessionStorage so a page reload keeps it, and closing the tab ends it.
-// Storage can be unavailable (private mode, blocked site data): then it stays in memory only.
-function readSession(): Session | null {
+function hasHint(): boolean {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY)
-    if (!raw) {
+    return localStorage.getItem(SIGNED_IN_HINT) === '1'
+  } catch {
+    return false
+  }
+}
+
+function setHint(on: boolean): void {
+  try {
+    if (on) {
+      localStorage.setItem(SIGNED_IN_HINT, '1')
+    } else {
+      localStorage.removeItem(SIGNED_IN_HINT)
+    }
+  } catch {
+    // Storage unavailable: a reload then starts signed out.
+  }
+}
+
+interface Props {
+  children: ReactNode
+  /** Starts with this session instead of looking for one (used by tests). */
+  initialSession?: Session
+}
+
+/**
+ * The access token is kept in memory only (React state), so a script injected into the page cannot
+ * read it from storage. The refresh token is an httpOnly cookie that JavaScript never sees.
+ */
+export function AuthProvider({ children, initialSession }: Props) {
+  const [session, setSession] = useState<Session | null>(initialSession ?? null)
+  const [loading, setLoading] = useState(() => !initialSession && hasHint())
+
+  const applyResponse = useCallback((response: AuthResponse) => {
+    setSession({ token: response.accessToken, userId: response.userId })
+    setHint(true)
+  }, [])
+
+  const clearSession = useCallback(() => {
+    setSession(null)
+    setHint(false)
+  }, [])
+
+  const refresh = useCallback(async () => {
+    try {
+      const response = await refreshSession()
+      applyResponse(response)
+      return response.accessToken
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        // The cookie is missing, expired or was already used: this session is over.
+        clearSession()
+      }
+      // Any other failure (server down, network): keep the session so the user can try again.
       return null
     }
-    const parsed: unknown = JSON.parse(raw)
-    if (
-      typeof parsed === 'object' && parsed !== null
-      && typeof (parsed as Session).token === 'string'
-      && typeof (parsed as Session).userId === 'string'
-      && typeof (parsed as Session).expiresAt === 'string'
-      && Date.parse((parsed as Session).expiresAt) > Date.now()
-    ) {
-      return parsed as Session
-    }
-    return null
-  } catch {
-    return null
-  }
-}
+  }, [applyResponse, clearSession])
 
-function writeSession(session: Session | null): void {
-  try {
-    if (session) {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session))
-    } else {
-      sessionStorage.removeItem(STORAGE_KEY)
-    }
-  } catch {
-    // Storage unavailable: the session still works until the page is reloaded.
-  }
-}
-
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(readSession)
-
-  const signIn = useCallback((token: string, userId: string, expiresAt: string) => {
-    setSession(Date.parse(expiresAt) > Date.now() ? { token, userId, expiresAt } : null)
-  }, [])
-
-  const signOut = useCallback(() => {
-    setSession(null)
-  }, [])
-
+  // After a page load there is no token in memory, but the cookie may still hold a session.
   useEffect(() => {
-    writeSession(session)
-    if (!session) {
+    if (!loading) {
       return
     }
+    let cancelled = false
+    refreshSession()
+      .then(applyResponse)
+      .catch((error: unknown) => {
+        // A 401 means the cookie holds no session. Any other failure leaves the hint for the next try.
+        if (error instanceof ApiError && error.status === 401) {
+          clearSession()
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [loading, applyResponse, clearSession])
 
-    const delay = Date.parse(session.expiresAt) - Date.now()
-    const timeout = window.setTimeout(() => {
-      setSession((current) => current === session ? null : current)
-    }, delay)
-    return () => window.clearTimeout(timeout)
-  }, [session])
+  const login = useCallback(async (email: string, password: string) => {
+    applyResponse(await loginAccount({ email, password }))
+  }, [applyResponse])
+
+  const register = useCallback(async (email: string, password: string) => {
+    applyResponse(await registerAccount({ email, password }))
+  }, [applyResponse])
+
+  const logout = useCallback(async () => {
+    try {
+      await requestLogout()
+    } catch {
+      // The cookie may stay valid until it expires; the user is signed out in this tab anyway.
+    } finally {
+      clearSession()
+    }
+  }, [clearSession])
+
+  const signIn = useCallback((token: string, userId: string) => {
+    setSession({ token, userId })
+    // No hint: a demo token has no refresh cookie behind it.
+  }, [])
 
   const value = useMemo<AuthState>(
-    () => ({ token: session?.token ?? null, userId: session?.userId ?? null, signIn, signOut }),
-    [session, signIn, signOut],
+    () => ({
+      token: session?.token ?? null,
+      userId: session?.userId ?? null,
+      loading,
+      login,
+      register,
+      logout,
+      refresh,
+      signIn,
+      signOut: clearSession,
+    }),
+    [session, loading, login, register, logout, refresh, signIn, clearSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

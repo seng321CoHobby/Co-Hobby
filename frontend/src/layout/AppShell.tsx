@@ -1,6 +1,6 @@
 import { useEffect, type MouseEvent } from 'react'
 import { Link, matchRoutes, Outlet, useLocation } from 'react-router'
-import { screens } from '../screens.ts'
+import { pageRoutes } from '../screens.ts'
 import { activeTab, type TabId } from './activeTab.ts'
 import UserMenu from './UserMenu.tsx'
 
@@ -28,7 +28,7 @@ function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
 export default function AppShell() {
   const { pathname } = useLocation()
   const current = activeTab(pathname)
-  const title = matchRoutes(screens, pathname)?.[0]?.route.title ?? 'Page not found'
+  const title = matchRoutes(pageRoutes, pathname)?.[0]?.route.title ?? 'Page not found'
 
   // Each screen has its own tab title, so screen reader users hear where they are (WCAG 2.4.2).
   useEffect(() => {

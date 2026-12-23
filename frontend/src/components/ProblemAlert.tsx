@@ -5,7 +5,7 @@ import type { ApiError } from '../api/client.ts'
  * 401 uses the neutral sign-in style and 403 the warning style, as on Screens 02, 05 and 07.
  */
 export default function ProblemAlert({ error }: { error: ApiError }) {
-  const tone = error.status === 401 ? 'info' : error.status === 403 ? 'warn' : 'err'
+  const tone = error.code === 'BAD_CREDENTIALS' ? 'err' : error.status === 401 ? 'info' : error.status === 403 ? 'warn' : 'err'
   const code = error.status > 0 ? `${error.status} · ${error.code}` : error.code
   return (
     <div className={`alert ${tone}`} role="alert">

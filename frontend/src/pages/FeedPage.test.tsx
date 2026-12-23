@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GROUP_ID, jsonResponse, PROJECT_ID, renderApp } from '../test/renderApp.tsx'
+import { signInForTest } from '../test/session.ts'
 
 const SHARED = [
   {
@@ -55,8 +56,7 @@ describe('Feed: public shared projects (US-07)', () => {
   })
 
   it('does not send the token even when the user is signed in', async () => {
-    const expiresAt = new Date(Date.now() + 60_000).toISOString()
-    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: PROJECT_ID, expiresAt }))
+    signInForTest(PROJECT_ID)
     answerFeed(() => jsonResponse([]))
     renderApp('/')
 

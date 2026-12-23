@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GROUP_ID, jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { signInForTest } from '../test/session.ts'
 
 const TAGS = [
   { category: 'Music', roles: ['Guitarist', 'Drummer', 'Vocalist', 'Bassist'] },
@@ -37,8 +38,7 @@ function groupRequests() {
 }
 
 async function openSignedIn() {
-  const expiresAt = new Date(Date.now() + 60_000).toISOString()
-  sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+  signInForTest()
   const user = userEvent.setup()
   renderApp('/groups/new')
   await screen.findByRole('option', { name: 'Music' })
@@ -65,10 +65,10 @@ beforeEach(() => {
 })
 
 describe('Create Group', () => {
-  it('asks a signed-out visitor to sign in instead of showing the form', () => {
+  it('sends a signed-out visitor to the Login page instead of showing the form', () => {
     renderApp('/groups/new')
 
-    expect(screen.getByText('Sign in required')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Create group' })).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -205,22 +205,21 @@ describe('Create Group', () => {
     expect(screen.getByRole('button', { name: 'Create group' })).toBeEnabled()
   })
 
-  it('signs the user out when the token is rejected with 401', async () => {
+  it('sends the user to the Login page when the token is rejected with 401', async () => {
     mockApi(problem(401, 'INVALID_TOKEN', 'The Bearer token is invalid or has expired.', 'Unauthorized'))
     const user = await openSignedIn()
     await fillRequired(user)
 
     await submit(user)
 
-    expect(await screen.findByText('Sign in required')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Create group' })).not.toBeInTheDocument()
   })
 
   it('shows an error when the tags cannot be loaded', async () => {
     fetchMock.mockImplementation(async () =>
       problem(503, 'API_UNAVAILABLE', 'The API did not answer.', 'Cannot reach the server')())
-    const expiresAt = new Date(Date.now() + 60_000).toISOString()
-    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+    signInForTest()
 
     renderApp('/groups/new')
 
@@ -231,8 +230,7 @@ describe('Create Group', () => {
   it('loads the tags again after "Try again"', async () => {
     fetchMock.mockImplementationOnce(async () =>
       problem(503, 'API_UNAVAILABLE', 'The API did not answer.', 'Cannot reach the server')())
-    const expiresAt = new Date(Date.now() + 60_000).toISOString()
-    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+    signInForTest()
     const user = userEvent.setup()
     renderApp('/groups/new')
     await screen.findByRole('alert')

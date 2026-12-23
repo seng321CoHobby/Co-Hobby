@@ -47,22 +47,40 @@ SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run   # Windows: $env:SPRING_PROFI
 | Variable | Default | Purpose |
 |---|---|---|
 | `VITE_API_BASE_URL` | `/api/v1` | Base URL of the REST API, e.g. the deployed API's URL in a production build |
-| `VITE_DEV_SIGN_IN` | unset | `true` keeps the dev sign-in in a production build (for the course demo, #72) |
+| `VITE_DEV_SIGN_IN` | unset | `true` adds a "Demo sign-in" button without an account next to Log in (only for the course demo, #72) |
 
 Both are read when the app is built, so set them before `npm run build`.
 
-## Signing in during development
+## Signing in
 
-The top bar shows a **Dev sign-in** button in `npm run dev`. It gets a test token from the
-backend's local JWT stub (`POST /api/v1/dev/token`, dev profile only) and keeps it in
-`sessionStorage` until the token expires, you choose **Sign out**, or you close the tab. Each click
-signs in as a new random user. Production builds leave the button out unless `VITE_DEV_SIGN_IN=true`
-is set.
+The top bar offers **Log in** and **Register** (`/login`, `/register`). Both call the account API
+(`POST /api/v1/auth/login` and `/auth/register`, US-08) and sign the user in. A new account continues
+to Create profile.
 
-**Course demo only.** `VITE_DEV_SIGN_IN=true` requires the backend's `dev` profile for demo sign-in.
-Anyone who can reach that backend can get a token for any user ID and act as that user, including
-as a group owner. Use this setup only for the course demo (#72) with demo data. For a real
-deployment, use the backend's `prod` profile and leave `VITE_DEV_SIGN_IN` unset.
+- The access token (15 minutes) lives in memory only. It is never written to `localStorage` or
+  `sessionStorage`.
+- The refresh token is an `httpOnly` cookie that scripts cannot read. After a page reload, the app
+  restores the session with `POST /auth/refresh`. A flag in `localStorage` (`cohobby.signed-in`,
+  not a secret) tells it whether to try, so a visitor who never signed in sends no request.
+- A write request that gets a `401` renews the session once and repeats itself
+  (`src/api/client.ts`, `src/auth/refresh.ts`). Refreshes never overlap: callers in one tab share a
+  single request, and a Web Lock keeps two tabs from refreshing at the same time, because the API
+  treats a refresh token that is used twice as stolen and ends the session.
+- Screens that write something (create profile, create group, assign a member, share a project)
+  send a signed-out visitor to Login and bring them back afterwards (`requiresAuth` in
+  `src/screens.ts`).
+- **Log out** revokes the refresh token and clears the session.
+
+The cookie is sent with same-origin requests only, so the app and the API must share one address:
+the proxy of `npm run dev` and the nginx of the Docker image both do that. For `npm run dev` the
+backend runs with the `dev` profile (see above).
+
+**Course demo only.** A build made with `VITE_DEV_SIGN_IN=true` adds a **Demo sign-in** button that
+needs no account. It requires the backend's `demo` profile with `COHOBBY_DEMO_SIGN_IN_ENABLED=true`
+(see [`backend/README.md`](../backend/README.md)), signs in as a new random user, and is lost on reload. Anyone who can reach that backend can get a
+token for any user ID without a registered account and act as that user, including as a group
+owner. Use this setup only for the course demo (#72) with demo data. For a real deployment, leave
+`VITE_DEV_SIGN_IN` unset.
 
 ## Screens and routes
 
@@ -76,10 +94,11 @@ deployment, use the backend's `prod` profile and leave `VITE_DEV_SIGN_IN` unset.
 | `/groups/:groupId/project` | 06 Milestones | US-05, US-06 / UC-05 | [#68](https://github.com/seng321CoHobby/Co-Hobby/issues/68), [#69](https://github.com/seng321CoHobby/Co-Hobby/issues/69) |
 | `/projects/:projectId/share` | 07 Share Project | US-07 / UC-05 | [#70](https://github.com/seng321CoHobby/Co-Hobby/issues/70) |
 | `/groups/new` | 08 Create Group | US-02 / UC-02 | [#65](https://github.com/seng321CoHobby/Co-Hobby/issues/65) |
+| `/login` | Login (no Figma frame) | US-09 | [#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110) |
+| `/register` | Register (no Figma frame) | US-09 | [#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110) |
 
-Each route shows a placeholder page until its story replaces it. The routes are a starting point:
-if a flow needs another one (for example a project page by ID for US-06), add it to `src/screens.ts`
-and to this table.
+The routes are a starting point: if a flow needs another one (for example a project page by ID for
+US-06), add it to `src/screens.ts` and to this table.
 
 - The API has no single-group endpoint, so Group Detail gets the group selected on Group Search,
   e.g. through React Router state: ``navigate(`/groups/${id}`, { state: group })``.
@@ -89,9 +108,9 @@ and to this table.
 
 ```
 src/
-├── api/          client.ts (fetch wrapper, ApiError), useApi.ts (client bound to the signed-in user)
-├── auth/         AuthProvider, useAuth, dev token request
-├── components/   ProblemAlert, DevSignIn, ScreenPlaceholder
+├── api/          client.ts (fetch wrapper, ApiError), auth.ts (account calls), useApi.ts (client bound to the signed-in user)
+├── auth/         AuthProvider, useAuth, refresh (one refresh at a time), RequireAuth, demo token request
+├── components/   ProblemAlert, TextField, DevSignIn, ScreenPlaceholder
 ├── layout/       AppShell (top bar + tabs), UserMenu
 ├── pages/        one component per screen
 ├── styles/       app.css
@@ -122,8 +141,12 @@ src/
 
    GET requests never send the token: the read operations (`getTags`, `listAvailableGroups`,
    `getSharedProjectsFeed`) are public.
-3. Add a component test next to the page (`<Screen>Page.test.tsx`) and keep `npm run lint`,
-   `npm test` and `npm run build` passing.
+3. If the screen writes data, set `requiresAuth: true` for its route in `src/screens.ts`: a signed-out
+   visitor is then sent to Login and brought back afterwards. A `401` from `useApi()` is already
+   handled (one session refresh, one retry); a screen only needs to react when the user was signed out.
+4. Add a component test next to the page (`<Screen>Page.test.tsx`) and keep `npm run lint`,
+   `npm test` and `npm run build` passing. To start a test signed in, call `signInForTest()` from
+   `src/test/session.ts` before `renderApp()`.
 
 The TypeScript settings use `erasableSyntaxOnly`, so `enum` and constructor parameter properties
 do not compile. Use string unions instead, e.g. `type ProgressStage = 'PLANNING' | 'WEEK_1' | 'WEEK_2' | 'COMPLETED'`.
