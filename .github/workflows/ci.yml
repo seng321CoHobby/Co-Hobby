@@ -103,3 +103,32 @@ jobs:
           name: frontend-coverage-report
           path: frontend/coverage/
           if-no-files-found: warn
+
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    # The single-command launch from a fresh checkout (#113): build the images, wait until every
+    # service is healthy, then sign in and use the API through the web container.
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # A port other than the default 3000 and the 127.0.0.1 address check that the proxy keeps the
+      # browser's origin (CORS answers 403 otherwise).
+      - name: Start the stack
+        env:
+          WEB_PORT: '4000'
+        run: docker compose up -d --build --wait --wait-timeout 300
+
+      - name: Smoke test
+        run: sh scripts/compose-smoke.sh http://127.0.0.1:4000
+
+      - name: Show service status and logs
+        if: always()
+        run: |
+          docker compose ps
+          docker compose logs --no-color --tail=200 api web
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
