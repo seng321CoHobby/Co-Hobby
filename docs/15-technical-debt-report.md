@@ -97,7 +97,7 @@ code is changed anyway. **Effort** is our rough estimate: *S* up to half a day, 
 |---|---|---|---|---|---|---|
 | TD-08 | The load test (k6), Lighthouse and Schemathesis planned in [`07-nfr-quality-measures.md`](07-nfr-quality-measures.md) do not run. | The performance and accessibility targets (NFR-P-01, NFR-P-02, NFR-A-01) have not been measured in CI. | The time went into the user stories, login and the E2E tests. | Add the `contract` and load-test workflows described there. | Medium | L |
 | TD-09 | One local frontend test run had 10 failures on 2026-12-13 that never came back; the cause is not known. | A real problem may be hidden, or CI may fail without a reason one day. | Nine more runs and every CI run passed, so there was nothing to debug. | Keep the full output if it happens again. | Low | S |
-| TD-10 | The Sonar quality gate does not stop a pull request. The free SonarQube Cloud plan only analyses the main branch of the project, so the job runs on pushes to `develop` (PR #132). | A new finding is only seen after the merge. | The plan is free, and the CI tests and lint still run on every pull request. | Check the dashboard after each merge; a paid plan would analyse the pull requests too. | Low | S |
+| TD-10 | Sonar does not analyse pushes to `main`, and its check is not a required one: only `backend` and `frontend` are. | A pull request can be merged while the quality gate is red. The release merge itself is not analysed, only its pull request from `develop` to `main`. | The free SonarQube Cloud plan keeps no branch other than the main one, which is `develop` in our project. | Make the `sonar` check required in the repository rules. | Low | S |
 
 Assigning members by pasting their user ID (limitation L2) is not listed: it is the agreed scope of
 the first release, not a shortcut in the code.
@@ -109,11 +109,12 @@ the first release, not a shortcut in the code.
    API contract.
 3. **When the code is changed anyway:** TD-07.
 4. **To keep new debt out:** CI runs the tests and the lint on every pull request and fails below 50%
-   backend line coverage, and Sonar checks every merge into `develop` (TD-10).
+   backend line coverage, and Sonar checks every pull request and every merge into `develop`
+   (TD-10).
 
 ## 6. How to reproduce
 
-- The `sonar` job runs on every push to `develop`. The setup and how to read the dashboard are in
+- The `sonar` job runs on every pull request and every push to `develop`. The setup and how to read the dashboard are in
   [`07-nfr-quality-measures.md`](07-nfr-quality-measures.md) §3.5.
 - The figures in §1 can be read without signing in, from the dashboard or from the
   [measures API](https://sonarcloud.io/api/measures/component?component=seng321CoHobby_Co-Hobby&metricKeys=alert_status,bugs,vulnerabilities,code_smells,security_hotspots,sqale_index,sqale_debt_ratio,coverage,duplicated_lines_density).
