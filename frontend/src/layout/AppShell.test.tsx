@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { GROUP_ID, PROJECT_ID, renderApp } from '../test/renderApp.tsx'
 import { activeTab } from './activeTab.ts'
@@ -30,6 +31,30 @@ describe('AppShell', () => {
     expect(screen.getByRole('link', { name: 'Co-Hobby' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: 'Find groups' })).toHaveAttribute('href', '/groups')
     expect(screen.getByRole('link', { name: 'Create group' })).toHaveAttribute('href', '/groups/new')
+  })
+})
+
+describe('AppShell accessibility (UX-03)', () => {
+  it.each([
+    ['/', 'Feed · Co-Hobby'],
+    ['/groups', 'Find a group · Co-Hobby'],
+    ['/groups/new', 'Create a group · Co-Hobby'],
+    [`/groups/${GROUP_ID}`, 'Group detail · Co-Hobby'],
+    [`/groups/${GROUP_ID}/project`, 'Project milestones · Co-Hobby'],
+    ['/nowhere', 'Page not found · Co-Hobby'],
+  ])('gives %s its own tab title', async (path, title) => {
+    renderApp(path)
+    await waitFor(() => expect(document.title).toBe(title))
+  })
+
+  it('moves keyboard focus past the top bar with "Skip to content"', async () => {
+    const user = userEvent.setup()
+    renderApp('/groups')
+
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(document.getElementById('content')).toHaveFocus()
   })
 })
 

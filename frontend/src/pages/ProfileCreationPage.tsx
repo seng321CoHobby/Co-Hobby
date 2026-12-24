@@ -181,7 +181,7 @@ function ProfileForm() {
             {tagsError && (
               <div className="form-alert">
                 <ProblemAlert error={tagsError} />
-                <button type="button" className="btn link" onClick={retryTags}>Try again</button>
+                <button type="button" className="btn link retry" onClick={retryTags}>Try again</button>
               </div>
             )}
 
