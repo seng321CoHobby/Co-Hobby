@@ -7,7 +7,9 @@
  *   ApiError, so screens can show title, detail and code without parsing anything.
  */
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/+$/, '')
+import { withoutTrailingSlashes } from '../trailingSlashes.ts'
+
+export const API_BASE_URL = withoutTrailingSlashes(import.meta.env.VITE_API_BASE_URL ?? '/api/v1')
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
