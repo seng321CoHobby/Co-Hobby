@@ -1,22 +1,26 @@
-# The whole MVP on one machine (issue #72): docker compose up --build
-#   Web app  http://localhost:3000
+# The whole app on one machine (issues #72, #113): docker compose up --build
+#   Web app  http://localhost:3000       (nginx; /api is proxied to the API, so one origin)
 #   API      http://localhost:8080/api/v1
-# Uses the demo profile: the JWT stub is the "Demo sign-in" and demo seed data is loaded.
+# Settings: every value below has a default; copy .env.example to .env to change one.
+# Uses the demo profile: demo seed data and demo accounts are loaded (README "Run with Docker").
 # For backend development with ./mvnw, backend/docker-compose.yml still starts only the database.
+name: cohobby
+
 services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: cohobby
-      POSTGRES_USER: cohobby
-      POSTGRES_PASSWORD: cohobby
+      POSTGRES_DB: ${POSTGRES_DB:-cohobby}
+      POSTGRES_USER: ${POSTGRES_USER:-cohobby}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cohobby}
     volumes:
       - cohobby-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cohobby -d cohobby"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
 
   api:
     build: ./backend
@@ -25,20 +29,40 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: demo
-      COHOBBY_DB_URL: jdbc:postgresql://db:5432/cohobby
-      COHOBBY_DB_USER: cohobby
-      COHOBBY_DB_PASSWORD: cohobby
-      COHOBBY_DEV_JWT_SECRET: local-compose-demo-secret-change-me-0123456789
-      COHOBBY_CORS_ALLOWED_ORIGINS: http://localhost:3000
+      COHOBBY_DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-cohobby}
+      COHOBBY_DB_USER: ${POSTGRES_USER:-cohobby}
+      COHOBBY_DB_PASSWORD: ${POSTGRES_PASSWORD:-cohobby}
+      COHOBBY_JWT_SECRET: ${COHOBBY_JWT_SECRET:-local-compose-secret-change-me-0123456789abcdef}
+      COHOBBY_ACCESS_TOKEN_TTL: ${COHOBBY_ACCESS_TOKEN_TTL:-15m}
+      COHOBBY_REFRESH_TOKEN_TTL: ${COHOBBY_REFRESH_TOKEN_TTL:-7d}
+      COHOBBY_COOKIE_SECURE: ${COHOBBY_COOKIE_SECURE:-false}
+      COHOBBY_COOKIE_SAME_SITE: ${COHOBBY_COOKIE_SAME_SITE:-Strict}
+      COHOBBY_CORS_ALLOWED_ORIGINS: ${COHOBBY_CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      COHOBBY_DEMO_SIGN_IN_ENABLED: ${COHOBBY_DEMO_SIGN_IN_ENABLED:-true}
     ports:
-      - "8080:8080"
+      - "${API_PORT:-8080}:8080"
+    healthcheck:
+      # A public GET that also needs the database. Spring Boot takes a while to start.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/api/v1/tags || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
 
   web:
     build: ./frontend
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
-      - "3000:80"
+      - "${WEB_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
 
 volumes:
   cohobby-pgdata:

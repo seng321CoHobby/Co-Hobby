@@ -39,7 +39,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("dev")
+@ActiveProfiles("test")
 @Testcontainers(disabledWithoutDocker = true)
 class ProfileApiIT {
 

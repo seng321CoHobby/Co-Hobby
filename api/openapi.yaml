@@ -11,6 +11,115 @@ security:
   - BearerAuth: []
 
 paths:
+  /auth/register:
+    post:
+      operationId: register
+      summary: Create an account and sign in
+      description: >-
+        Returns an access token and sets the refresh token as the httpOnly cookie cohobby_refresh.
+        The email is stored in lowercase.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201':
+          description: Account created and signed in
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: The email is already registered
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example:
+                title: Email Already Registered
+                status: 409
+                code: EMAIL_TAKEN
+                detail: An account with this email already exists.
+
+  /auth/login:
+    post:
+      operationId: login
+      summary: Sign in with email and password
+      description: Returns an access token and sets the refresh token cookie, as in register.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Signed in
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: Unknown email or wrong password; the answer is the same for both
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example:
+                title: Unauthorized
+                status: 401
+                code: BAD_CREDENTIALS
+                detail: The email or password is incorrect.
+
+  /auth/refresh:
+    post:
+      operationId: refreshSession
+      summary: Exchange the refresh token for a new pair of tokens
+      description: >-
+        Needs no Bearer token, only the refresh token cookie. Each refresh token works once and is
+        replaced by the one in the response. Using a token a second time ends the whole session.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/RefreshTokenCookie'
+      responses:
+        '200':
+          description: New access token and refresh token
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '401':
+          description: The refresh token is missing, unknown, expired or already used
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example:
+                title: Unauthorized
+                status: 401
+                code: INVALID_REFRESH_TOKEN
+                detail: The refresh token is missing, expired or already used. Sign in again.
+
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Sign out
+      description: >-
+        Revokes the refresh tokens of this session and deletes the cookie. Also succeeds without a
+        cookie. An access token that was already issued stays valid until it expires.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/RefreshTokenCookie'
+      responses:
+        '204':
+          description: Signed out
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+
   /tags:
     get:
       operationId: getTags
@@ -222,7 +331,49 @@ components:
       scheme: bearer
       bearerFormat: JWT
 
+  parameters:
+    RefreshTokenCookie:
+      name: cohobby_refresh
+      in: cookie
+      required: false
+      description: The refresh token set by register, login or the last refresh
+      schema: { type: string }
+
+  headers:
+    RefreshCookie:
+      description: >-
+        The refresh token as the cookie cohobby_refresh with HttpOnly, Secure, SameSite=Strict and
+        Path=/api/v1/auth. It lasts 7 days; logout sends it empty with Max-Age=0.
+      schema: { type: string }
+
   schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254, example: ada@example.com }
+        password:
+          type: string
+          format: password
+          minLength: 8
+          description: At most 72 bytes in UTF-8
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, example: ada@example.com }
+        password: { type: string, format: password }
+
+    AuthResponse:
+      type: object
+      required: [accessToken, tokenType, userId, expiresAt]
+      properties:
+        accessToken: { type: string, description: 'JWT for the Authorization header, valid for 15 minutes' }
+        tokenType: { type: string, example: Bearer }
+        userId: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+
     TagCategory:
       type: object
       required: [category, roles]

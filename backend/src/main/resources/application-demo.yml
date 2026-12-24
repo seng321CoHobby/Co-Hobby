@@ -1,13 +1,9 @@
-# Public course demo (issue #72). Like dev, it uses the local JWT stub, shown in the UI as
-# "Demo sign-in" (DD-03 allows this for the course demo only). Unlike dev:
-#   - the signing secret has no default and must come from the host's environment settings,
-#   - demo seed data (db/demo) is loaded so the feed is not empty.
-# Use prod with a real identity provider for anything beyond the demo.
+# Public course demo (issue #72): demo seed data (db/demo) is loaded so the feed is not empty.
 cohobby:
-  dev-jwt:
-    secret: ${COHOBBY_DEV_JWT_SECRET}
-    issuer: cohobby-demo-stub
-    ttl: 8h
+  # Tokens without a password, shown in the UI as "Demo sign-in" (DD-03). Off by default; it never
+  # works for a registered account. Switch it off once the login page is live (#110, #118).
+  demo-sign-in:
+    enabled: ${COHOBBY_DEMO_SIGN_IN_ENABLED:false}
 
 spring:
   flyway:
