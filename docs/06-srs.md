@@ -34,7 +34,7 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 - Automated email or push notifications; live GPS tracking.
 - Administration and moderation panels.
 - Raw media hosting (media stays on external hosts).
-- Implementation of an identity provider.
+- Sign-in through external identity providers.
 
 ### 1.3 Definitions and Abbreviations
 
@@ -48,7 +48,8 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 | Open Role | A needed skill role of a group that has no member assigned yet |
 | Public Feed | List of completed projects that were shared by their Project Owner |
 | JWT | JSON Web Token sent as a Bearer token to authenticate API requests |
-| Identity Provider / OAuth stub | External service that issues identity tokens; a documented local JWT stub with the same API boundary is used in development |
+| Access token | The JWT that proves who the user is; issued by the system and valid for 15 minutes |
+| Refresh token | Random value in an `httpOnly` cookie that is exchanged once for a new access token; valid for 7 days |
 
 ### 1.4 References
 
@@ -74,9 +75,10 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 - **Solo Hobbyist:** a registered user looking for a group for a hobby. Can create a profile, search groups and view the public feed. Reading categories, searching groups and browsing the feed are public and do not require login.
 - **Project Owner:** a Hobbyist who created a group. Additionally can assign members, create the project, advance milestones and share the completed project.
 
+**Accounts:** users register with an email and a password. The system issues the tokens itself (US-08, DD-03 in `docs/08-architecture.md`).
+
 **External systems**
 
-- **Identity Provider / OAuth stub:** issues the identity tokens that the system verifies. Its implementation is outside the system.
 - **External media hosts:** host portfolio media that profiles reference by URL. The system stores URLs only.
 
 **Operating environment:** the first release supports web users. The system is a web API (`api/openapi.yaml`, version 0.1.0) served under the `/api/v1` base path, over HTTP locally and HTTPS when deployed.
@@ -84,10 +86,10 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 **Constraints**
 
 - Requests and responses use JSON. Validation and domain errors use `application/problem+json` (the `Problem` schema).
-- `GET /tags`, `GET /groups` and `GET /feed/projects` are public; all other operations require a Bearer JWT.
+- `GET /tags`, `GET /groups`, `GET /feed/projects` and the `/auth` operations are public; all other operations require a Bearer JWT.
 - Mutations on a group or project (adding members, creating a project, advancing progress, sharing) are restricted to the OWNER and return 403 otherwise.
 - Project stages advance sequentially only; only completed projects can be shared.
-- No feature beyond US-01 to US-07.
+- No feature beyond US-01 to US-07, plus accounts and sign-in (US-08) in the final release.
 
 **Assumptions** (from `docs/01`)
 
@@ -99,7 +101,7 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 
 - A user is added twice or assigned to a role that is already filled → the system returns 409.
 - An owner skips project stages or shares an unfinished project → the system enforces sequential transitions and returns 409.
-- The identity provider is unavailable during development → a local JWT stub with the same API boundary is used.
+- A refresh token is stolen → it works only once, and using it again ends the session.
 - Public pages (groups, feed) may show fake or inappropriate content because moderation tools are deferred → every write requires authentication and only completed projects can be shared.
 - The scope grows beyond what the team can deliver in the sprint schedule → the deferred list stays explicit.
 
@@ -279,10 +281,14 @@ Every entity below matches the component schemas in `api/openapi.yaml`.
 
 ## 6. Interface Requirements
 
-Every endpoint is listed with its operationId and its representative success and error responses. The contract in `api/openapi.yaml` is authoritative. All paths are relative to the `/api/v1` base path. `getTags`, `listAvailableGroups` and `getSharedProjectsFeed` are public; all other operations require a Bearer JWT.
+Every endpoint is listed with its operationId and its representative success and error responses. The contract in `api/openapi.yaml` is authoritative. All paths are relative to the `/api/v1` base path. `getTags`, `listAvailableGroups`, `getSharedProjectsFeed` and the `/auth` operations are public; all other operations require a Bearer JWT.
 
 | Path | OperationId | Method | Success | Errors |
 |---|---|---|---|---|
+| `/auth/register` | register | POST | 201 | 400, 409 |
+| `/auth/login` | login | POST | 200 | 400, 401 |
+| `/auth/refresh` | refreshSession | POST | 200 | 401 |
+| `/auth/logout` | logout | POST | 204 | none |
 | `/tags` | getTags | GET | 200 | 400 |
 | `/profiles` | createProfile | POST | 201 | 400, 401 |
 | `/groups` | listAvailableGroups | GET | 200 | 400 |

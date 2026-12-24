@@ -15,6 +15,8 @@
   --line: #e1e6ec;
   --line-strong: #c5ccd6;
   --panel: #f6f8fa;
+  /* Form control borders: 3:1 against white and the panel (WCAG 1.4.11), darker than --line-strong. */
+  --field-line: #858f9e;
   --err: #b42318;  --err-soft: #fff3f1;  --err-line: #f4c2bc;
   --ok: #2f7d4a;   --ok-soft: #f1faf4;   --ok-line: #bfe0cb;
   --sans: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif;
@@ -31,13 +33,18 @@ code { font-family: var(--mono); font-size: 12px; background: #e9edf2; padding: 
 /* Keyboard focus stays visible on every control (NFR-A-02). */
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
+/* "Skip to content": the first stop for keyboard users, hidden until it has focus. */
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 10; background: #fff; border: 1px solid var(--blue); border-radius: 2px; padding: 8px 12px; font-weight: 600; }
+.skip-link:focus { top: 8px; }
+#content:focus { outline: none; }
+
 /* App header: logo, tabs, user */
 .topbar { height: 56px; display: flex; align-items: center; gap: 32px; padding: 0 40px; border-bottom: 1px solid var(--line); }
-.logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--ink); }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--ink); white-space: nowrap; }
 .logo:hover { text-decoration: none; }
 .mark { width: 26px; height: 26px; border-radius: 2px; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
 .tabs { display: flex; gap: 24px; height: 100%; }
-.tabs a, .tabs span { display: flex; align-items: center; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs a, .tabs span { display: flex; align-items: center; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tabs a:hover { color: var(--ink); text-decoration: none; }
 .tabs .on { color: var(--blue-dark); font-weight: 600; border-bottom-color: var(--blue); }
 .user { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; }
@@ -78,14 +85,14 @@ h3 { font-size: 15px; font-weight: 700; }
 .lbl .opt, .field > label .opt { color: var(--ink-2); font-weight: 400; margin-left: 4px; }
 .req { color: var(--err); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.input, .select, .textarea { width: 100%; height: 36px; border: 1px solid var(--line-strong); border-radius: 2px; padding: 0 12px; background: #fff; }
+.input, .select, .textarea { width: 100%; height: 36px; border: 1px solid var(--field-line); border-radius: 2px; padding: 0 12px; background: #fff; }
 .textarea { height: 78px; padding-top: 8px; resize: vertical; }
 .input::placeholder, .textarea::placeholder { color: #6b7686; }
 .input.error, .select.error, .textarea.error, .tagbox.error { border-color: var(--err); }
 .field-error { color: var(--err); font-size: 12px; margin-top: 4px; }
 .hint { color: var(--ink-2); font-size: 12px; margin-top: 4px; }
 .actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); margin-top: 8px; }
-.tagbox { border: 1px solid var(--line-strong); border-radius: 2px; padding: 5px 8px; display: flex; flex-wrap: wrap; gap: 6px; min-height: 38px; align-items: center; background: #fff; }
+.tagbox { border: 1px solid var(--field-line); border-radius: 2px; padding: 5px 8px; display: flex; flex-wrap: wrap; gap: 6px; min-height: 38px; align-items: center; background: #fff; }
 
 /* Status, tags, chips */
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -115,6 +122,13 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .alert.warn { background: var(--ochre-soft); border-color: var(--ochre-line); color: #6a4310; }
 .alert.info { background: var(--panel); border-color: var(--line-strong); color: var(--ink); }
 .code { font-family: var(--mono); font-size: 11px; opacity: .8; margin-top: 2px; }
+.retry { margin-top: 6px; }
+
+/* Loading: a small spinner before the text; role="status" is on the element. */
+.loading { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; }
+.loading::before { content: ""; flex: none; width: 14px; height: 14px; border: 2px solid var(--blue-line); border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading::before { animation: none; } }
 
 /* Modal: the scrim covers the whole viewport */
 .scrim { position: fixed; inset: 0; background: rgba(31, 41, 51, .42); display: flex; justify-content: center; align-items: flex-start; padding-top: 90px; }
@@ -122,6 +136,19 @@ table.tbl { width: 100%; border-collapse: collapse; }
 
 /* Small screens: stack the two-column layouts */
 @media (max-width: 860px) {
-  .topbar { gap: 16px; padding: 0 16px; overflow-x: auto; }
+  /* Two rows: logo and user on top, the tabs below (scrolling sideways if they do not fit). */
+  .topbar { height: auto; flex-wrap: wrap; gap: 0 16px; padding: 0 16px; }
+  .logo { height: 52px; }
+  .tabs { order: 3; width: 100%; height: 42px; gap: 20px; overflow-x: auto; }
+  .tabs a, .tabs span { margin-bottom: 0; }
   .two, .pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .page { padding-top: 24px; }
+  .head { flex-direction: column; }
+  h1 { font-size: 23px; }
+}
+@media (max-width: 480px) {
+  /* The short user ID does not fit next to Sign out; the full ID is on the profile and group pages. */
+  .user .mono { display: none; }
 }

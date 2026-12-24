@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { toApiError, type ApiError } from '../api/client.ts'
-import type { GroupListingResponse, NewGroupListing } from '../api/groups.ts'
+import { groupDetailState, type GroupListingResponse, type NewGroupListing } from '../api/groups.ts'
 import { useTags } from '../api/tags.ts'
 import { useApi } from '../api/useApi.ts'
 import { useAuth } from '../auth/useAuth.ts'
@@ -161,7 +161,7 @@ function CreateGroupForm() {
           {tagsError && (
             <div className="form-alert">
               <ProblemAlert error={tagsError} />
-              <button type="button" className="btn link" onClick={retryTags}>Try again</button>
+              <button type="button" className="btn link retry" onClick={retryTags}>Try again</button>
             </div>
           )}
 
@@ -208,7 +208,7 @@ function CreateGroupForm() {
             </legend>
             <div className={inputClass('tagbox', 'neededRoles')} aria-label="Needed roles" role="list"
               aria-describedby={fieldErrors.neededRoles ? 'neededRoles-error' : undefined}>
-              {neededRoles.length === 0 && <span className="empty">No roles added</span>}
+              {neededRoles.length === 0 && <span className="tagbox-empty">No roles added</span>}
               {neededRoles.map((role) => (
                 <span key={role} className="chip" role="listitem">
                   {role}
@@ -275,8 +275,8 @@ function Created({ group }: { group: GroupListingResponse }) {
         </div>
         <RoleLegend owner={group.creatorSkillRole} open={group.neededRoles} />
         <div className="actions">
-          <Link className="btn" to={`/groups/${group.id}`}>Go to the group</Link>
-          <Link className="btn primary" to={`/groups/${group.id}/members/new`} state={{ group }}>Assign members</Link>
+          <Link className="btn" to={`/groups/${group.id}`} state={groupDetailState(group)}>Go to the group</Link>
+          <Link className="btn primary" to={`/groups/${group.id}/members/new`} state={groupDetailState(group)}>Assign members</Link>
         </div>
       </section>
     </div>

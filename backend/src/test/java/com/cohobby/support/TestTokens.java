@@ -1,6 +1,6 @@
 package com.cohobby.support;
 
-import com.cohobby.config.DevJwtProperties;
+import com.cohobby.config.AuthProperties;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -12,12 +12,12 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
- * Bearer tokens signed by the local JWT stub (dev profile), for tests that go through the real
+ * Bearer tokens signed with the application's own key, for tests that go through the real
  * security filter. Three fixed users cover the role checks: the group OWNER, a MEMBER of the same
  * group and an unrelated user. The invalid tokens cover the 401 cases (NFR-S-01).
  *
  * <pre>
- * TestTokens tokens = new TestTokens(jwtEncoder, devJwtProperties);
+ * TestTokens tokens = new TestTokens(jwtEncoder, authProperties);
  * mockMvc.perform(post("/groups").with(tokens.bearer(tokens.owner())) ...);
  * </pre>
  */
@@ -28,9 +28,9 @@ public final class TestTokens {
     public static final UUID STRANGER_ID = UUID.fromString("0a1b2c3d-0000-4000-8000-00000000000c");
 
     private final JwtEncoder encoder;
-    private final DevJwtProperties properties;
+    private final AuthProperties properties;
 
-    public TestTokens(JwtEncoder encoder, DevJwtProperties properties) {
+    public TestTokens(JwtEncoder encoder, AuthProperties properties) {
         this.encoder = encoder;
         this.properties = properties;
     }
@@ -53,19 +53,19 @@ public final class TestTokens {
         return sign(properties.issuer(), userId.toString(), now, now.plus(Duration.ofHours(1)));
     }
 
-    /** Signed by the stub, but expired well beyond the validator's clock skew. */
+    /** Signed with the right key, but expired well beyond the validator's clock skew. */
     public String expired() {
         Instant now = Instant.now();
         return sign(properties.issuer(), OWNER_ID.toString(), now.minus(Duration.ofHours(2)), now.minus(Duration.ofHours(1)));
     }
 
-    /** Signed by the stub, but issued by someone else. */
+    /** Signed with the right key, but issued by someone else. */
     public String wrongIssuer() {
         Instant now = Instant.now();
         return sign("https://not-cohobby.example", OWNER_ID.toString(), now, now.plus(Duration.ofHours(1)));
     }
 
-    /** Signed by the stub, but the {@code sub} claim is not a UUID. */
+    /** Signed with the right key, but the {@code sub} claim is not a UUID. */
     public String nonUuidSubject() {
         Instant now = Instant.now();
         return sign(properties.issuer(), "alice", now, now.plus(Duration.ofHours(1)));

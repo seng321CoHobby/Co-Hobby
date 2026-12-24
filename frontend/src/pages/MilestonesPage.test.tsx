@@ -279,3 +279,34 @@ describe('Milestones: share action (US-07)', () => {
     expect(screen.queryByRole('link', { name: 'Share project' })).not.toBeInTheDocument()
   })
 })
+
+describe('Milestones: breadcrumb (UX-03)', () => {
+  const GROUP = {
+    id: GROUP_ID,
+    groupName: 'Ankara Indie Collective',
+    category: 'Music',
+    creatorSkillRole: 'Guitarist',
+    neededRoles: ['Drummer'],
+    members: [{ userId: USER_ID, memberRole: 'OWNER' as const, skillRole: 'Guitarist' }],
+  }
+
+  it('links back to the group when opened from the group page', async () => {
+    signIn()
+    const user = userEvent.setup()
+    renderApp({ pathname: `/groups/${GROUP_ID}/project`, state: { group: GROUP, search: { category: 'Music' } } })
+
+    const crumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    await user.click(within(crumb).getByRole('link', { name: 'Ankara Indie Collective' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Ankara Indie Collective' })).toBeInTheDocument()
+    expect(screen.getByText('Manage this group')).toBeInTheDocument()
+  })
+
+  it('shows a plain caption when opened directly', () => {
+    signIn()
+    openMilestones()
+
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()
+    expect(screen.getByText('Group project')).toBeInTheDocument()
+  })
+})
