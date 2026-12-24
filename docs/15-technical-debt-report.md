@@ -4,10 +4,9 @@
 **Team:** 19
 **Project:** Co-Hobby
 **Phase:** Final Submission
-**Status:** DRAFT of 2026-12-24. The debt register (§4) is filled in from code reviews and the known
-limitations. The SonarQube Cloud figures (§1 to §3) are marked **TBD**: they come from the first
-analysis, which needs #115 merged and the `SONAR_TOKEN` secret. Authored by @yigitozkaya07 (Issue
-#116, QA-06); contributor @Bruhun; reviewer @sengProje64.
+**Status:** 2026-12-24, first analysis and its fixes. The column "Final build" is filled in from the
+analysis of `develop` after the last code change, before the `v1.0.0` tag (#121). Authored by
+@yigitozkaya07 (Issue #116, QA-06); contributor @Bruhun; reviewer @sengProje64.
 
 > Technical debt is work that was left out or done in a simpler way on purpose or by oversight, and
 > that makes a later change slower or riskier. This report shows what the static analysis found,
@@ -19,18 +18,22 @@ SonarQube Cloud analyses `backend/` (Java) and `frontend/` (TypeScript) as one p
 [dashboard](https://sonarcloud.io/project/overview?id=seng321CoHobby_Co-Hobby). The analysis runs in
 the `sonar` job of `.github/workflows/ci.yml` with the quality gate "Sonar way".
 
+**Result:** the first analysis passed the quality gate with the best rating (A) in every category. It
+found no bug, no vulnerability and no security hotspot, but three code smells. All three are fixed (§3).
+
 | Measure | First analysis | Final build |
 |---|---|---|
-| Commit and CI run | TBD | TBD |
-| Quality gate | TBD | TBD |
-| Reliability rating (bugs) | TBD | TBD |
-| Security rating (vulnerabilities) | TBD | TBD |
-| Security hotspots reviewed | TBD | TBD |
-| Maintainability rating (code smells) | TBD | TBD |
-| Technical debt (time to fix the code smells) | TBD | TBD |
-| Technical debt ratio | TBD | TBD |
-| Coverage | TBD | TBD |
-| Duplicated lines | TBD | TBD |
+| Commit and CI run | `ca065bc`, [run 51639105135](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51639105135) | *after the last merge* |
+| Lines of code | 4,404 (Java 2,146, TypeScript 2,019, CSS 239) | |
+| Quality gate | Passed | |
+| Reliability | A, 0 bugs | |
+| Security | A, 0 vulnerabilities | |
+| Security review | A, 0 security hotspots | |
+| Maintainability | A, 3 code smells | |
+| Technical debt (time to fix the code smells) | 45 minutes | |
+| Technical debt ratio | 0.0% | |
+| Coverage | 95.0% (lines 96.2%, branches 92.6%) | |
+| Duplicated lines | 0.0% | |
 
 **How to read it.** The debt ratio compares the estimated time to fix all code smells with the
 estimated time to write the code again. A ratio of 5% or less gets the best maintainability rating,
@@ -39,29 +42,28 @@ coverage in [`12-test-report.md`](12-test-report.md).
 
 ## 2. Issues before and after
 
-| Severity | First analysis | Fixed | Accepted, with a reason in §3 | Final build |
+| Severity | First analysis | Fixed | Accepted | Final build |
 |---|---|---|---|---|
-| Blocker | TBD | TBD | TBD | TBD |
-| Critical / High | TBD | TBD | TBD | TBD |
-| Major / Medium | TBD | TBD | TBD | TBD |
-| Minor / Low and Info | TBD | TBD | TBD | TBD |
-| Security hotspots | TBD | TBD | TBD | TBD |
+| Blocker | 1 | 1 | 0 | |
+| Critical | 0 | 0 | 0 | |
+| Major | 2 | 2 | 0 | |
+| Minor and Info | 0 | 0 | 0 | |
+| Security hotspots | 0 | 0 | 0 | |
 
 ## 3. What was done with the findings
 
-TBD: one row for each blocker and critical issue and each security hotspot, with the fix (commit) or
-the reason why it is accepted.
-
-| Finding | File | Decision | Commit or reason |
+| Finding | File | Severity | Fix |
 |---|---|---|---|
-| TBD | | | |
+| `java:S2187`: a test class without tests | `backend/src/test/java/com/cohobby/security/DemoSignInSwitchTest.java` | Blocker | The class had tests only in two nested classes. They did run, but the rule does not count them. One of them is now a test of the class itself (`5d303a1`). |
+| `typescript:S8786`: a regular expression with super-linear runtime | `frontend/src/api/client.ts` | Major | `/\/+$/` removed the slashes at the end of the API address. The function `withoutTrailingSlashes` now does it with a loop (`5d303a1`). |
+| `typescript:S8786`: the same expression | `frontend/src/layout/activeTab.ts` | Major | Uses the same function (`5d303a1`). |
 
 ## 4. Remaining debt
 
 Static analysis does not find these items. They come from the code reviews, the acceptance check
 ([`13-mvp-acceptance.md`](13-mvp-acceptance.md) §5) and the test report
 ([`12-test-report.md`](12-test-report.md) §7). Each one was checked in the code on 2026-12-24, with
-US-08 (PR #127) and US-09 (PR #128) included.
+US-08 (PR #127) and the open PR of US-09 (#128) included.
 
 **Priority:** *High* before real users get access, *Medium* before the product grows, *Low* when the
 code is changed anyway. **Effort** is our rough estimate: *S* up to half a day, *M* one to two days,
@@ -87,7 +89,7 @@ code is changed anyway. **Effort** is our rough estimate: *S* up to half a day, 
 
 | ID | Debt | Effect | Why it was left | Proposed fix | Priority | Effort |
 |---|---|---|---|---|---|---|
-| TD-07 | Create Profile and Create Group each have their own copy of the form helpers (`fieldErrorsFrom`, `invalid`, `message`, `inputClass`). | A change to the error handling must be made twice. The two pages are also the largest files of the frontend (298 and 284 lines). | The stories were built in parallel by different members. | Use the shared `TextField` of the Login and Register pages, and move the error handling into one hook. | Low | M |
+| TD-07 | Create Profile and Create Group each have their own copy of the form helpers (`fieldErrorsFrom`, `invalid`, `message`, `inputClass`). | A change to the error handling must be made twice. The two pages are also the largest files of the frontend (298 and 284 lines). Sonar does not report it as duplication, because the copies are short. | The stories were built in parallel by different members. | Use the shared `TextField` of the Login and Register pages, and move the error handling into one hook. | Low | M |
 
 ### 4.4 Tests and tooling
 
@@ -95,6 +97,7 @@ code is changed anyway. **Effort** is our rough estimate: *S* up to half a day, 
 |---|---|---|---|---|---|---|
 | TD-08 | The load test (k6), Lighthouse and Schemathesis planned in [`07-nfr-quality-measures.md`](07-nfr-quality-measures.md) do not run. | The performance and accessibility targets (NFR-P-01, NFR-P-02, NFR-A-01) have not been measured in CI. | The time went into the user stories, login and the E2E tests. | Add the `contract` and load-test workflows described there. | Medium | L |
 | TD-09 | One local frontend test run had 10 failures on 2026-12-13 that never came back; the cause is not known. | A real problem may be hidden, or CI may fail without a reason one day. | Nine more runs and every CI run passed, so there was nothing to debug. | Keep the full output if it happens again. | Low | S |
+| TD-10 | The Sonar quality gate does not stop a pull request. The free SonarQube Cloud plan only analyses the main branch of the project, so the job runs on pushes to `develop` (PR #132). | A new finding is only seen after the merge. | The plan is free, and the CI tests and lint still run on every pull request. | Check the dashboard after each merge; a paid plan would analyse the pull requests too. | Low | S |
 
 Assigning members by pasting their user ID (limitation L2) is not listed: it is the agreed scope of
 the first release, not a shortcut in the code.
@@ -105,11 +108,12 @@ the first release, not a shortcut in the code.
 2. **Next release:** TD-02 and TD-04, which are small, then TD-06 and TD-05, because both change the
    API contract.
 3. **When the code is changed anyway:** TD-07.
-4. **To keep new debt out:** the Sonar quality gate checks the new code of every pull request, and
-   CI fails below 50% backend line coverage.
+4. **To keep new debt out:** CI runs the tests and the lint on every pull request and fails below 50%
+   backend line coverage, and Sonar checks every merge into `develop` (TD-10).
 
 ## 6. How to reproduce
 
-- The `sonar` job runs on every pull request to `develop` and `main` and on every push to them.
-- `07-nfr-quality-measures.md` §3.5 (added by #115) describes the setup and how to read the
-  dashboard.
+- The `sonar` job runs on every push to `develop`. The setup and how to read the dashboard are in
+  [`07-nfr-quality-measures.md`](07-nfr-quality-measures.md) §3.5.
+- The figures in §1 can be read without signing in, from the dashboard or from the
+  [measures API](https://sonarcloud.io/api/measures/component?component=seng321CoHobby_Co-Hobby&metricKeys=alert_status,bugs,vulnerabilities,code_smells,security_hotspots,sqale_index,sqale_debt_ratio,coverage,duplicated_lines_density).
