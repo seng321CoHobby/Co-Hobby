@@ -1,6 +1,7 @@
 # Shared settings. Pick a profile when running:
-#   dev  - local JWT stub + local PostgreSQL (docker-compose.yml)
-#   prod - external identity provider; the stub is not loaded
+#   dev  - local PostgreSQL (docker-compose.yml) and a built-in signing key
+#   demo - course demo: seed data, and the demo sign-in when it is switched on
+#   prod - deployed environments
 spring:
   application:
     name: cohobby-backend
@@ -30,5 +31,14 @@ server:
     include-stacktrace: never
 
 cohobby:
+  # Access and refresh tokens (DD-03).
+  auth:
+    # No default outside dev: the application does not start without it.
+    jwt-secret: ${COHOBBY_JWT_SECRET}
+    issuer: cohobby
+    access-ttl: ${COHOBBY_ACCESS_TOKEN_TTL:15m}
+    refresh-ttl: ${COHOBBY_REFRESH_TOKEN_TTL:7d}
+    cookie-secure: ${COHOBBY_COOKIE_SECURE:true}
+    cookie-same-site: ${COHOBBY_COOKIE_SAME_SITE:Strict}
   cors:
     allowed-origins: ${COHOBBY_CORS_ALLOWED_ORIGINS:http://localhost:5173}

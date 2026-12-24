@@ -2,11 +2,21 @@
 -- Repeatable and idempotent: fixed IDs with ON CONFLICT DO NOTHING, so it never duplicates rows
 -- and never touches data that users create in the demo.
 
--- Demo users (the "sub" of their tokens). Anyone can act as one with POST /dev/token {"userId": ...}.
---   Ada   11111111-1111-4111-8111-111111111111  Music / Guitarist
---   Bora  22222222-2222-4222-8222-222222222222  Music / Drummer
---   Cem   33333333-3333-4333-8333-333333333333  Short Film / Director
---   Deniz 44444444-4444-4444-8444-444444444444  Short Film / Editor
+-- Demo users (the "sub" of their tokens). Each one has an account, so the demo can be shown with
+-- the real login (#113). The password of all four is "demo-password" (see README "Run with Docker").
+--   Ada   ada@demo.cohobby    11111111-1111-4111-8111-111111111111  Music / Guitarist
+--   Bora  bora@demo.cohobby   22222222-2222-4222-8222-222222222222  Music / Drummer
+--   Cem   cem@demo.cohobby    33333333-3333-4333-8333-333333333333  Short Film / Director
+--   Deniz deniz@demo.cohobby  44444444-4444-4444-8444-444444444444  Short Film / Editor
+-- Because they have accounts, the demo sign-in (POST /dev/token) refuses their IDs.
+
+-- BCrypt hash of "demo-password" (cost 10).
+INSERT INTO users (id, email, password_hash)
+VALUES ('11111111-1111-4111-8111-111111111111', 'ada@demo.cohobby', '$2a$10$vn7oQ5IxqORuGc07/eQ7uuOwpIvn3mvMpZ.2bkWIbyt6zex02j0ZS'),
+       ('22222222-2222-4222-8222-222222222222', 'bora@demo.cohobby', '$2a$10$vn7oQ5IxqORuGc07/eQ7uuOwpIvn3mvMpZ.2bkWIbyt6zex02j0ZS'),
+       ('33333333-3333-4333-8333-333333333333', 'cem@demo.cohobby', '$2a$10$vn7oQ5IxqORuGc07/eQ7uuOwpIvn3mvMpZ.2bkWIbyt6zex02j0ZS'),
+       ('44444444-4444-4444-8444-444444444444', 'deniz@demo.cohobby', '$2a$10$vn7oQ5IxqORuGc07/eQ7uuOwpIvn3mvMpZ.2bkWIbyt6zex02j0ZS')
+ON CONFLICT DO NOTHING;
 
 INSERT INTO profile (id, user_id, display_name, bio, category_id, skill_role_id)
 SELECT p.id::uuid, p.user_id::uuid, p.display_name, p.bio, r.category_id, r.id

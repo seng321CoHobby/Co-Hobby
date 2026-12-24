@@ -65,11 +65,21 @@ to Create profile.
 - A write request that gets a `401` renews the session once and repeats itself
   (`src/api/client.ts`, `src/auth/refresh.ts`). Refreshes never overlap: callers in one tab share a
   single request, and a Web Lock keeps two tabs from refreshing at the same time, because the API
-  treats a refresh token that is used twice as stolen and ends the session.
+  treats a refresh token that comes back later than 30 seconds after its use as stolen.
 - Screens that write something (create profile, create group, assign a member, share a project)
   send a signed-out visitor to Login and bring them back afterwards (`requiresAuth` in
   `src/screens.ts`).
-- **Log out** revokes the refresh token and clears the session.
+- **Log out** revokes the refresh token and clears the session. If the request does not reach the
+  server, the user stays signed in and the page says so, because the cookie would still be valid.
+- When the server cannot be reached, the user is not signed out: after a page load a screen that
+  needs a login offers **Try again**, and a write request shows the error and keeps the form. The
+  refresh request gives up after 10 seconds, so a silent server cannot hold the Web Lock for every
+  tab. Only a `401` from `/auth/refresh` ends the session.
+- A refresh that was running when the user logged out is cancelled, and a refresh that returns a
+  different user than this tab's (another tab of the same browser signed in as someone else) does not
+  repeat the request. The page asks the user to reload.
+- Reloading the page while a refresh is running can lose the new cookie. The API therefore accepts
+  the replaced token for another 30 seconds, so the next page load still finds the session.
 
 The cookie is sent with same-origin requests only, so the app and the API must share one address:
 the proxy of `npm run dev` and the nginx of the Docker image both do that. For `npm run dev` the
@@ -77,10 +87,10 @@ backend runs with the `dev` profile (see above).
 
 **Course demo only.** A build made with `VITE_DEV_SIGN_IN=true` adds a **Demo sign-in** button that
 needs no account. It requires the backend's `demo` profile with `COHOBBY_DEMO_SIGN_IN_ENABLED=true`
-(see [`backend/README.md`](../backend/README.md)), signs in as a new random user, and is lost on reload. Anyone who can reach that backend can get a
-token for any user ID without a registered account and act as that user, including as a group
-owner. Use this setup only for the course demo (#72) with demo data. For a real deployment, leave
-`VITE_DEV_SIGN_IN` unset.
+(see [`backend/README.md`](../backend/README.md)), signs in as a new random user, and is lost on
+reload. Anyone who can reach that backend can get a token for any user ID without a registered
+account and act as that user, including as a group owner. Use this setup only for the course demo
+(#72) with demo data. For a real deployment, leave `VITE_DEV_SIGN_IN` unset.
 
 ## Screens and routes
 

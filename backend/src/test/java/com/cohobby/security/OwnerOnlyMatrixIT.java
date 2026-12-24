@@ -6,10 +6,11 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cohobby.config.DevJwtProperties;
 import com.cohobby.support.OpenApiContract;
 import com.cohobby.support.OpenApiContract.Operation;
 import com.cohobby.support.PostgresIntegrationTest;
+import com.cohobby.support.TestAccounts;
+import com.cohobby.support.TestAccounts.Account;
 import com.cohobby.support.TestData;
 import com.cohobby.support.TestTokens;
 import java.util.Arrays;
@@ -27,7 +28,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -37,7 +37,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  * Role matrix, part 2 (NFR-S-02): every OWNER-only operation of api/openapi.yaml (the ones that
  * document a 403) answers 403 to a MEMBER of the group and to an unrelated user, and lets the
  * OWNER do it with exactly the same request. The second half proves that the 403 comes from the
- * caller's role and not from a bad request. Part 1 (401) is WriteEndpointAuthMatrixTest.
+ * caller's role and not from a bad request. Every caller is a registered account with the token it
+ * got from POST /auth/register. Part 1 (401) is WriteEndpointAuthMatrixTest.
  *
  * <p>An operation without a controller yet is reported as skipped, and is checked as soon as its
  * story is merged.
@@ -46,17 +47,9 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
 
     /** A signed-in user who is not the OWNER of the group. */
     enum NonOwner {
-        MEMBER(TestTokens.MEMBER_ID),
-        UNRELATED_USER(TestTokens.STRANGER_ID);
-
-        final UUID userId;
-
-        NonOwner(UUID userId) {
-            this.userId = userId;
-        }
+        MEMBER,
+        UNRELATED_USER
     }
-
-    private static final UUID NEW_MEMBER_ID = UUID.fromString("0a1b2c3d-0000-4000-8000-00000000000d");
 
     @Autowired
     private MockMvc mockMvc;
@@ -64,11 +57,11 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    @Autowired
-    private JwtEncoder jwtEncoder;
-
-    @Autowired
-    private DevJwtProperties devJwtProperties;
+    private TestAccounts accounts;
+    private Account owner;
+    private Account member;
+    private Account stranger;
+    private Account newMember;
 
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
@@ -78,12 +71,17 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
     private UUID groupId;
 
     @BeforeEach
-    void createGroupWithAMemberAndAnOpenRole() {
+    void createGroupWithAMemberAndAnOpenRole() throws Exception {
+        accounts = new TestAccounts(mockMvc, jdbcTemplate);
+        owner = accounts.register();
+        member = accounts.register();
+        stranger = accounts.register();
+        newMember = accounts.register();
         data = new TestData(jdbcTemplate);
-        data.profile(NEW_MEMBER_ID).skill("Music", "Vocalist").save();
+        data.profile(newMember.userId()).skill("Music", "Vocalist").save();
         groupId = data.group()
-                .owner(TestTokens.OWNER_ID)
-                .member(TestTokens.MEMBER_ID, "Drummer")
+                .owner(owner.userId())
+                .member(member.userId(), "Drummer")
                 .needs("Vocalist")
                 .save();
     }
@@ -91,6 +89,7 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
     @AfterEach
     void deleteTestData() {
         data.deleteAll();
+        accounts.deleteAll();
     }
 
     static List<Operation> ownerOnlyOperations() {
@@ -107,7 +106,8 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
     void onlyTheOwnerMayCallIt(Operation operation, NonOwner caller) throws Exception {
         assumeImplemented(operation);
 
-        mockMvc.perform(validRequest(operation).with(TestTokens.bearer(tokens().forUser(caller.userId))))
+        Account account = caller == NonOwner.MEMBER ? member : stranger;
+        mockMvc.perform(validRequest(operation).with(TestTokens.bearer(account.accessToken())))
                 .andExpect(status().isForbidden())
                 .andExpect(problem("FORBIDDEN"));
     }
@@ -117,7 +117,7 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
     void theOwnerMayCallItWithTheSameRequest(Operation operation) throws Exception {
         assumeImplemented(operation);
 
-        mockMvc.perform(validRequest(operation).with(TestTokens.bearer(tokens().owner())))
+        mockMvc.perform(validRequest(operation).with(TestTokens.bearer(owner.accessToken())))
                 .andExpect(status().is2xxSuccessful());
     }
 
@@ -132,7 +132,7 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
     private MockHttpServletRequestBuilder validRequest(Operation operation) {
         return switch (operation.operationId()) {
             case "addGroupMember" -> call(operation, groupId,
-                    "{\"userId\":\"" + NEW_MEMBER_ID + "\",\"skillRole\":\"Vocalist\"}");
+                    "{\"userId\":\"" + newMember.userId() + "\",\"skillRole\":\"Vocalist\"}");
             case "createProject" -> call(operation, null,
                     "{\"groupId\":\"" + groupId + "\",\"title\":\"First EP\"}");
             case "updateProjectProgress" -> call(operation, data.project(groupId).save(),
@@ -161,9 +161,5 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
 
     private static String withoutParameterNames(String path) {
         return path.replaceAll("\\{[^}]+}", "{}");
-    }
-
-    private TestTokens tokens() {
-        return new TestTokens(jwtEncoder, devJwtProperties);
     }
 }

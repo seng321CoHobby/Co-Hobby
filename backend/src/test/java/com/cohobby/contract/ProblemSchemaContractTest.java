@@ -6,7 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cohobby.config.DevJwtProperties;
+import com.cohobby.config.AuthProperties;
 import com.cohobby.dto.ProblemResponse;
 import com.cohobby.error.BadRequestException;
 import com.cohobby.error.ConflictException;
@@ -48,7 +48,7 @@ class ProblemSchemaContractTest {
     private JwtEncoder jwtEncoder;
 
     @Autowired
-    private DevJwtProperties devJwtProperties;
+    private AuthProperties authProperties;
 
     // ---- Errors produced by the web layer ----
 
@@ -113,6 +113,6 @@ class ProblemSchemaContractTest {
     }
 
     private TestTokens tokens() {
-        return new TestTokens(jwtEncoder, devJwtProperties);
+        return new TestTokens(jwtEncoder, authProperties);
     }
 }
