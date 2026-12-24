@@ -30,6 +30,7 @@ const fetchMock = vi.fn<typeof fetch>()
 function answer(response: () => Response) {
   fetchMock.mockImplementation(async (url) => {
     if (url === MEMBERS_URL) return response()
+    if (url === '/api/v1/auth/refresh') return jsonResponse({ title: 'Unauthorized', status: 401, code: 'INVALID_REFRESH_TOKEN' }, 401, 'application/problem+json')
     throw new Error(`unexpected request: ${String(url)}`)
   })
 }

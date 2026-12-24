@@ -128,6 +128,30 @@ describe('route protection (US-09)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Create your hobbyist profile' })).toBeInTheDocument()
   })
 
+  it('does not look signed out when the server cannot be reached after a page load, and can try again', async () => {
+    localStorage.setItem('cohobby.signed-in', '1')
+    let up = false
+    fetchMock.mockImplementation(async (url) => {
+      if (url !== '/api/v1/auth/refresh') return jsonResponse([])
+      return up
+        ? jsonResponse(AUTH)
+        : jsonResponse({ title: 'Cannot reach the server', status: 503, code: 'API_UNAVAILABLE' }, 503, 'application/problem+json')
+    })
+    const user = userEvent.setup()
+
+    renderApp('/groups/new')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'We could not check your login' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Cannot reach the server')
+    expect(screen.queryByRole('heading', { name: 'Log in' })).not.toBeInTheDocument()
+    expect(localStorage.getItem('cohobby.signed-in')).toBe('1')
+
+    up = true
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Create a group' })).toBeInTheDocument()
+  })
+
   it('goes to Login when the refresh cookie no longer holds a session', async () => {
     localStorage.setItem('cohobby.signed-in', '1')
     fetchMock.mockImplementation(async (url) => (url === '/api/v1/auth/refresh'

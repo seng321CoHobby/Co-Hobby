@@ -12,7 +12,7 @@ interface Props {
 
 /** A labelled text input with an optional hint and error message, as in the form prototypes. */
 export default function TextField({ id, label, value, onChange, type = 'text', autoComplete, hint, error }: Props) {
-  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
+  const messageId = error ? `${id}-error` : `${id}-hint`
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -23,12 +23,12 @@ export default function TextField({ id, label, value, onChange, type = 'text', a
         value={value}
         autoComplete={autoComplete}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
+        aria-describedby={error || hint ? messageId : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
       {error
-        ? <div className="field-error" id={`${id}-error`}>{error}</div>
-        : hint && <div className="hint" id={`${id}-hint`}>{hint}</div>}
+        ? <div className="field-error" id={messageId}>{error}</div>
+        : hint && <div className="hint" id={messageId}>{hint}</div>}
     </div>
   )
 }

@@ -2,15 +2,21 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth.ts'
 import DevSignIn from '../components/DevSignIn.tsx'
 
-/** Right side of the top bar: the signed-in user with Log out, or the links to Log in and Register. */
-export default function UserMenu() {
+/**
+ * Right side of the top bar: the signed-in user with Log out, or the links to Log in and Register.
+ * `onLogout` hears whether the last log out failed to reach the server, so the shell can say so.
+ */
+export default function UserMenu({ onLogout }: { onLogout: (failed: boolean) => void }) {
   const { userId, loading, logout } = useAuth()
   const navigate = useNavigate()
 
-  function handleLogout() {
+  async function handleLogout() {
     // Leave first: on a page that needs a login, the redirect to Login would win the race otherwise.
+    // If the log out then fails, the user is still signed in and sees a message on the feed.
     navigate('/')
-    void logout()
+    onLogout(false)
+    const done = await logout()
+    onLogout(!done)
   }
 
   // After a page load the cookie is still being checked; the pages below say so themselves.
@@ -22,7 +28,7 @@ export default function UserMenu() {
     return (
       <div className="user">
         <span className="mono" title={userId}>user {userId.slice(0, 8)}…</span>
-        <button type="button" className="btn sm" onClick={handleLogout}>Log out</button>
+        <button type="button" className="btn sm" onClick={() => void handleLogout()}>Log out</button>
       </div>
     )
   }

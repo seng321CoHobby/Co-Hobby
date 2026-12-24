@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GROUP_ID, jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
@@ -25,6 +25,7 @@ function mockApi(createGroup?: () => Response) {
   fetchMock.mockImplementation(async (url) => {
     if (url === '/api/v1/tags') return jsonResponse(TAGS)
     if (url === '/api/v1/groups' && createGroup) return createGroup()
+    if (url === '/api/v1/auth/refresh') return jsonResponse({ title: 'Unauthorized', status: 401, code: 'INVALID_REFRESH_TOKEN' }, 401, 'application/problem+json')
     throw new Error(`unexpected request: ${String(url)}`)
   })
 }
@@ -214,6 +215,78 @@ describe('Create Group', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Create group' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the form and shows the error when the session cannot be renewed because the server is down', async () => {
+    localStorage.setItem('cohobby.signed-in', '1')
+    fetchMock.mockImplementation(async (url) => {
+      if (url === '/api/v1/tags') return jsonResponse(TAGS)
+      if (url === '/api/v1/groups') return problem(401, 'INVALID_TOKEN', 'The Bearer token has expired.', 'Unauthorized')()
+      if (url === '/api/v1/auth/refresh') return problem(503, 'API_UNAVAILABLE', 'The API did not answer.', 'Cannot reach the server')()
+      throw new Error(`unexpected request: ${String(url)}`)
+    })
+    const user = await openSignedIn()
+    await fillRequired(user)
+
+    await submit(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server')
+    expect(screen.queryByRole('heading', { name: 'Log in' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/Group name/)).toHaveValue('Ankara Indie Collective')
+    expect(localStorage.getItem('cohobby.signed-in')).toBe('1')
+    expect(screen.getByRole('button', { name: 'Create group' })).toBeEnabled()
+  })
+
+  it('leaves the next login alone when a refresh of the old session answers late', async () => {
+    const NEXT = '9c0d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f'
+    let answerRefresh: (response: Response) => void = () => {}
+    fetchMock.mockImplementation(async (url) => {
+      if (url === '/api/v1/tags') return jsonResponse(TAGS)
+      if (url === '/api/v1/groups') return problem(401, 'INVALID_TOKEN', 'The Bearer token has expired.', 'Unauthorized')()
+      if (url === '/api/v1/auth/refresh') return new Promise<Response>((resolve) => { answerRefresh = resolve })
+      if (url === '/api/v1/auth/logout') return new Response(null, { status: 204 })
+      if (url === '/api/v1/auth/login') {
+        return jsonResponse({ accessToken: 'next-token', tokenType: 'Bearer', userId: NEXT, expiresAt: '2099-01-01T00:00:00Z' })
+      }
+      return jsonResponse([])
+    })
+    const user = await openSignedIn()
+    await fillRequired(user)
+    await submit(user)
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    await user.click(await screen.findByRole('link', { name: 'Log in' }))
+    await user.type(screen.getByLabelText('Email'), 'sam@example.com')
+    await user.type(screen.getByLabelText('Password'), 'correct horse')
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+    await screen.findByText(`user ${NEXT.slice(0, 8)}…`)
+
+    await act(async () => answerRefresh(problem(401, 'INVALID_REFRESH_TOKEN', 'Already used.', 'Unauthorized')()))
+
+    expect(screen.getByText(`user ${NEXT.slice(0, 8)}…`)).toBeInTheDocument()
+    expect(groupRequests()).toHaveLength(1)
+  })
+
+  it('does not save the group under another account that signed in in another tab', async () => {
+    const OTHER = '9c0d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f'
+    fetchMock.mockImplementation(async (url) => {
+      if (url === '/api/v1/tags') return jsonResponse(TAGS)
+      if (url === '/api/v1/groups') return problem(401, 'INVALID_TOKEN', 'The Bearer token has expired.', 'Unauthorized')()
+      if (url === '/api/v1/auth/refresh') {
+        return jsonResponse({ accessToken: 'sam-token', tokenType: 'Bearer', userId: OTHER, expiresAt: '2099-01-01T00:00:00Z' })
+      }
+      throw new Error(`unexpected request: ${String(url)}`)
+    })
+    const user = await openSignedIn()
+    await fillRequired(user)
+
+    await submit(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your account changed')
+    // The request was not repeated with the other account's token.
+    expect(groupRequests()).toHaveLength(1)
+    expect(screen.getByLabelText(/Group name/)).toHaveValue('Ankara Indie Collective')
+    expect(screen.getByRole('alert')).toHaveTextContent('Reload the page')
+    expect(screen.getByText(`user ${USER_ID.slice(0, 8)}…`)).toBeInTheDocument()
   })
 
   it('shows an error when the tags cannot be loaded', async () => {

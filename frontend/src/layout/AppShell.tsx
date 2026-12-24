@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { Link, matchRoutes, Outlet, useLocation } from 'react-router'
 import { pageRoutes } from '../screens.ts'
 import { activeTab, type TabId } from './activeTab.ts'
@@ -28,6 +28,7 @@ function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
 export default function AppShell() {
   const { pathname } = useLocation()
   const current = activeTab(pathname)
+  const [logoutFailed, setLogoutFailed] = useState(false)
   const title = matchRoutes(pageRoutes, pathname)?.[0]?.route.title ?? 'Page not found'
 
   // Each screen has its own tab title, so screen reader users hear where they are (WCAG 2.4.2).
@@ -62,8 +63,16 @@ export default function AppShell() {
             )
           })}
         </nav>
-        <UserMenu />
+        <UserMenu onLogout={setLogoutFailed} />
       </header>
+      {logoutFailed && (
+        <div className="alert warn shell-notice" role="alert">
+          <b>Log out did not reach the server</b>
+          You are still signed in, and your login stays valid for up to 7 days on this browser. Check
+          your connection and choose Log out again.
+          <button type="button" className="btn sm" onClick={() => setLogoutFailed(false)}>Dismiss</button>
+        </div>
+      )}
       <div id="content" tabIndex={-1}>
         <Outlet />
       </div>

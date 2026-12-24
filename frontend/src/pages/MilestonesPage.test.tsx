@@ -18,6 +18,7 @@ const fetchMock = vi.fn<typeof fetch>()
 function answerCreate(response: () => Response) {
   fetchMock.mockImplementation(async (url) => {
     if (url === '/api/v1/projects') return response()
+    if (url === '/api/v1/auth/refresh') return jsonResponse({ title: 'Unauthorized', status: 401, code: 'INVALID_REFRESH_TOKEN' }, 401, 'application/problem+json')
     throw new Error(`unexpected request: ${String(url)}`)
   })
 }
@@ -171,6 +172,7 @@ describe('Milestones: advance stages (US-06)', () => {
       if (url === `/api/v1/projects/${PROJECT_ID}/progress`) {
         return response(JSON.parse(String(init?.body)).progressStage)
       }
+      if (url === '/api/v1/auth/refresh') return jsonResponse({ title: 'Unauthorized', status: 401, code: 'INVALID_REFRESH_TOKEN' }, 401, 'application/problem+json')
       throw new Error(`unexpected request: ${String(url)}`)
     })
   }

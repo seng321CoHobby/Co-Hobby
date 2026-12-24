@@ -107,7 +107,7 @@ describe('AppShell user area (US-09)', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/auth/logout', expect.objectContaining({ method: 'POST' }))
   })
 
-  it('logs out in this tab even when the server cannot be reached', async () => {
+  it('says so and keeps the user signed in when the log out does not reach the server', async () => {
     signInForTest()
     fetchMock.mockImplementation(async (url) => {
       if (url === '/api/v1/auth/logout') throw new TypeError('Failed to fetch')
@@ -118,7 +118,33 @@ describe('AppShell user area (US-09)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Log out' }))
 
+    expect(await screen.findByRole('alert')).toHaveTextContent('Log out did not reach the server')
+    expect(screen.getByRole('alert')).toHaveTextContent('still signed in')
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('takes the log out message away once logging out works', async () => {
+    signInForTest()
+    let up = false
+    fetchMock.mockImplementation(async (url) => {
+      if (url !== '/api/v1/auth/logout') return jsonResponse([])
+      if (!up) throw new TypeError('Failed to fetch')
+      return new Response(null, { status: 204 })
+    })
+    const user = userEvent.setup()
+    renderApp('/')
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    await screen.findByRole('alert')
+
+    up = true
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
+
     expect(await screen.findByRole('link', { name: 'Log in' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('shows the demo sign-in only in a build made with VITE_DEV_SIGN_IN=true', () => {

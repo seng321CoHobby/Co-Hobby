@@ -23,9 +23,18 @@ export function loginAccount(credentials: Credentials): Promise<AuthResponse> {
   return apiRequest<AuthResponse>('/auth/login', { method: 'POST', body: credentials })
 }
 
-/** POST /auth/refresh: the refresh token is the httpOnly cookie, so no body is sent. */
-export function requestRefresh(): Promise<AuthResponse> {
-  return apiRequest<AuthResponse>('/auth/refresh', { method: 'POST' })
+/** How long a refresh may take. Without a limit, one silent server would block every tab (Web Lock). */
+export const REFRESH_TIMEOUT_MS = 10_000
+
+/**
+ * POST /auth/refresh: the refresh token is the httpOnly cookie, so no body is sent. A request that
+ * gets no answer in time ends as the "Cannot reach the server" error; `signal` cancels it earlier.
+ */
+export function requestRefresh(signal: AbortSignal): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>('/auth/refresh', {
+    method: 'POST',
+    signal: AbortSignal.any([signal, AbortSignal.timeout(REFRESH_TIMEOUT_MS)]),
+  })
 }
 
 /** POST /auth/logout: revokes the refresh tokens of this session. Always 204. */

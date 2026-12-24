@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, problemResponse, USER_ID } from '../test/renderApp.tsx'
-import { refreshSession } from './refresh.ts'
+import { cancelRefresh, refreshSession } from './refresh.ts'
 
 const AUTH = { accessToken: 'access-2', tokenType: 'Bearer', userId: USER_ID, expiresAt: '2099-01-01T00:00:00Z' }
 const fetchMock = vi.fn<typeof fetch>()
@@ -47,6 +47,35 @@ describe('refreshSession', () => {
     await expect(refreshSession()).rejects.toMatchObject({ status: 401, code: 'INVALID_REFRESH_TOKEN' })
     await expect(refreshSession()).resolves.toEqual(AUTH)
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('gives up after 10 seconds, so one silent server cannot hold the lock for every tab', async () => {
+    const timeout = new AbortController()
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal)
+    fetchMock.mockImplementation((_url, init) => new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+    }))
+
+    const refreshing = refreshSession()
+    timeout.abort(new DOMException('The operation timed out.', 'TimeoutError'))
+
+    await expect(refreshing).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
+    expect(timeoutSpy).toHaveBeenCalledWith(10_000)
+    timeoutSpy.mockRestore()
+  })
+
+  it('can be cancelled, and the next refresh is not affected', async () => {
+    fetchMock.mockImplementationOnce((_url, init) => new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+    }))
+    fetchMock.mockResolvedValueOnce(jsonResponse(AUTH))
+
+    const refreshing = refreshSession()
+    cancelRefresh()
+
+    await expect(refreshing).rejects.toBeInstanceOf(Error)
+    expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true)
+    await expect(refreshSession()).resolves.toEqual(AUTH)
   })
 
   it('runs inside a Web Lock, so two tabs never refresh at the same time', async () => {
