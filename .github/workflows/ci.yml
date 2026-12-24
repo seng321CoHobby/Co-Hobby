@@ -145,8 +145,11 @@ jobs:
     name: sonar
     runs-on: ubuntu-latest
     # Static analysis on SonarQube Cloud with the coverage of the two test jobs (#115,
-    # docs/07-nfr-quality-measures.md §3.5). Skipped while the SONAR_TOKEN secret is not set,
-    # and on pull requests from forks, which get no secrets.
+    # docs/07-nfr-quality-measures.md §3.5). Skipped while the SONAR_TOKEN secret is not set.
+    # The free SonarQube Cloud plan shows only the main branch, and our main line is develop
+    # (set as the main branch in SonarQube Cloud). So only pushes to develop are analysed;
+    # pull requests and main would fail with "not allowed to access data from non main branches".
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
     needs: [backend, frontend]
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
