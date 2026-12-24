@@ -141,13 +141,13 @@ SonarQube Cloud analyses the backend (Java) and the frontend (TypeScript) as one
 bugs, vulnerabilities, security hotspots, code smells, duplication and coverage per module.
 
 **How it runs.** The `sonar` job in `ci.yml` starts after the `backend` and `frontend` jobs on every
-push to `develop`. The free plan only shows the analysis of the project's main branch, so `develop`,
-where every pull request is merged, is set as the main branch in SonarQube Cloud; pull requests and
-`main` are not analysed. The job downloads the JaCoCo XML report of the `backend` job (unit and
+pull request to `develop` and `main` and every push to `develop`. The free plan keeps no branch other
+than the project's main branch, so `develop`, where every pull request is merged, is set as the main
+branch in SonarQube Cloud, and pushes to `main` are not analysed. The job downloads the JaCoCo XML report of the `backend` job (unit and
 integration tests merged), the compiled classes and the Vitest `lcov.info`, then runs the
 official `SonarSource/sonarqube-scan-action` with the settings in `sonar-project.properties`. The
 job waits for the quality gate (`sonar.qualitygate.wait=true`), so a failed gate turns the check red
-on that `develop` commit. While the `SONAR_TOKEN` secret is not set, the job only writes a notice
+on the pull request. While the `SONAR_TOKEN` secret is not set, the job only writes a notice
 and does not run the analysis.
 
 **One-time setup (organisation admin).**
