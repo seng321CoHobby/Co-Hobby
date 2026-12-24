@@ -48,7 +48,16 @@ export interface AddMemberRequest {
   skillRole: string
 }
 
-/** Router state that carries a group to Screen 05, since the API has no GET for one group. */
+/**
+ * Router state that carries a group to Screens 05 and 06, since the API has no GET for one group.
+ * With the search it came from, those screens can link back to Screen 04.
+ */
 export interface GroupState {
   group?: GroupListingResponse
+  search?: GroupSearch
+}
+
+/** Router state for a link back to Screen 04; the category stands in when the search is unknown. */
+export function groupDetailState(group: GroupListingResponse, search?: GroupSearch): GroupDetailState {
+  return { group, search: search ?? { category: group.category } }
 }

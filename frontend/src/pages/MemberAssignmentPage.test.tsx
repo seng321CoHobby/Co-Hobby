@@ -169,3 +169,19 @@ describe('Member Assignment', () => {
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ userId: MEMBER_ID, skillRole: 'Drummer' })
   })
 })
+
+describe('Member Assignment: way back (UX-03)', () => {
+  it('goes back to the group page with the members just added', async () => {
+    answer(() => jsonResponse(UPDATED))
+    const user = openWithGroup()
+    await user.type(screen.getByLabelText(/Hobbyist user ID/), MEMBER_ID)
+    await user.click(screen.getByLabelText(/Drummer/))
+    await submit(user)
+    await screen.findByText('Member assigned')
+
+    await user.click(screen.getByRole('link', { name: 'Back to the group' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Ankara Indie Collective' })).toBeInTheDocument()
+    expect(screen.getByText('1 of 3 roles open')).toBeInTheDocument()
+  })
+})
