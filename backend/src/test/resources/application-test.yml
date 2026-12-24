@@ -1,0 +1,6 @@
+# Automated tests: a fixed signing key, and the demo sign-in on so that it can be tested.
+cohobby:
+  auth:
+    jwt-secret: cohobby-test-secret-only-used-by-automated-tests
+  demo-sign-in:
+    enabled: true

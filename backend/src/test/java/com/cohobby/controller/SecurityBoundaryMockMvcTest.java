@@ -3,6 +3,7 @@ package com.cohobby.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.emptyOrNullString;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -10,14 +11,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cohobby.config.DevJwtConfig;
-import com.cohobby.config.DevJwtProperties;
+import com.cohobby.config.JwtConfig;
+import com.cohobby.config.AuthProperties;
 import com.cohobby.config.SecurityConfig;
 import com.cohobby.error.ProblemWriter;
+import com.cohobby.repository.UserRepository;
+import com.cohobby.service.AccessTokenService;
 import com.cohobby.service.DevTokenService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -29,19 +33,23 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Example MockMvc test: the security boundary (DD-03) and Problem error bodies, with the dev
- * JWT stub. Uses a web slice, so it needs no database. Paths are relative to /api/v1.
+ * Example MockMvc test: the security boundary (DD-03) and Problem error bodies, with tokens
+ * from the demo sign-in. Uses a web slice, so it needs no database. Paths are relative to /api/v1.
  */
 @WebMvcTest(DevTokenController.class)
-@Import({SecurityConfig.class, DevJwtConfig.class, DevTokenService.class, ProblemWriter.class})
-@ActiveProfiles("dev")
+@Import({SecurityConfig.class, JwtConfig.class, AccessTokenService.class, DevTokenService.class, ProblemWriter.class})
+@ActiveProfiles("test")
 class SecurityBoundaryMockMvcTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private UserRepository userRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -50,7 +58,7 @@ class SecurityBoundaryMockMvcTest {
     private JwtEncoder jwtEncoder;
 
     @Autowired
-    private DevJwtProperties devJwtProperties;
+    private AuthProperties authProperties;
 
     @Test
     void devStubIssuesBearerTokenForRequestedUser() throws Exception {
@@ -61,6 +69,19 @@ class SecurityBoundaryMockMvcTest {
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.userId").value("3fa85f64-5717-4562-b3fc-2c963f66afa6"))
                 .andExpect(jsonPath("$.accessToken").value(not(emptyOrNullString())));
+    }
+
+    @Test
+    void demoSignInRefusesARegisteredUser() throws Exception {
+        UUID registered = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6");
+        when(userRepository.existsById(registered)).thenReturn(true);
+
+        mockMvc.perform(post("/dev/token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userId\":\"" + registered + "\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.accessToken").doesNotExist());
     }
 
     @Test
@@ -86,7 +107,7 @@ class SecurityBoundaryMockMvcTest {
     void tokenWhoseSubjectIsNotUuidIsRejected() throws Exception {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(devJwtProperties.issuer())
+                .issuer(authProperties.issuer())
                 .subject("alice")
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(60))

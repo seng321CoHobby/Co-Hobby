@@ -151,13 +151,15 @@ Intentionally omitted. Issue #32 asks for Level 3 only if the assessment rubric 
 - **Consequences:** Schema changes need a PR review, which slows ad-hoc changes but keeps the frontend, backend, SRS, and tests in sync. Integration tests can assert the documented status codes (400, 401, 403, 404, 409) directly.
 - **NFRs:** NFR-M-01 (contract lint passes on every PR), NFR-S-03 (media URI validation defined in the schema).
 
-### DD-03 Authentication Boundary (External IdP with Local Stub)
+### DD-03 Authentication (Own Accounts, JWT and Refresh Tokens)
 
-- **Context:** Identity-token issuance is outside the system boundary (`docs/02-vision-and-boundary.md`), and Sprint 1 recorded the risk that the external provider may be unavailable during development.
-- **Decision:** The team does not build an identity provider. The REST API only validates Bearer JWTs at its boundary and reads the user ID from the token. Authorization (OWNER vs MEMBER) is checked in the service layer against the group's member list. A documented local JWT stub issues test tokens during development.
-- **Rationale:** Keeps identity logic out of the first-release scope while still enforcing the security rules in the contract. The stub exposes the same interface as the real provider, so switching providers does not change the API.
-- **Consequences:** The same API behaviour in tests and production. The stub must never ship to a deployed environment, and no identity logic may leak from the stub into domain code.
-- **NFRs:** NFR-S-01 (all writes require a valid JWT, 401), NFR-S-02 (OWNER-restricted mutations return 403).
+> Changed for the final release (Issue #109). Until Sprint 3 the API only validated tokens: an external identity provider was planned and a local JWT stub issued test tokens.
+
+- **Context:** The final release needs real accounts. No external provider was ever connected, so the only way to sign in was the stub, which asks for no password.
+- **Decision:** The REST API registers users and issues its own tokens (`/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`). Passwords are stored as BCrypt hashes. The access token is a JWT (HS256) that lasts 15 minutes. The refresh token is a random value that lasts 7 days, is stored as a SHA-256 hash, and is sent as an `httpOnly`, `Secure`, `SameSite=Strict` cookie. Each refresh replaces the refresh token; using an old one again revokes every token of that sign-in. Authorization (OWNER vs MEMBER) is still checked in the service layer against the group's member list.
+- **Rationale:** One deployable (DD-01) and one database are enough, with no extra service to host or pay for. An access token cannot be revoked, so it is short-lived; the refresh token can be, so it may last longer. JavaScript cannot read the cookie, so a script injected into the page cannot steal the refresh token.
+- **Consequences:** The team is responsible for password storage and the signing key (`COHOBBY_JWT_SECRET`). The web app and the API must be served from the same site, or browsers do not send the cookie. After a logout, an access token still works until it expires. The stub remains as the demo sign-in, only in the `demo` and `test` profiles, off by default, and it refuses registered accounts.
+- **NFRs:** NFR-S-01 (all writes require a valid JWT, 401), NFR-S-02 (OWNER-restricted mutations return 403), NFR-S-04 (no secrets in the repository).
 
 ### DD-04 Relational Data Storage
 
