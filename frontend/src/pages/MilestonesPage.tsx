@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
 import { toApiError, type ApiError } from '../api/client.ts'
 import {
   forgetProject, loadProject, saveProject, STAGES, type NewProject, type ProgressStage, type ProjectResponse,
 } from '../api/projects.ts'
+import { groupDetailState, type GroupState } from '../api/groups.ts'
 import { useApi } from '../api/useApi.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import ProblemAlert from '../components/ProblemAlert.tsx'
@@ -13,11 +14,25 @@ import './MilestonesPage.css'
 export default function MilestonesPage() {
   const { groupId = '' } = useParams()
   const { userId } = useAuth()
+  const state = useLocation().state as GroupState | null
+  // Known when the page was opened from Screen 04: the breadcrumb then leads back to the group.
+  const group = state?.group?.id === groupId ? state.group : undefined
+  const crumb = group ? (
+    <nav className="crumb" aria-label="Breadcrumb">
+      <Link to={`/groups/${groupId}`} state={groupDetailState(group, state?.search)}>{group.groupName}</Link> / Project
+    </nav>
+  ) : <div className="caption">Group project</div>
   // The key gives every group and user their own state.
-  return <Milestones key={`${groupId}:${userId ?? ''}`} groupId={groupId} signedIn={Boolean(userId)} />
+  return <Milestones key={`${groupId}:${userId ?? ''}`} groupId={groupId} signedIn={Boolean(userId)} crumb={crumb} />
 }
 
-function Milestones({ groupId, signedIn }: { groupId: string; signedIn: boolean }) {
+interface MilestonesProps {
+  groupId: string
+  signedIn: boolean
+  crumb: ReactNode
+}
+
+function Milestones({ groupId, signedIn, crumb }: MilestonesProps) {
   const [project, setProject] = useState<ProjectResponse | null>(() => loadProject(groupId))
   const [notice, setNotice] = useState<ApiError | null>(null)
 
@@ -37,7 +52,7 @@ function Milestones({ groupId, signedIn }: { groupId: string; signedIn: boolean 
     <main className="page milestones-page">
       <div className="head">
         <div>
-          <div className="caption">Group project</div>
+          {crumb}
           <h1>
             {project ? project.title : 'Project milestones'}
             {project && <span className="tag stage-tag">{project.progressStage}</span>}
@@ -48,7 +63,9 @@ function Milestones({ groupId, signedIn }: { groupId: string; signedIn: boolean 
         </div>
         {/* Offered in every stage, so the 409 rule stays visible (Screen 07 prototype notes). */}
         {project && signedIn && !project.isShared && (
-          <Link className="btn primary" to={`/projects/${project.id}/share`}>Share project</Link>
+          <Link className={project.progressStage === 'COMPLETED' ? 'btn primary' : 'btn'} to={`/projects/${project.id}/share`}>
+            Share project
+          </Link>
         )}
         {project?.isShared && <span className="status done">Shared on the feed</span>}
       </div>

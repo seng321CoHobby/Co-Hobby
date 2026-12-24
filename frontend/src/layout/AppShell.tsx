@@ -1,4 +1,6 @@
-import { Link, Outlet, useLocation } from 'react-router'
+import { useEffect, type MouseEvent } from 'react'
+import { Link, matchRoutes, Outlet, useLocation } from 'react-router'
+import { screens } from '../screens.ts'
 import { activeTab, type TabId } from './activeTab.ts'
 import UserMenu from './UserMenu.tsx'
 
@@ -16,13 +18,26 @@ const tabs: Tab[] = [
   { id: 'project', label: 'My project' },
 ]
 
+/** Moves keyboard focus to the page without changing the URL, which would drop the router state. */
+function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault()
+  document.getElementById('content')?.focus()
+}
+
 /** Page frame shared by every screen: logo, main tabs, and the user area (docs/figma). */
 export default function AppShell() {
   const { pathname } = useLocation()
   const current = activeTab(pathname)
+  const title = matchRoutes(screens, pathname)?.[0]?.route.title ?? 'Page not found'
+
+  // Each screen has its own tab title, so screen reader users hear where they are (WCAG 2.4.2).
+  useEffect(() => {
+    document.title = `${title} · Co-Hobby`
+  }, [title])
 
   return (
     <>
+      <a className="skip-link" href="#content" onClick={skipToContent}>Skip to content</a>
       <header className="topbar">
         <Link to="/" className="logo">
           <span className="mark" aria-hidden="true">Co</span>
@@ -49,7 +64,9 @@ export default function AppShell() {
         </nav>
         <UserMenu />
       </header>
-      <Outlet />
+      <div id="content" tabIndex={-1}>
+        <Outlet />
+      </div>
     </>
   )
 }
