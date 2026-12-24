@@ -1,6 +1,6 @@
 # SENG 321 Final Submission — Co-Hobby
 
-> **Draft of 2026-12-23 (Issue #120, DOC-11).** Rows marked *pending* wait for the issue they name. Remove this note when no row is pending.
+> **Draft of 2026-12-24 (Issue #120, DOC-11).** Rows marked *pending* wait for the issue they name. Remove this note when no row is pending.
 
 ## Project Information
 - **Project Name:** Co-Hobby
@@ -29,7 +29,7 @@ Contributions in every phase, with issues, pull requests, reviews and commits: [
 
 | # | Deliverable | Evidence | Issue(s) | Status |
 |---|---|---|---|---|
-| 1 | Completed system | [`backend/`](../backend/), [`frontend/`](../frontend/), [`api/openapi.yaml`](../api/openapi.yaml) | [#109](https://github.com/seng321CoHobby/Co-Hobby/issues/109)–[#112](https://github.com/seng321CoHobby/Co-Hobby/issues/112) | US-01 to US-07 released in Sprint 3; US-08 in review ([#127](https://github.com/seng321CoHobby/Co-Hobby/pull/127)); US-09 *pending ([#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110))* |
+| 1 | Completed system | [`backend/`](../backend/), [`frontend/`](../frontend/), [`api/openapi.yaml`](../api/openapi.yaml) | [#109](https://github.com/seng321CoHobby/Co-Hobby/issues/109)–[#112](https://github.com/seng321CoHobby/Co-Hobby/issues/112) | US-01 to US-07 released in Sprint 3; US-08 in review ([#127](https://github.com/seng321CoHobby/Co-Hobby/pull/127)); US-09 in review ([#128](https://github.com/seng321CoHobby/Co-Hobby/pull/128)) |
 | 2 | Single-command Docker launch | [`docker-compose.yml`](../docker-compose.yml), [`README.md`](../README.md#run-locally) | [#113](https://github.com/seng321CoHobby/Co-Hobby/issues/113) | Works with the demo sign-in; real login *pending ([#113](https://github.com/seng321CoHobby/Co-Hobby/issues/113))* |
 | 3 | Integration and E2E test reports | [`12-test-report.md`](12-test-report.md) | [#114](https://github.com/seng321CoHobby/Co-Hobby/issues/114) | Sprint 3 figures; final report *pending ([#114](https://github.com/seng321CoHobby/Co-Hobby/issues/114))* |
 | 4 | SonarQube report | Sonar dashboard | [#115](https://github.com/seng321CoHobby/Co-Hobby/issues/115) | *pending ([#115](https://github.com/seng321CoHobby/Co-Hobby/issues/115))* |
@@ -49,7 +49,7 @@ Contributions in every phase, with issues, pull requests, reviews and commits: [
 | US-06 | Sequential milestone stages | [#69](https://github.com/seng321CoHobby/Co-Hobby/issues/69) | [#88](https://github.com/seng321CoHobby/Co-Hobby/pull/88) | `@sengProje64` |
 | US-07 | Sharing and the public feed | [#70](https://github.com/seng321CoHobby/Co-Hobby/issues/70) | [#91](https://github.com/seng321CoHobby/Co-Hobby/pull/91) | `@xa1res` |
 | US-08 | Registration and JWT authentication with refresh tokens | [#109](https://github.com/seng321CoHobby/Co-Hobby/issues/109) | [#127](https://github.com/seng321CoHobby/Co-Hobby/pull/127) (open) — *pending ([#109](https://github.com/seng321CoHobby/Co-Hobby/issues/109))* | `@Bruhun` |
-| US-09 | Login, registration and token refresh in the web app | [#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110) | *pending ([#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110))* | `@bakicanerdogan` |
+| US-09 | Login, registration and token refresh in the web app | [#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110) | [#128](https://github.com/seng321CoHobby/Co-Hobby/pull/128) (open) — *pending ([#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110))* | `@bakicanerdogan` |
 
 US-01 to US-07 passed all 50 API checks of the Sprint 3 acceptance check ([`13-mvp-acceptance.md`](13-mvp-acceptance.md)). The final check covers US-01 to US-09 on the compose stack and the live system — *pending ([#119](https://github.com/seng321CoHobby/Co-Hobby/issues/119))*.
 
@@ -86,7 +86,7 @@ Each issue names one Responsible member and one Reviewer.
 |---|---|---|---|---|---|
 | [#108](https://github.com/seng321CoHobby/Co-Hobby/issues/108) | PROC-03 Final plan and assessment checklist | `@xa1res` | — | `@Bruhun` | [#125](https://github.com/seng321CoHobby/Co-Hobby/pull/125) (open) |
 | [#109](https://github.com/seng321CoHobby/Co-Hobby/issues/109) | US-08 Registration and JWT authentication (backend) | `@Bruhun` | — | `@sengProje64` | [#127](https://github.com/seng321CoHobby/Co-Hobby/pull/127) (open) |
-| [#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110) | US-09 Login, registration and token refresh (frontend) | `@bakicanerdogan` | `@Bruhun` | `@beyazitKRGL` | *pending* |
+| [#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110) | US-09 Login, registration and token refresh (frontend) | `@bakicanerdogan` | `@Bruhun` | `@beyazitKRGL` | [#128](https://github.com/seng321CoHobby/Co-Hobby/pull/128) (open) |
 | [#111](https://github.com/seng321CoHobby/Co-Hobby/issues/111) | UX-04 Logo and brand assets | `@bakicanerdogan` | `@beyazitKRGL` | `@xa1res` | *pending* |
 | [#112](https://github.com/seng321CoHobby/Co-Hobby/issues/112) | UX-03 Web UI polish | `@beyazitKRGL` | `@bakicanerdogan` | `@xa1res` | [#123](https://github.com/seng321CoHobby/Co-Hobby/pull/123); the logo follows with [#111](https://github.com/seng321CoHobby/Co-Hobby/issues/111) |
 | [#113](https://github.com/seng321CoHobby/Co-Hobby/issues/113) | OPS-08 Single-command Docker Compose launch | `@sengProje64` | — | `@Bruhun` | *pending* |
