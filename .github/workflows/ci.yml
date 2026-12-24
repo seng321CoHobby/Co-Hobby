@@ -113,11 +113,15 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # A port other than the default 3000 and the 127.0.0.1 address check that the proxy keeps the
+      # browser's origin (CORS answers 403 otherwise).
       - name: Start the stack
+        env:
+          WEB_PORT: '4000'
         run: docker compose up -d --build --wait --wait-timeout 300
 
       - name: Smoke test
-        run: sh scripts/compose-smoke.sh http://localhost:3000
+        run: sh scripts/compose-smoke.sh http://127.0.0.1:4000
 
       - name: Show service status and logs
         if: always()

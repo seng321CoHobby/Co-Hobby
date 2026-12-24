@@ -1,7 +1,8 @@
 #!/bin/sh
 # Smoke test of the Docker stack (issue #113). Run it after `docker compose up -d --build --wait`.
 # Everything goes through the web container (nginx), as the browser does, so it also checks the
-# /api proxy and that the refresh cookie works on one origin.
+# /api proxy and that the refresh cookie works on one origin. Every call sends the Origin header of
+# the web app, like a browser, so a broken same-origin setup shows up as a 403 from CORS.
 set -eu
 
 BASE="${1:-http://localhost:3000}"
@@ -10,7 +11,7 @@ OLD_JAR="$(mktemp)"
 trap 'rm -f "$JAR" "$OLD_JAR"' EXIT
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
-status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+status() { curl -s -o /dev/null -w '%{http_code}' -H "Origin: $BASE" "$@"; }
 
 echo "1. The web app and a deep link load"
 [ "$(status "$BASE/")" = 200 ] || fail "GET / is not 200"
@@ -21,7 +22,7 @@ curl -sf "$BASE/api/v1/tags" | grep -q '"Music"' || fail "GET /tags has no Music
 curl -sf "$BASE/api/v1/feed/projects" | grep -q 'Last Bus Home' || fail "the feed has no demo project"
 
 echo "3. A demo account can sign in and gets the refresh cookie"
-body="$(curl -sf -c "$JAR" -H 'Content-Type: application/json' \
+body="$(curl -sf -c "$JAR" -H "Origin: $BASE" -H 'Content-Type: application/json' \
   -d '{"email":"ada@demo.cohobby","password":"demo-password"}' "$BASE/api/v1/auth/login")" \
   || fail "login with the demo account failed"
 token="$(printf '%s' "$body" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p')"
