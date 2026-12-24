@@ -116,7 +116,7 @@ jobs:
     name: sonar
     runs-on: ubuntu-latest
     # Static analysis on SonarQube Cloud with the coverage of the two test jobs (#115,
-    # docs/07-nfr-quality-measures.md ง3.4). Skipped while the SONAR_TOKEN secret is not set,
+    # docs/07-nfr-quality-measures.md ยง3.5). Skipped while the SONAR_TOKEN secret is not set,
     # and on pull requests from forks, which get no secrets.
     needs: [backend, frontend]
     env:
