@@ -141,12 +141,14 @@ SonarQube Cloud analyses the backend (Java) and the frontend (TypeScript) as one
 bugs, vulnerabilities, security hotspots, code smells, duplication and coverage per module.
 
 **How it runs.** The `sonar` job in `ci.yml` starts after the `backend` and `frontend` jobs on every
-pull request to `develop` and `main` and every push to them. It downloads their JaCoCo XML report
-(unit and integration tests merged), the compiled classes and the Vitest `lcov.info`, then runs the
+pull request to `develop` and `main` and every push to `develop`. The free plan keeps no branch other
+than the project's main branch, so `develop`, where every pull request is merged, is set as the main
+branch in SonarQube Cloud, and pushes to `main` are not analysed. The job downloads the JaCoCo XML report of the `backend` job (unit and
+integration tests merged), the compiled classes and the Vitest `lcov.info`, then runs the
 official `SonarSource/sonarqube-scan-action` with the settings in `sonar-project.properties`. The
 job waits for the quality gate (`sonar.qualitygate.wait=true`), so a failed gate turns the check red
-on the pull request. While the `SONAR_TOKEN` secret is not set, and on pull requests from forks, the
-job only writes a notice and does not run the analysis.
+on the pull request. While the `SONAR_TOKEN` secret is not set, the job only writes a notice
+and does not run the analysis.
 
 **One-time setup (organisation admin).**
 
@@ -155,11 +157,13 @@ job only writes a notice and does not run the analysis.
    differ, change them in `sonar-project.properties`.
 2. In the project, turn **Automatic Analysis** off (*Administration → Analysis Method*), because the
    analysis runs in CI with coverage.
-3. Create a token (*My Account → Security*) and add it as the repository secret `SONAR_TOKEN`
+3. Make `develop` the main branch: *Administration → Branches and Pull Requests*, rename the main
+   branch from `main` to `develop` (delete the `develop` branch entry there first if it exists).
+4. Create a token (*My Account → Security*) and add it as the repository secret `SONAR_TOKEN`
    (*Settings → Secrets and variables → Actions*).
-4. Keep the default quality gate **Sonar way**: on new code no new bugs or vulnerabilities, all
+5. Keep the default quality gate **Sonar way**: on new code no new bugs or vulnerabilities, all
    security hotspots reviewed, coverage ≥ 80% and duplication ≤ 3%. Set *New Code* to "previous
-   version" or to the `develop` branch.
+   version".
 
 **How to read the dashboard.** The project page shows the quality gate result first. *Overall
 Code* gives the totals; *New Code* only what changed since the reference, which is what the gate
