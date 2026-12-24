@@ -221,7 +221,7 @@ minutes).
 | 4:30–5:00 | 7. Share and browse | 07 Share Project → 01 Feed | Window A: share the completed project. Window B: open the public feed without signing in and find "First EP". | `shareProject`, `getSharedProjectsFeed` |
 
 Fallback: if the live demo does not wake up, run the same script locally with `docker compose up --build`
-from the repository root and open <http://localhost:3000> (see `README.md`, "Run locally"). It uses the
+from the repository root and open <http://localhost:3000> (see `README.md`, "Run with Docker"). It uses the
 same seed data and the same **Demo sign-in** button.
 
 ## 7. Traceability
