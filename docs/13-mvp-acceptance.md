@@ -271,14 +271,14 @@ Success codes and error codes are the ones documented in `api/openapi.yaml` by #
 | Register | `POST /auth/register` with a new e-mail and a valid password | Success; the password is stored only as a BCrypt hash | — | — |
 | E-mail already registered | Same e-mail again | 409 `application/problem+json` | — | — |
 | Invalid input | Bad e-mail, missing or too short password | 400 | — | — |
-| Log in | `POST /auth/login` | Access JWT (15 min) in the body; refresh token in an `httpOnly`, `Secure`, `SameSite` cookie (7 days) | — | — |
+| Log in | `POST /auth/login` | Access JWT (15 min) in the body; refresh token in an `httpOnly`, `SameSite` cookie (7 days), also `Secure` on the live site; the compose stack runs on plain HTTP and sets `COHOBBY_COOKIE_SECURE=false` (#113) | — | — |
 | Wrong password | `POST /auth/login` | 401 | — | — |
 | Refresh | `POST /auth/refresh` with the cookie | New access token; the refresh cookie is replaced | — | — |
 | Reuse of an old refresh token | `POST /auth/refresh` with the replaced token | 401, and the newest token of that family stops working too | — | — |
 | Log out | `POST /auth/logout` | Success; a refresh with the same cookie then fails with 401 | — | — |
 | Expired or invalid access token | Any write, e.g. `POST /groups` | 401 | — | — |
 | Real token, not the owner | `POST /groups/{id}/members` as the MEMBER | 403 | — | — |
-| No dev stub outside `demo` and test profiles | `POST /dev/token` with the `prod` profile | Not available (404) | — | — |
+| No dev stub outside `demo` and test profiles | `POST /dev/token` with the `prod` profile | 401 without a token (`DemoSignInSwitchTest`); no token is given out | — | — |
 
 ### 8.3 US-09: Login, registration and token refresh in the web app (#110)
 
@@ -288,9 +288,9 @@ Success codes and error codes are the ones documented in `api/openapi.yaml` by #
 | Login page | Wrong password, then the right one | The API's 401 message, then signed in | — | — |
 | Stay signed in | Reload the page after logging in | Still signed in | — | — |
 | Access token in memory only | Browser dev tools: Application → Local and Session Storage | No token stored; the refresh token is an `httpOnly` cookie | — | — |
-| Refresh and retry | Wait until the access token expires (or shorten its lifetime on compose), then save a form | One `/auth/refresh` call, then the original request succeeds | — | — |
+| Refresh and retry | Wait until the access token expires (or shorten its lifetime on compose), plus up to 60 seconds of allowed clock difference, then save a form | One `/auth/refresh` call, then the original request succeeds | — | — |
 | Parallel refresh | Two requests with an expired token at once (component test, #110) | One `/auth/refresh` call | — | — |
-| Failed refresh | Log out in another tab, then save a form | Signed out and sent to Login | — | — |
+| Failed refresh | Log out in another tab, wait until this tab's access token has expired (15 minutes, plus up to 60 seconds of allowed clock difference), then save a form | Signed out and sent to Login | — | — |
 | Protected routes | Open `/groups/new` and `/profile/new` signed out | Redirected to Login, then back after logging in | — | — |
 | Log out | **Log out** in the header | Signed out; protected pages redirect to Login | — | — |
 | No dev sign-in | Normal build | No "Dev sign-in" or "Demo sign-in" button | — | — |
