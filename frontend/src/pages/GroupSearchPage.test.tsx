@@ -60,6 +60,24 @@ describe('Group Search', () => {
       .toHaveAttribute('href', `/groups/${GROUP_ID}`)
   })
 
+  it('asks the server again when the same search is repeated', async () => {
+    let listed = [ANKARA]
+    mockApi(() => jsonResponse(listed))
+    const user = userEvent.setup()
+    renderApp('/groups?category=Music&seekingRole=Drummer')
+    expect(await screen.findByRole('heading', { name: 'Ankara Indie Collective' })).toBeInTheDocument()
+
+    // Meanwhile the owner fills the Drummer role.
+    listed = []
+    await user.click(screen.getByRole('button', { name: 'Search groups' }))
+
+    expect(await screen.findByText('No open groups match')).toBeInTheDocument()
+    expect(groupRequests()).toEqual([
+      '/api/v1/groups?category=Music&seekingRole=Drummer',
+      '/api/v1/groups?category=Music&seekingRole=Drummer',
+    ])
+  })
+
   it('sends no token, because the search is public', async () => {
     sessionStorage.setItem('cohobby.session', JSON.stringify({
       token: 'dev-token', userId: USER_ID, expiresAt: new Date(Date.now() + 60_000).toISOString(),
