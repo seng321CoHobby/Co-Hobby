@@ -75,8 +75,8 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 
 - Hosted on Render's free plan from `render.yaml` (Blueprint): the REST API (Docker), PostgreSQL 16 and the web app (static site), all over HTTPS. Secrets live in Render's environment settings; none are committed (NFR-S-04).
 - **Signing in:** register an account, or log in with email and password (DD-03, US-08, US-09). The passwordless "Demo sign-in" of the earlier demo is switched off (`COHOBBY_DEMO_SIGN_IN_ENABLED`, `VITE_DEV_SIGN_IN`).
-- Demo seed data (`backend/src/main/resources/db/demo`) adds three groups, four profiles and one completed, shared project, so the feed is not empty.
-- Free instances sleep after about 15 minutes without traffic; the first request after that takes up to a minute.
+- Demo seed data (`backend/src/main/resources/db/demo`) adds eight groups, 14 profiles and one completed, shared project, so the feed is not empty.
+- Free instances sleep after about 15 minutes without traffic; the first request after that can take more than two minutes.
 - Render's free PostgreSQL expires about 30 days after it is created, so the demo may go offline after the course review unless the database is upgraded or re-created.
 
 ## Run with Docker
@@ -98,7 +98,7 @@ The first build takes a few minutes. When `docker compose ps` shows all three se
 
 The web app calls the API through nginx on the same origin (`/api`), so the sign-in cookie works without any CORS setup.
 
-**Demo accounts.** The `demo` profile loads sample groups, a shared project and four accounts. All of them use the password `demo-password`:
+**Demo accounts.** The `demo` profile loads sample groups, a shared project and 14 accounts. All of them use the password `demo-password`:
 
 | Email | Profile |
 |---|---|
@@ -106,6 +106,16 @@ The web app calls the API through nginx on the same origin (`/api`), so the sign
 | `bora@demo.cohobby` | Music / Drummer, owner of "Lo-fi Sessions" |
 | `cem@demo.cohobby` | Short Film / Director, owner of "Campus Shorts" |
 | `deniz@demo.cohobby` | Short Film / Editor, member of "Campus Shorts" |
+| `elif@demo.cohobby` | Game Development / Programmer, owner of "Pixel Forge" |
+| `furkan@demo.cohobby` | Game Development / 2D/3D Artist, member of "Pixel Forge" |
+| `gizem@demo.cohobby` | Dance / Choreographer, owner of "Studio Steps" |
+| `hakan@demo.cohobby` | Dance / Dancer, member of "Studio Steps" |
+| `ipek@demo.cohobby` | Theatre / Stage Director, owner of "Black Box Players" |
+| `kaan@demo.cohobby` | Theatre / Stage Actor, member of "Black Box Players" |
+| `lale@demo.cohobby` | Sports / Midfielder, owner of "Sunday Eleven" |
+| `mert@demo.cohobby` | Sports / Goalkeeper, member of "Sunday Eleven" |
+| `nehir@demo.cohobby` | Hiking / Hike Leader, owner of "Trail Mates" |
+| `onur@demo.cohobby` | Hiking / Hiker, not in a group yet |
 
 You can also register a new account.
 
