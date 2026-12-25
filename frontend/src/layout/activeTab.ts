@@ -1,3 +1,5 @@
+import { withoutTrailingSlashes } from '../trailingSlashes.ts'
+
 export type TabId = 'feed' | 'groups' | 'create' | 'project'
 
 /**
@@ -6,7 +8,7 @@ export type TabId = 'feed' | 'groups' | 'create' | 'project'
  * the share dialog under "My project". Profile creation highlights no tab.
  */
 export function activeTab(pathname: string): TabId | null {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  const path = pathname.length > 1 ? withoutTrailingSlashes(pathname) : pathname
   if (path === '/') return 'feed'
   if (path === '/groups/new') return 'create'
   if (path.startsWith('/projects/') || /^\/groups\/[^/]+\/project$/.test(path)) return 'project'
