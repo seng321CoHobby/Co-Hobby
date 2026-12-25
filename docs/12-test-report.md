@@ -2,9 +2,9 @@
 
 **Course:** SENG 321 Software Engineering
 **Team:** 19
-**Project:** Co-Hobby
+**Project:** Collabio (formerly Co-Hobby)
 **Phase:** Final Submission
-**Status:** Figures of 2026-12-25 on `develop` at `f81ff08` plus the E2E tests, with login and registration (US-08, US-09) included. They are measured again on the final build before the `v1.0.0` tag (#121). Authored by @yigitozkaya07 (Issue #114, QA-04); contributor @bakicanerdogan; reviewer @sengProje64. §4 links the CI runs. The Sprint 3 version of this report is in the [`sprint-3`](https://github.com/seng321CoHobby/Co-Hobby/blob/sprint-3/docs/12-test-report.md) tag.
+**Status:** Final figures of 2026-12-25, from the CI run on `develop` at `cbfed50`, with every user story (US-01 to US-09) included. Authored by @yigitozkaya07 (Issue #114, QA-04); contributor @bakicanerdogan; reviewer @sengProje64. §4 links the CI run. The Sprint 3 version of this report is in the [`sprint-3`](https://github.com/seng321CoHobby/Co-Hobby/blob/sprint-3/docs/12-test-report.md) tag.
 
 ## 1. Summary
 
@@ -12,9 +12,9 @@
 |---|---|---|
 | Backend line coverage, overall | **94.9%** (654/689) | 50% (assignment minimum, build gate) |
 | Backend line coverage, `com.cohobby.service` | **99.0%** (283/286) | 70% (NFR-M-02, reported) |
-| Frontend line coverage | **97.56%** | no gate |
+| Frontend line coverage | **97.58%** (727/745) | no gate |
 | Backend tests | 382 pass (308 unit and web, 74 integration), 0 skipped, 0 fail | 0 failures |
-| Frontend tests | 227 pass, 0 fail | 0 failures |
+| Frontend tests | 234 pass, 0 fail | 0 failures |
 | End-to-end tests | 9 pass, 0 fail | 0 failures |
 
 No test is skipped: the 401 checks run on every secured operation of the contract and the 403 checks
@@ -42,9 +42,9 @@ operation in the contract is covered without a copied list. Shared helpers are i
 | Backend unit | `GroupServiceTest` (25), `ProfileServiceTest` (25), `GroupMembershipServiceTest` (11), `ProjectServiceTest` (24), `ProgressStageTest` (23), `RefreshTokenServiceTest` (11), `AccessTokenServiceTest` (4), `TagServiceTest` (1), `HttpUrlValidatorTest` (27), `GlobalExceptionHandlerTest` (3) | 154 |
 | Backend web | `WriteEndpointAuthMatrixTest` (37), `ProfileApiMockMvcTest` (28), `GroupApiMockMvcTest` (22), `GroupMemberApiMockMvcTest` (15), `ProjectApiMockMvcTest` (34), `ProblemSchemaContractTest` (9), `SecurityBoundaryMockMvcTest` (7), `DemoSignInSwitchTest` (2) | 154 |
 | Backend integration | `AuthApiIT` (22), `SecurityBoundaryIT` (15), `OwnerOnlyMatrixIT` (13), `ProfileApiIT` (9), `SchemaMigrationIT` (5), `GroupMemberApiIT` (4), `GroupApiIT` (3), `GroupSearchApiIT` (3) | 74 |
-| Frontend component | 18 test files | 227 |
+| Frontend component | 19 test files | 234 |
 | End-to-end | `auth.spec.ts` (8), `group-project.spec.ts` (1) | 9 |
-| **Total** | | **618** |
+| **Total** | | **625** |
 
 ### 3.1 End-to-end tests
 
@@ -81,13 +81,10 @@ Backend figures are JaCoCo line coverage over the unit and integration tests tog
 The build fails below 50% overall (`jacoco.line.minimum` in `backend/pom.xml`). A service-layer
 figure below 70% only raises a warning.
 
-**Where the figures come from.** They were measured locally with the commands in §6. The CI run on
-`develop` at the same commit is green:
-[run 51770918787](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51770918787). Its artifacts
-`backend-coverage-report` (JaCoCo), `backend-test-reports` and `frontend-coverage-report` hold the full
-reports. The E2E report is the artifact `playwright-report` of the `e2e` job; its
-first run passed all 9 tests:
-[run 51779352026](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51779352026).
+**Where the figures come from.** All of them are from the CI run on `develop` at `cbfed50`, which is
+green: [run 51799680627](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51799680627).
+Its artifacts hold the full reports: `backend-coverage-report` (JaCoCo), `backend-test-reports`,
+`frontend-coverage-report` and `playwright-report` (E2E).
 
 ## 5. Requirements covered by cross-cutting tests
 
