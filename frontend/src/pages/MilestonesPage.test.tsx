@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GROUP_ID, jsonResponse, PROJECT_ID, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { signInForTest } from '../test/session.ts'
 
 const CREATED = {
   id: PROJECT_ID,
@@ -17,6 +18,7 @@ const fetchMock = vi.fn<typeof fetch>()
 function answerCreate(response: () => Response) {
   fetchMock.mockImplementation(async (url) => {
     if (url === '/api/v1/projects') return response()
+    if (url === '/api/v1/auth/refresh') return jsonResponse({ title: 'Unauthorized', status: 401, code: 'INVALID_REFRESH_TOKEN' }, 401, 'application/problem+json')
     throw new Error(`unexpected request: ${String(url)}`)
   })
 }
@@ -26,8 +28,7 @@ function problem(status: number, code: string, title: string, detail?: string) {
 }
 
 function signIn() {
-  const expiresAt = new Date(Date.now() + 60_000).toISOString()
-  sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+  signInForTest()
 }
 
 function openMilestones() {
@@ -171,6 +172,7 @@ describe('Milestones: advance stages (US-06)', () => {
       if (url === `/api/v1/projects/${PROJECT_ID}/progress`) {
         return response(JSON.parse(String(init?.body)).progressStage)
       }
+      if (url === '/api/v1/auth/refresh') return jsonResponse({ title: 'Unauthorized', status: 401, code: 'INVALID_REFRESH_TOKEN' }, 401, 'application/problem+json')
       throw new Error(`unexpected request: ${String(url)}`)
     })
   }
