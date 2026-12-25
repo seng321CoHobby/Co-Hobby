@@ -1,7 +1,7 @@
 # Public course demo (issue #72): demo seed data (db/demo) is loaded so the feed is not empty.
 cohobby:
-  # Tokens without a password, shown in the UI as "Demo sign-in" (DD-03). Off by default; it never
-  # works for a registered account. Switch it off once the login page is live (#110, #118).
+  # Tokens without a password, shown in the UI as "Demo sign-in" (DD-03). Off by default, because
+  # the web app has its login page (#110). It never works for a registered account.
   demo-sign-in:
     enabled: ${COHOBBY_DEMO_SIGN_IN_ENABLED:false}
 
