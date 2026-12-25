@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { jsonResponse } from '../test/renderApp.tsx'
+import { jsonResponse, problemResponse } from '../test/renderApp.tsx'
 import { ApiError, apiRequest, toApiError } from './client.ts'
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -132,5 +132,67 @@ describe('toApiError', () => {
     const apiError = new ApiError({ title: 'Not Found', status: 404, code: 'NOT_FOUND' })
     expect(toApiError(apiError)).toBe(apiError)
     expect(toApiError(new Error('boom'))).toMatchObject({ code: 'UNEXPECTED_ERROR', detail: 'boom' })
+  })
+})
+
+describe('apiRequest after a 401 (onUnauthorized)', () => {
+  const unauthorized = () => problemResponse(401, 'INVALID_TOKEN', 'Unauthorized')
+
+  it('asks for a new token once and repeats the request with it', async () => {
+    fetchMock.mockResolvedValueOnce(unauthorized()).mockResolvedValueOnce(jsonResponse({ id: 'p1' }, 201))
+    const onUnauthorized = vi.fn(async () => 'fresh')
+
+    const result = await apiRequest('/profiles', { method: 'POST', body: {}, token: 'old', onUnauthorized })
+
+    expect(result).toEqual({ id: 'p1' })
+    expect(onUnauthorized).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const sent = fetchMock.mock.calls.map(([, init]) => (init?.headers as Record<string, string>).Authorization)
+    expect(sent).toEqual(['Bearer old', 'Bearer fresh'])
+  })
+
+  it('throws the 401 when no new token can be had', async () => {
+    fetchMock.mockResolvedValue(unauthorized())
+
+    await expect(apiRequest('/profiles', { method: 'POST', token: 'old', onUnauthorized: async () => null }))
+      .rejects.toMatchObject({ status: 401, code: 'INVALID_TOKEN' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not try a second time when the repeated request is rejected again', async () => {
+    fetchMock.mockResolvedValue(unauthorized())
+    const onUnauthorized = vi.fn(async () => 'fresh')
+
+    await expect(apiRequest('/profiles', { method: 'POST', token: 'old', onUnauthorized }))
+      .rejects.toMatchObject({ status: 401 })
+    expect(onUnauthorized).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('leaves other errors alone', async () => {
+    fetchMock.mockResolvedValue(problemResponse(403, 'FORBIDDEN', 'Forbidden'))
+    const onUnauthorized = vi.fn(async () => 'fresh')
+
+    await expect(apiRequest('/groups/g1/members', { method: 'POST', token: 'old', onUnauthorized }))
+      .rejects.toMatchObject({ status: 403 })
+    expect(onUnauthorized).not.toHaveBeenCalled()
+  })
+
+  it('does nothing for a request that carried no token, such as a failed login', async () => {
+    fetchMock.mockResolvedValue(problemResponse(401, 'BAD_CREDENTIALS', 'Unauthorized'))
+    const onUnauthorized = vi.fn(async () => 'fresh')
+
+    await expect(apiRequest('/auth/login', { method: 'POST', body: {}, onUnauthorized }))
+      .rejects.toMatchObject({ code: 'BAD_CREDENTIALS' })
+    expect(onUnauthorized).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('does nothing for GET requests, which never carry a token', async () => {
+    fetchMock.mockResolvedValue(unauthorized())
+    const onUnauthorized = vi.fn(async () => 'fresh')
+
+    await expect(apiRequest('/tags', { token: 'old', onUnauthorized })).rejects.toMatchObject({ status: 401 })
+    expect(onUnauthorized).not.toHaveBeenCalled()
   })
 })

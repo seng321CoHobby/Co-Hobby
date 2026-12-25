@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.tsx'
 import { AuthProvider } from '../auth/AuthProvider.tsx'
 import { GROUP_ID, jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { signInForTest, takeTestSession } from '../test/session.ts'
 
 const MEMBER_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7'
 const MEMBERS_URL = `/api/v1/groups/${GROUP_ID}/members`
@@ -29,6 +30,7 @@ const fetchMock = vi.fn<typeof fetch>()
 function answer(response: () => Response) {
   fetchMock.mockImplementation(async (url) => {
     if (url === MEMBERS_URL) return response()
+    if (url === '/api/v1/auth/refresh') return jsonResponse({ title: 'Unauthorized', status: 401, code: 'INVALID_REFRESH_TOKEN' }, 401, 'application/problem+json')
     throw new Error(`unexpected request: ${String(url)}`)
   })
 }
@@ -38,8 +40,7 @@ function problem(status: number, code: string, title: string, detail: string) {
 }
 
 function signIn() {
-  const expiresAt = new Date(Date.now() + 60_000).toISOString()
-  sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+  signInForTest()
 }
 
 /** Opens Screen 05 the way Create Group's "Assign members" link does: with the group in router state. */
@@ -47,7 +48,7 @@ function openWithGroup() {
   signIn()
   render(
     <MemoryRouter initialEntries={[{ pathname: `/groups/${GROUP_ID}/members/new`, state: { group: GROUP } }]}>
-      <AuthProvider>
+      <AuthProvider initialSession={takeTestSession()}>
         <App />
       </AuthProvider>
     </MemoryRouter>,
@@ -65,10 +66,10 @@ beforeEach(() => {
 })
 
 describe('Member Assignment', () => {
-  it('asks a signed-out visitor to sign in instead of showing the form', () => {
+  it('sends a signed-out visitor to the Login page instead of showing the form', () => {
     renderApp(`/groups/${GROUP_ID}/members/new`)
 
-    expect(screen.getByText('Sign in required')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Assign member' })).not.toBeInTheDocument()
   })
 
@@ -144,7 +145,7 @@ describe('Member Assignment', () => {
     expect(screen.getByRole('radio', { name: /Vocalist/ })).toBeEnabled()
   })
 
-  it('signs the user out on 401', async () => {
+  it('sends the user to the Login page on 401', async () => {
     answer(problem(401, 'INVALID_TOKEN', 'Unauthorized', 'The token is invalid.'))
     const user = openWithGroup()
 
@@ -152,7 +153,7 @@ describe('Member Assignment', () => {
     await user.click(screen.getByRole('radio', { name: /Drummer/ }))
     await submit(user)
 
-    expect(await screen.findByText('Sign in required')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
   })
 
   it('takes the role as text when opened without the group', async () => {

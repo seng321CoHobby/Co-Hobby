@@ -81,7 +81,8 @@ paths:
       summary: Exchange the refresh token for a new pair of tokens
       description: >-
         Needs no Bearer token, only the refresh token cookie. Each refresh token works once and is
-        replaced by the one in the response. Using a token a second time ends the whole session.
+        replaced by the one in the response. If that response got lost, the replaced token is accepted
+        again for 30 seconds; using it later, or after logout, is a 401 and ends the whole session.
       security: []
       parameters:
         - $ref: '#/components/parameters/RefreshTokenCookie'

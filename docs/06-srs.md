@@ -106,7 +106,7 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 
 - A user is added twice or assigned to a role that is already filled → the system returns 409.
 - An owner skips project stages or shares an unfinished project → the system enforces sequential transitions and returns 409.
-- A refresh token is stolen → it works only once, and using it again ends the session.
+- A refresh token is stolen → it works only once, and using it again ends the session. A token replaced less than 30 seconds ago is still accepted, because a page reload can lose the answer.
 - Public pages (groups, feed) may show fake or inappropriate content because moderation tools are deferred → every write requires authentication and only completed projects can be shared.
 - The scope grows beyond what the team can deliver in the sprint schedule → the deferred list stays explicit.
 
