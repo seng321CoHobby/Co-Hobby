@@ -14,7 +14,7 @@ flowchart TB
     subgraph live["Live demo: Render, free plan (render.yaml)"]
         direction TB
         rbrowser["<b>Browser</b><br/>[any device]"]
-        rweb["<b>cohobby-web</b><br/>[Render static site]<br/>Serves the built web app"]
+        rweb["<b>collabio-hobby</b> and <b>cohobby-web</b><br/>[two Render static sites, same build]<br/>Each serves the built web app"]
         rapi["<b>cohobby-api</b><br/>[Render web service, Docker]<br/>Spring Boot API, demo profile"]
         rdb[("<b>cohobby-db</b><br/>[Render PostgreSQL 16]")]
         rbrowser -- "Web app and /api/*<br/>[HTTPS, one origin]" --> rweb
