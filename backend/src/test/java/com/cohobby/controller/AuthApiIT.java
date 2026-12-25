@@ -118,11 +118,39 @@ class AuthApiIT extends PostgresIntegrationTest {
     void reuseOfARefreshTokenEndsTheSession() throws Exception {
         Cookie first = register().andReturn().getResponse().getCookie(COOKIE);
         Cookie second = refresh(first).andExpect(status().isOk()).andReturn().getResponse().getCookie(COOKIE);
+        letTheGraceTimePass();
 
         refresh(first).andExpect(status().isUnauthorized()).andExpect(problem("INVALID_REFRESH_TOKEN"));
 
         // The newest token of the family no longer works either.
         refresh(second).andExpect(status().isUnauthorized()).andExpect(problem("INVALID_REFRESH_TOKEN"));
+    }
+
+    /** A page reload during a refresh: the server answered, but the browser never got the new cookie. */
+    @Test
+    void refreshIsRepeatedWhenTheAnswerGotLost() throws Exception {
+        Cookie first = register().andReturn().getResponse().getCookie(COOKIE);
+        Cookie lost = refresh(first).andExpect(status().isOk()).andReturn().getResponse().getCookie(COOKIE);
+
+        Cookie received = refresh(first).andExpect(status().isOk()).andReturn().getResponse().getCookie(COOKIE);
+
+        assertThat(usableTokens()).isOne();
+        letTheGraceTimePass();
+        refresh(received).andExpect(status().isOk());
+        // Whoever holds the lost one ends the session by using it.
+        refresh(lost).andExpect(status().isUnauthorized()).andExpect(problem("INVALID_REFRESH_TOKEN"));
+        assertThat(usableTokens()).isZero();
+    }
+
+    @Test
+    void aReplacedTokenDoesNotWorkAfterLogout() throws Exception {
+        Cookie first = register().andReturn().getResponse().getCookie(COOKIE);
+        Cookie second = refresh(first).andReturn().getResponse().getCookie(COOKIE);
+        send("/auth/logout", null, second).andExpect(status().isNoContent());
+
+        refresh(first).andExpect(status().isUnauthorized()).andExpect(problem("INVALID_REFRESH_TOKEN"));
+        refresh(second).andExpect(status().isUnauthorized()).andExpect(problem("INVALID_REFRESH_TOKEN"));
+        assertThat(usableTokens()).isZero();
     }
 
     @Test
@@ -220,12 +248,13 @@ class AuthApiIT extends PostgresIntegrationTest {
     }
 
     @Test
-    void sameTokenUsedTwiceAtOnceWorksOnlyOnce() throws Exception {
+    void sameTokenUsedAtOnceLeavesOneUsableToken() throws Exception {
         Cookie cookie = register().andReturn().getResponse().getCookie(COOKIE);
 
         assertThat(atTheSameTime(() -> statusOf(refresh(cookie)), () -> statusOf(refresh(cookie)),
                 () -> statusOf(refresh(cookie))))
-                .containsExactlyInAnyOrder(200, 401, 401);
+                .containsExactly(200, 200, 200);
+        assertThat(usableTokens()).isOne();
     }
 
     @Test
@@ -240,13 +269,24 @@ class AuthApiIT extends PostgresIntegrationTest {
         for (int round = 0; round < 10; round++) {
             Cookie used = first;
             Cookie current = refresh(used).andExpect(status().isOk()).andReturn().getResponse().getCookie(COOKIE);
+            letTheGraceTimePass();
 
             atTheSameTime(() -> statusOf(refresh(used)), () -> statusOf(refresh(current)));
 
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM refresh_tokens t JOIN users u ON u.id = t.user_id "
-                    + "WHERE u.email = ? AND t.revoked_at IS NULL", Integer.class, email)).isZero();
+            assertThat(usableTokens()).isZero();
             first = login(email, PASSWORD).andReturn().getResponse().getCookie(COOKIE);
         }
+    }
+
+    /** Moves every revocation so far into the past, as if a minute had gone by. */
+    private void letTheGraceTimePass() {
+        jdbc.update("UPDATE refresh_tokens SET revoked_at = revoked_at - interval '1 minute' "
+                + "WHERE user_id = (SELECT id FROM users WHERE email = ?)", email);
+    }
+
+    private int usableTokens() {
+        return jdbc.queryForObject("SELECT count(*) FROM refresh_tokens t JOIN users u ON u.id = t.user_id "
+                + "WHERE u.email = ? AND t.revoked_at IS NULL", Integer.class, email);
     }
 
     @SafeVarargs
