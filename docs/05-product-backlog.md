@@ -1,8 +1,9 @@
-## Product backlog (Sprint 2 refinement)
+## Product backlog (Sprint 2 refinement, extended for the final submission)
 
 ### Backlog hierarchy
 - **Epic 1: Hobbyist Identity**
   - Feature F-1.1: Tags and profiles (`US-01`).
+  - Feature F-1.2: Accounts and sign-in (`US-08`, `US-09`), added for the final submission.
 - **Epic 2: Group Formation**
   - Feature F-2.1: Group creation and discovery (`US-02`, `US-03`).
   - Feature F-2.2: Role-based member assignment (`US-04`).
@@ -11,7 +12,7 @@
   - Feature F-3.2: Completed-project sharing (`US-07`).
 
 ### Prioritized user stories
-Priorities and estimates (in story points, SP; total 26 SP) were re-validated in Sprint 2 for Sprint 3 readiness. Acceptance criteria are extended to match the SRS alternate/error flows in `docs/06-srs.md` and `api/openapi.yaml` (`application/problem+json` on `400`/`409` errors).
+Priorities and estimates (in story points, SP) of `US-01` to `US-07` (total 26 SP) were re-validated in Sprint 2 for Sprint 3 readiness. `US-08` and `US-09` (8 SP) were added for the final submission, which brings the total to 34 SP. Acceptance criteria are extended to match the SRS alternate/error flows in `docs/06-srs.md` and `api/openapi.yaml` (`application/problem+json` on `400`/`409` errors).
 
 | Priority | ID | Feature | Story | Acceptance criteria | SP | Dependencies | Owner |
 |---|---|---|---|---|---|---|---|
@@ -22,6 +23,8 @@ Priorities and estimates (in story points, SP; total 26 SP) were re-validated in
 | 5 | US-05 | F-3.1 | As a Project Owner, I can start a group project so that we can track its progress. | Valid project returns `201` in `PLANNING` (`isShared: false`); invalid payload/UUID returns `400`; missing/invalid JWT returns `401`; non-owner returns `403`; unknown group returns `404`. | 3 | US-04 | `@sengProje64` |
 | 6 | US-06 | F-3.1 | As a Project Owner, I can advance stages sequentially so that progress remains structured. | Next sequential stage (`PLANNING -> WEEK_1 -> WEEK_2 -> COMPLETED`) returns `200`; invalid stage/UUID returns `400`; missing/invalid JWT returns `401`; non-owner returns `403`; unknown project returns `404`; skipped/backward stages return `409`. | 5 | US-05 | `@sengProje64` |
 | 7 | US-07 | F-3.2 | As a Project Owner, I can share a completed project so that users can browse it in the public feed. | Sharing a `COMPLETED` project and public feed query return `200`; invalid feed request returns `400`; missing/invalid JWT on share returns `401`; non-owner returns `403`; unknown project returns `404`; sharing before `COMPLETED` returns `409`. | 4 | US-06 | `@xa1res` |
+| 8 | US-08 | F-1.2 | As a hobbyist, I can register, log in, stay signed in and log out so that only I can act as my account. | Valid `POST /auth/register` returns `201` and `POST /auth/login` returns `200`, each with a 15-minute access token and a 7-day refresh token in an `httpOnly` cookie; invalid input returns `400`; a registered email returns `409` (`EMAIL_TAKEN`); an unknown email and a wrong password return the same `401` (`BAD_CREDENTIALS`); `POST /auth/refresh` returns `200` and replaces the refresh token; a missing or expired refresh token returns `401`; reusing a replaced one returns `401` and ends the session, except within 30 seconds of its replacement, when it is still accepted (a page reload can lose the answer); `POST /auth/logout` returns `204`. | 5 | None | `@Bruhun` |
+| 9 | US-09 | F-1.2 | As a hobbyist, I can use login and register pages in the web app so that I can reach the screens that need an account. | Login and Register show field errors and the API's `401`/`409` errors; a new account continues to Create Profile; a signed-out visitor who opens a screen that writes data is sent to Login and brought back after signing in; a page reload keeps the session; a write request that gets `401` renews the session once and is repeated once; Log out ends the session; the access token is never written to browser storage. | 3 | US-08 | `@bakicanerdogan` |
 
 ### Definition of Ready
 - Actor, capability, and user value are explicit;
@@ -43,6 +46,14 @@ Stories are sequenced by dependency order so core contracts and authentication u
 | 6 | `US-06` | `@sengProje64` | Sequential milestone transitions (`PLANNING -> WEEK_1 -> WEEK_2 -> COMPLETED`) | `US-07` |
 | 7 | `US-07` | `@xa1res` | Sharing `COMPLETED` projects and public shared-projects feed | End-to-end demo |
 
+### Final submission implementation order
+Tests, deployment and the release depend on real accounts, so these two stories come first in the final phase:
+
+| Order | Story | Issue | Owner | Primary Focus | Unblocks |
+|---:|---|---|---|---|---|
+| 8 | `US-08` | #109 | `@Bruhun` | Accounts, access and refresh tokens, `/auth` endpoints | `US-09` |
+| 9 | `US-09` | #110 | `@bakicanerdogan` | Login and Register pages, protected screens, session refresh | E2E tests (#114), redeploy (#118) |
+
 ### Definition of Done (Sprint 3)
 A Sprint 3 implementation story (`US-01`–`US-07`) is complete only when:
 - Implemented endpoints, schemas, and status codes match `api/openapi.yaml` and the OpenAPI CI check passes;
@@ -51,5 +62,9 @@ A Sprint 3 implementation story (`US-01`–`US-07`) is complete only when:
 - Code passes CI build, lint, and coverage targets referenced in `docs/07-nfr-quality-measures.md`;
 - Changes are submitted via a `feature/*` branch and PR targeting `develop` with `Refs #N`, passing required checks and receiving at least one peer approval.
 
+The same criteria apply to `US-08` and `US-09` in the final submission.
+
 ### Scope control
 Sprint 2 backlog refinement introduces **no new features, stories, or endpoints** beyond the seven Sprint 1 stories (`US-01` through `US-07`). Deferred items from Sprint 1 (real-time chat, swipe matching, voice/video calls, payments, notifications, GPS tracking, moderation panels, raw media hosting, and building an external identity provider) remain out of scope for the first release.
+
+The final submission adds exactly two stories, `US-08` and `US-09`: the system now registers users and issues its own tokens in place of the Sprint 3 JWT stub. Sign-in through external providers (such as Google) and password reset by email stay out of scope, as do the other deferred items.
