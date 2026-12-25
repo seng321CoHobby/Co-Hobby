@@ -63,6 +63,11 @@ public class RefreshToken {
         return revokedAt != null;
     }
 
+    /** Revoked after {@code moment}; false for a token that is not revoked. */
+    public boolean isRevokedAfter(Instant moment) {
+        return revokedAt != null && revokedAt.isAfter(moment);
+    }
+
     /** Expired from the exact moment of {@code expiresAt}. */
     public boolean isExpired(Instant now) {
         return !now.isBefore(expiresAt);
