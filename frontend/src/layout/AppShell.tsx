@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Link, matchRoutes, Outlet, useLocation } from 'react-router'
 import { pageRoutes } from '../screens.ts'
+import logo from '../assets/logo.svg'
 import { activeTab, type TabId } from './activeTab.ts'
 import UserMenu from './UserMenu.tsx'
 
@@ -33,7 +34,7 @@ export default function AppShell() {
 
   // Each screen has its own tab title, so screen reader users hear where they are (WCAG 2.4.2).
   useEffect(() => {
-    document.title = `${title} · Co-Hobby`
+    document.title = `${title} · Collabio`
   }, [title])
 
   return (
@@ -41,8 +42,7 @@ export default function AppShell() {
       <a className="skip-link" href="#content" onClick={skipToContent}>Skip to content</a>
       <header className="topbar">
         <Link to="/" className="logo">
-          <span className="mark" aria-hidden="true">Co</span>
-          Co-Hobby
+          <img src={logo} alt="Collabio" width="133" height="32" />
         </Link>
         <nav className="tabs" aria-label="Main">
           {tabs.map((tab) => {
