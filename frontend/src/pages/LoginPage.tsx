@@ -59,7 +59,7 @@ export default function LoginPage() {
       <div className="head">
         <div>
           <h1>Log in</h1>
-          <p className="lead">Use your Co-Hobby account to create a profile, start groups and follow projects.</p>
+          <p className="lead">Use your Collabio account to create a profile, start groups and follow projects.</p>
         </div>
       </div>
       <form className="auth-form" onSubmit={handleSubmit} noValidate>

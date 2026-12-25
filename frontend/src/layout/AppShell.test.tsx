@@ -31,7 +31,7 @@ describe('AppShell', () => {
 
   it('links the logo and tabs to their screens', () => {
     renderApp('/groups')
-    expect(screen.getByRole('link', { name: 'Co-Hobby' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Collabio' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: 'Find groups' })).toHaveAttribute('href', '/groups')
     expect(screen.getByRole('link', { name: 'Create group' })).toHaveAttribute('href', '/groups/new')
   })
@@ -41,12 +41,12 @@ describe('AppShell accessibility (UX-03)', () => {
   beforeEach(() => signInForTest())
 
   it.each([
-    ['/', 'Feed · Co-Hobby'],
-    ['/groups', 'Find a group · Co-Hobby'],
-    ['/groups/new', 'Create a group · Co-Hobby'],
-    [`/groups/${GROUP_ID}`, 'Group detail · Co-Hobby'],
-    [`/groups/${GROUP_ID}/project`, 'Project milestones · Co-Hobby'],
-    ['/nowhere', 'Page not found · Co-Hobby'],
+    ['/', 'Feed · Collabio'],
+    ['/groups', 'Find a group · Collabio'],
+    ['/groups/new', 'Create a group · Collabio'],
+    [`/groups/${GROUP_ID}`, 'Group detail · Collabio'],
+    [`/groups/${GROUP_ID}/project`, 'Project milestones · Collabio'],
+    ['/nowhere', 'Page not found · Collabio'],
   ])('gives %s its own tab title', async (path, title) => {
     renderApp(path)
     await waitFor(() => expect(document.title).toBe(title))

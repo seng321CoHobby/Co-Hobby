@@ -1,4 +1,11 @@
-# Co-Hobby
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg">
+    <img alt="Collabio logo" src="docs/brand/logo.svg" width="360">
+  </picture>
+</p>
+
+# Collabio
 
 [![CI](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml?query=branch%3Adevelop)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=seng321CoHobby_Co-Hobby&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=seng321CoHobby_Co-Hobby)
@@ -6,9 +13,9 @@
 
 **Course:** SENG 321  
 **Team Number:** 19  
-**Project Name:** Co-Hobby
+**Project Name:** Collabio (formerly Co-Hobby)
 
-Co-Hobby helps solo hobbyists find groups with suitable skill vacancies and helps formed groups track and share their projects through sequential milestones.
+Collabio helps solo hobbyists find groups with suitable skill vacancies and helps formed groups track and share their projects through sequential milestones.
 
 ## Team members
 
