@@ -85,7 +85,9 @@ figure below 70% only raises a warning.
 `develop` at the same commit is green:
 [run 51770918787](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51770918787). Its artifacts
 `backend-coverage-report` (JaCoCo), `backend-test-reports` and `frontend-coverage-report` hold the full
-reports. The E2E report is the artifact `playwright-report` of the `e2e` job.
+reports. The E2E report is the artifact `playwright-report` of the `e2e` job; its
+first run passed all 9 tests:
+[run 51779352026](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51779352026).
 
 ## 5. Requirements covered by cross-cutting tests
 
