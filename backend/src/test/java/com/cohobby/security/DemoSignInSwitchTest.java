@@ -9,30 +9,26 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.NestedTestConfiguration;
+import org.springframework.test.context.NestedTestConfiguration.EnclosingConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** The demo sign-in gives out tokens without a password, so it must be gone when it is not wanted. */
+@AllControllersWebMvcTest
+@TestPropertySource(properties = "cohobby.demo-sign-in.enabled=false")
 class DemoSignInSwitchTest {
 
-    @Nested
-    @AllControllersWebMvcTest
-    @TestPropertySource(properties = "cohobby.demo-sign-in.enabled=false")
-    class SwitchedOff {
-
-        @Autowired
-        private MockMvc mockMvc;
-
-        @Test
-        void givesOutNoToken() throws Exception {
-            mockMvc.perform(post("/dev/token"))
-                    .andExpect(status().isUnauthorized())
-                    .andExpect(problem("UNAUTHENTICATED"));
-        }
+    @Test
+    void givesOutNoTokenWhenSwitchedOff(@Autowired MockMvc mockMvc) throws Exception {
+        mockMvc.perform(post("/dev/token"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(problem("UNAUTHENTICATED"));
     }
 
     /** Switched on by mistake in a real deployment. */
     @Nested
+    @NestedTestConfiguration(EnclosingConfiguration.OVERRIDE) // its own profile and properties only
     @AllControllersWebMvcTest
     @ActiveProfiles(profiles = "prod", inheritProfiles = false)
     @TestPropertySource(properties = {

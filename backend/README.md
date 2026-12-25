@@ -57,8 +57,9 @@ Flyway applies `src/main/resources/db/migration` on start-up. Stop the database 
 Outside `dev`, `COHOBBY_JWT_SECRET` is required and the app does not start without it.
 **Never enable `dev` in a deployed environment**: its signing key is in this repository.
 
-The web app has no login page yet (#110). To use its **Dev sign-in** button locally, run the API with
-the demo sign-in: `COHOBBY_DEMO_SIGN_IN_ENABLED=true SPRING_PROFILES_ACTIVE=dev,demo ./mvnw spring-boot:run`.
+The web app signs in with real accounts. Its passwordless **Demo sign-in** button is off by
+default. To use it locally, build the web app with `VITE_DEV_SIGN_IN=true` and run the API with
+`COHOBBY_DEMO_SIGN_IN_ENABLED=true SPRING_PROFILES_ACTIVE=dev,demo ./mvnw spring-boot:run`.
 
 ### Environment variables
 

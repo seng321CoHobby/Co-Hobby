@@ -13,7 +13,7 @@ import ShareProjectPage from './pages/ShareProjectPage.tsx'
 /** What every route needs: a path, a tab title and the page. */
 export interface PageRoute {
   path: string
-  /** Browser tab title, before " · Co-Hobby". */
+  /** Browser tab title, before " · Collabio". */
   title: string
   Page: ComponentType
   /** The page needs a signed-in user; anybody else is sent to Login and brought back afterwards. */

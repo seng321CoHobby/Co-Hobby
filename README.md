@@ -1,4 +1,11 @@
-# Co-Hobby
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg">
+    <img alt="Collabio logo" src="docs/brand/logo.svg" width="360">
+  </picture>
+</p>
+
+# Collabio
 
 [![CI](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml?query=branch%3Adevelop)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=seng321CoHobby_Co-Hobby&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=seng321CoHobby_Co-Hobby)
@@ -6,9 +13,9 @@
 
 **Course:** SENG 321  
 **Team Number:** 19  
-**Project Name:** Co-Hobby
+**Project Name:** Collabio (formerly Co-Hobby)
 
-Co-Hobby helps solo hobbyists find groups with suitable skill vacancies and helps formed groups track and share their projects through sequential milestones.
+Collabio helps solo hobbyists find groups with suitable skill vacancies and helps formed groups track and share their projects through sequential milestones.
 
 ## Team members
 
@@ -67,7 +74,7 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 **Live URL:** https://cohobby-web.onrender.com (API: https://cohobby-api.onrender.com/api/v1, e.g. [`/feed/projects`](https://cohobby-api.onrender.com/api/v1/feed/projects)).
 
 - Hosted on Render's free plan from `render.yaml` (Blueprint): the REST API (Docker), PostgreSQL 16 and the web app (static site), all over HTTPS. Secrets live in Render's environment settings; none are committed (NFR-S-04).
-- **Demo sign-in:** the API has real accounts with email and password (DD-03, US-08). Until the web app has its login page (#110), the deployed build also keeps a clearly labelled "Demo sign-in" button, which creates a test user with no password. This is a course-demo limitation: anyone can also get a token for a seeded user ID (Ada, Cem, ...) and change that user's groups. It never works for a registered account, and `COHOBBY_DEMO_SIGN_IN_ENABLED` turns it off.
+- **Signing in:** register an account, or log in with email and password (DD-03, US-08, US-09). The passwordless "Demo sign-in" of the earlier demo is switched off (`COHOBBY_DEMO_SIGN_IN_ENABLED`, `VITE_DEV_SIGN_IN`).
 - Demo seed data (`backend/src/main/resources/db/demo`) adds three groups, four profiles and one completed, shared project, so the feed is not empty.
 - Free instances sleep after about 15 minutes without traffic; the first request after that takes up to a minute.
 - Render's free PostgreSQL expires about 30 days after it is created, so the demo may go offline after the course review unless the database is upgraded or re-created.
@@ -100,7 +107,7 @@ The web app calls the API through nginx on the same origin (`/api`), so the sign
 | `cem@demo.cohobby` | Short Film / Director, owner of "Campus Shorts" |
 | `deniz@demo.cohobby` | Short Film / Editor, member of "Campus Shorts" |
 
-You can also register a new account. Until the login page (#110) is merged, the web app shows "Demo sign-in", and the accounts work through the API (`POST /api/v1/auth/login`).
+You can also register a new account.
 
 **Settings.** Every setting has a working default. To change one (ports, database password, JWT secret, token lifetimes), copy [`.env.example`](.env.example) to `.env` and edit it. `.env` is git-ignored.
 
