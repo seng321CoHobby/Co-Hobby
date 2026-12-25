@@ -20,6 +20,7 @@ echo "1. The web app and a deep link load"
 echo "2. Public API calls work through the proxy, with the demo data"
 curl -sf "$BASE/api/v1/tags" | grep -q '"Music"' || fail "GET /tags has no Music category"
 curl -sf "$BASE/api/v1/feed/projects" | grep -q 'Last Bus Home' || fail "the feed has no demo project"
+curl -sf "$BASE/api/v1/groups?category=Hiking&seekingRole=Hiker" | grep -q 'Trail Mates' || fail "the search has no demo group"
 
 echo "3. A demo account can sign in and gets the refresh cookie"
 body="$(curl -sf -c "$JAR" -H "Origin: $BASE" -H 'Content-Type: application/json' \
