@@ -4,9 +4,10 @@
 **Team:** 19
 **Project:** Co-Hobby
 **Phase:** Final Submission
-**Status:** Draft of 2026-12-21, written before login and registration (US-08 #109, US-09 #110),
-Docker hardening (#113), E2E tests (#114) and SonarQube (#115, #116) are merged. Steps and answers
-that depend on them are marked *(after #NNN)*. Check them on the final build before the rehearsal
+**Status:** Draft of 2026-12-21, updated on 2026-12-25 after login and registration (US-08 #109,
+US-09 #110), Docker hardening (#113) and SonarQube in CI (#115) were merged. Steps and answers that
+still depend on open work (E2E tests #114, the technical debt report #116, the redeploy #118) are
+marked *(after #NNN)*. Check them on the final build before the rehearsal
 (§6). Authored by @beyazitKRGL (Product Owner, Issue #119, PO-02); contributor @xa1res; reviewer
 @yigitozkaya07.
 
@@ -50,14 +51,14 @@ out the token explanation in step 2.
 | Time | Step | Presenter | Screen | What to show and say | API operation |
 |---|---|---|---|---|---|
 | 0:00–0:30 | 1. The problem | @beyazitKRGL | 01 Feed | Hobbyists cannot find a group that needs their skill, and groups lose momentum. Co-Hobby matches people by hobby category and open role and tracks the group's project to the end. Point at "Last Bus Home" on the feed: a group that finished and shared its work. | `getSharedProjectsFeed` |
-| 0:30–1:30 | 2. Register and stay signed in *(after #110)* | @bakicanerdogan, @Bruhun | Register → 02 Profile Creation | Window A: register Alex. Registering also signs Alex in and opens Create profile. Reload the page: Alex stays signed in. @Bruhun explains why: the access token lives only in memory, and the browser keeps a rotating refresh token in an `httpOnly` cookie. Window B: register Sam. | `/auth/register`, `/auth/refresh` |
+| 0:30–1:30 | 2. Register and stay signed in | @bakicanerdogan, @Bruhun | Register → 02 Profile Creation | Window A: register Alex. Registering also signs Alex in and opens Create profile. Reload the page: Alex stays signed in. @Bruhun explains why: the access token lives only in memory, and the browser keeps a rotating refresh token in an `httpOnly` cookie. Window B: register Sam. | `/auth/register`, `/auth/refresh` |
 | 1:30–2:15 | 3. Create profiles | @bakicanerdogan | 02 Profile Creation | Window A: Alex, Music / Guitarist, one media link. Window B: Sam, Music / Drummer. The preview on the right follows the form. Copy Sam's user ID from the confirmation. | `getTags`, `createProfile` |
 | 2:15–3:00 | 4. Create a group | @beyazitKRGL | 08 Create Group | Window A: "Demo Garage Band 3", Music, Alex plays Guitarist, needs Drummer and Vocalist. Press **Create group** once with an empty field first to show the validation. Alex is now the OWNER. | `createGroup` |
 | 3:00–3:45 | 5. Find the group | @yigitozkaya07 | 03 Group Search → 04 Group Detail | Window B: search Music + Drummer. The new group and the seeded "Garage Riffs" both need a drummer. Open the new group: "2 of 3 roles open", and Sam's own user ID to send to the owner. | `listAvailableGroups` |
 | 3:45–4:30 | 6. Fill the role | @Bruhun | 05 Member Assignment | Window A: paste Sam's ID and assign Drummer. The role becomes "Just filled". Explain the 409 `ROLE_SLOT_FULL` rule and the row lock that stops two owners' tabs filling the same role. **Back to the group** shows the role filled. Window B: search for Drummer again; the group is gone. | `addGroupMember` |
 | 4:30–5:30 | 7. Run the project | @sengProje64 | 06 Milestones | Window A: start "First EP" in PLANNING, then advance to WEEK_1, WEEK_2 and COMPLETED. Only the next stage is offered: a stage cannot be skipped or undone (409 from the API if tried). | `createProject`, `updateProjectProgress` |
-| 5:30–6:15 | 8. Share and browse | @xa1res | 07 Share Project → 01 Feed | Window A: share the completed project. Window B: log out *(after #110)* and open the feed: "First EP" is there without signing in. | `shareProject`, `getSharedProjectsFeed` |
-| 6:15–7:00 | 9. How it is built and checked *(after #113, #114, #115)* | @sengProje64, @yigitozkaya07 | Browser tabs | @sengProje64: the whole system starts with one `docker compose up`, and every PR runs CI (backend, frontend, E2E, Sonar); the backend and frontend checks must pass before it can be merged. @yigitozkaya07: the E2E report runs this same flow automatically, and the Sonar quality gate is green. | — |
+| 5:30–6:15 | 8. Share and browse | @xa1res | 07 Share Project → 01 Feed | Window A: share the completed project. Window B: log out and open the feed: "First EP" is there without signing in. | `shareProject`, `getSharedProjectsFeed` |
+| 6:15–7:00 | 9. How it is built and checked *(after #114)* | @sengProje64, @yigitozkaya07 | Browser tabs | @sengProje64: the whole system starts with one `docker compose up`, and every PR runs CI (backend, frontend, E2E, Sonar); the backend and frontend checks must pass before it can be merged. @yigitozkaya07: the E2E report runs this same flow automatically, and the Sonar quality gate is green. | — |
 
 **If a step fails on stage:** say what should have happened, show it in the E2E report or the
 UX-03 screenshots ([`docs/screenshots/ux-03/`](screenshots/ux-03/README.md)), and move on. Do not
@@ -109,7 +110,7 @@ their own area; @beyazitKRGL hands questions to the right person.
 
 | Question | Short answer |
 |---|---|
-| How do login and sessions work? *(after #109, #110)* | Passwords are stored as BCrypt hashes. Login returns a 15-minute access JWT and sets a 7-day refresh token in an `httpOnly`, `Secure`, `SameSite` cookie. Each refresh replaces the refresh token, and reusing an old one revokes the whole token family. Only a token replaced less than 30 seconds ago is accepted again, because a page reload can lose the answer; the lost token is revoked, so a session never has two working tokens. |
+| How do login and sessions work? | Passwords are stored as BCrypt hashes. Login returns a 15-minute access JWT and sets a 7-day refresh token in an `httpOnly`, `Secure`, `SameSite` cookie. Each refresh replaces the refresh token, and reusing an old one revokes the whole token family. Only a token replaced less than 30 seconds ago is accepted again, because a page reload can lose the answer; the lost token is revoked, so a session never has two working tokens. |
 | Why keep the access token in memory and not in `localStorage`? | A script injected into the page could read `localStorage`. JavaScript cannot read the `httpOnly` cookie, and a token kept in memory is gone when the tab closes. |
 | What happens when the access token expires? | The API client gets a 401, calls `/auth/refresh` once, retries the request, and signs the user out if the refresh fails. Parallel requests share one refresh call. |
 | Who may change a group or a project? | Every write needs a valid token (401 otherwise). The service layer checks that the user is the group's OWNER (403 otherwise). Tests check 401 on every secured operation in the contract and 403 on the four OWNER-only ones (`addGroupMember`, `createProject`, `updateProjectProgress`, `shareProject`). |
@@ -126,8 +127,8 @@ their own area; @beyazitKRGL hands questions to the right person.
 
 | Question | Short answer |
 |---|---|
-| How do I run it? | `docker compose up --build` from the repository root starts PostgreSQL, the API and the web app. The web app is at <http://localhost:3000>. Settings come from `.env.example` *(after #113)*. |
-| What does CI check? | On every PR: backend build, tests and a 50% coverage gate; frontend lint, tests and build; the E2E job *(after #114)* and the Sonar quality gate *(after #115)*. The `backend` and `frontend` checks are required, so nothing merges into `develop` or `main` while one of them fails. |
+| How do I run it? | `docker compose up --build` from the repository root starts PostgreSQL, the API and the web app. The web app is at <http://localhost:3000>. Settings come from `.env.example`. |
+| What does CI check? | On every PR: backend build, tests and a 50% coverage gate; frontend lint, tests and build; the E2E job *(after #114)* and the Sonar quality gate. The `backend` and `frontend` checks are required, so nothing merges into `develop` or `main` while one of them fails. |
 | What did SonarQube find? *(after #116)* | Answer from [`15-technical-debt-report.md`](15-technical-debt-report.md): the ratings, the debt ratio, what was fixed and what was left on purpose. |
 | How do you branch and release? | Git-Flow: feature branches from `develop`, reviewed PRs into `develop`, a release PR into `main` with a merge commit, and an annotated tag ([`04-git-flow-policy.md`](04-git-flow-policy.md)). |
 

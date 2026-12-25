@@ -236,8 +236,8 @@ matrix ([`06-srs.md`](06-srs.md) §8).
 
 ## 8. Final acceptance check (Final Submission, Issue #119)
 
-**Status: not run yet.** It runs on the release candidate once US-08 (#109), US-09 (#110), the Docker
-hardening (#113) and the redeploy (#118) are merged, and again on `v1.0.0` if anything changes after
+**Status: not run yet.** US-08 (#109), US-09 (#110) and the Docker hardening (#113) are merged. It runs
+on the release candidate once the redeploy (#118) is done too, and again on `v1.0.0` if anything changes after
 that. Authored by @beyazitKRGL (PO-02); contributor @xa1res; reviewer @yigitozkaya07.
 
 **Where it runs.** Every check runs twice:
