@@ -182,5 +182,7 @@ Controllers never touch repositories, and services never return entities to cont
 
 `V2__seed_tags.sql` seeds the predefined categories and roles (US-01).
 `V3__users_and_refresh_tokens.sql` adds the accounts (US-08): `users` (unique lowercase email, BCrypt
-hash) and `refresh_tokens` (SHA-256 hash, family, expiry, revoked time). Add schema changes as new
-files (`V4__...sql`, `V5__...sql`); never edit a migration that is already on `develop`.
+hash) and `refresh_tokens` (SHA-256 hash, family, expiry, revoked time).
+`V4__seed_more_tags.sql` adds five more categories (OPS-10).
+Add schema changes as new files (`V5__...sql`, `V6__...sql`); never edit a migration that is already
+on `develop`.
