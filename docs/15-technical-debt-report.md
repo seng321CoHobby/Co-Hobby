@@ -2,10 +2,9 @@
 
 **Course:** SENG 321 Software Engineering
 **Team:** 19
-**Project:** Co-Hobby
+**Project:** Collabio (formerly Co-Hobby)
 **Phase:** Final Submission
-**Status:** 2026-12-24, first analysis and its fixes. The column "Final build" is filled in from the
-analysis of `develop` after the last code change, before the `v1.0.0` tag (#121). Authored by
+**Status:** 2026-12-25, with the analysis of the final code on `develop` at `cbfed50`. Authored by
 @yigitozkaya07 (Issue #116, QA-06); contributor @Bruhun; reviewer @sengProje64.
 
 > Technical debt is work that was left out or done in a simpler way on purpose or by oversight, and
@@ -19,21 +18,24 @@ SonarQube Cloud analyses `backend/` (Java) and `frontend/` (TypeScript) as one p
 the `sonar` job of `.github/workflows/ci.yml` with the quality gate "Sonar way".
 
 **Result:** the first analysis passed the quality gate with the best rating (A) in every category. It
-found no bug, no vulnerability and no security hotspot, but three code smells. All three are fixed (§3).
+found no bug, no vulnerability and no security hotspot, but three code smells. All three are fixed (§3),
+and the final build has no open finding.
 
 | Measure | First analysis | Final build |
 |---|---|---|
-| Commit and CI run | `ca065bc`, [run 51639105135](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51639105135) | *after the last merge* |
-| Lines of code | 4,404 (Java 2,146, TypeScript 2,019, CSS 239) | |
-| Quality gate | Passed | |
-| Reliability | A, 0 bugs | |
-| Security | A, 0 vulnerabilities | |
-| Security review | A, 0 security hotspots | |
-| Maintainability | A, 3 code smells | |
-| Technical debt (time to fix the code smells) | 45 minutes | |
-| Technical debt ratio | 0.0% | |
-| Coverage | 95.0% (lines 96.2%, branches 92.6%) | |
-| Duplicated lines | 0.0% | |
+| Commit and CI run | `ca065bc`, [run 51639105135](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51639105135) | `cbfed50`, [run 51799680627](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51799680627) |
+| Lines of code | 4,404 (Java 2,146, TypeScript 2,019, CSS 239) | 4,900 (Java 2,153, TypeScript 2,499, CSS 248) |
+| Quality gate | Passed | Passed |
+| Reliability | A, 0 bugs | A, 0 bugs |
+| Security | A, 0 vulnerabilities | A, 0 vulnerabilities |
+| Security review | A, 0 security hotspots | A, 0 security hotspots |
+| Maintainability | A, 3 code smells | A, 0 code smells |
+| Technical debt (time to fix the code smells) | 45 minutes | 0 minutes |
+| Technical debt ratio | 0.0% | 0.0% |
+| Coverage | 95.0% (lines 96.2%, branches 92.6%) | 95.3% (lines 96.5%, branches 92.9%) |
+| Duplicated lines | 0.0% | 0.0% |
+
+![SonarQube Cloud overview of the final build](screenshots/sonarqube-final.png)
 
 **How to read it.** The debt ratio compares the estimated time to fix all code smells with the
 estimated time to write the code again. A ratio of 5% or less gets the best maintainability rating,
@@ -44,11 +46,11 @@ coverage in [`12-test-report.md`](12-test-report.md).
 
 | Severity | First analysis | Fixed | Accepted | Final build |
 |---|---|---|---|---|
-| Blocker | 1 | 1 | 0 | |
-| Critical | 0 | 0 | 0 | |
-| Major | 2 | 2 | 0 | |
-| Minor and Info | 0 | 0 | 0 | |
-| Security hotspots | 0 | 0 | 0 | |
+| Blocker | 1 | 1 | 0 | 0 |
+| Critical | 0 | 0 | 0 | 0 |
+| Major | 2 | 2 | 0 | 0 |
+| Minor and Info | 0 | 0 | 0 | 0 |
+| Security hotspots | 0 | 0 | 0 | 0 |
 
 ## 3. What was done with the findings
 
