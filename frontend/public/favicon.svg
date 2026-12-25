@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="3" fill="#3c73bd"/>
-  <text x="16" y="21" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Co</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Collabio">
+  <rect width="512" height="512" rx="96" fill="#14332B"/>
+  <g transform="translate(23.35 103.25) scale(2.35)">
+  <mask id="cut" maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="170">
+    <rect x="-20" y="-20" width="240" height="170" fill="#fff"/>
+    <path d="M111.7 36.9A54.5 54.5 0 1 0 111.7 93.1" fill="none" stroke="#000" stroke-width="33" stroke-linecap="round"/>
+  </mask>
+  <circle cx="133" cy="65" r="54.5" fill="none" stroke="#2FC798" stroke-width="21" mask="url(#cut)"/>
+  <path d="M111.7 36.9A54.5 54.5 0 1 0 111.7 93.1" fill="none" stroke="#FF6A3D" stroke-width="21" stroke-linecap="round"/>
+  <circle cx="119" cy="65" r="12" fill="#FDB71C"/>
+  </g>
 </svg>

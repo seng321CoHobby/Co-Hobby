@@ -1,4 +1,4 @@
-# Co-Hobby web app (frontend)
+# Collabio web app (frontend)
 
 The Web Frontend container from [`docs/08-architecture.md`](../docs/08-architecture.md) §3.2 and
 DD-05: a single-page app that renders the first-release screens from
