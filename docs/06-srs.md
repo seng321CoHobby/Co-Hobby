@@ -370,5 +370,6 @@ Each row traces a functional requirement to its user story, use case and API ope
 
 The use cases in §4 and the milestone rules in FR-3.2 and FR-3.3 are modelled in UML:
 
-- Use-case diagram ([`diagrams/uml-use-case.md`](diagrams/uml-use-case.md), PNG [`diagrams/uml-use-case.png`](diagrams/uml-use-case.png)): the use cases of the first release are tagged with their user story and their UC-01 to UC-05 identifier. UC-06 is modelled in §4.
+- Use-case diagram ([`diagrams/uml-use-case.md`](diagrams/uml-use-case.md), PNG [`diagrams/uml-use-case.png`](diagrams/uml-use-case.png)): the use cases are tagged with their user story and their UC-01 to UC-06 identifier.
 - Project milestone state diagram ([`diagrams/uml-state.md`](diagrams/uml-state.md), PNG [`diagrams/uml-state.png`](diagrams/uml-state.png)): the states and 409 conflict transitions behind UC-05, FR-3.2 and FR-3.3.
+- Sequence diagrams for login and token refresh ([`diagrams/uml-seq-login.md`](diagrams/uml-seq-login.md), [`diagrams/uml-seq-refresh.md`](diagrams/uml-seq-refresh.md)): the flows behind UC-06, FR-1.4 and FR-1.5.
