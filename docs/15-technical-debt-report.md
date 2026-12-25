@@ -62,8 +62,8 @@ coverage in [`12-test-report.md`](12-test-report.md).
 
 Static analysis does not find these items. They come from the code reviews, the acceptance check
 ([`13-mvp-acceptance.md`](13-mvp-acceptance.md) §5) and the test report
-([`12-test-report.md`](12-test-report.md) §7). Each one was checked in the code on 2026-12-24, with
-US-08 (PR #127) and the open PR of US-09 (#128) included.
+([`12-test-report.md`](12-test-report.md) §7). Each one was checked in the code on 2026-12-25, with
+US-08 (PR #127) and US-09 (PR #128) included.
 
 **Priority:** *High* before real users get access, *Medium* before the product grows, *Low* when the
 code is changed anyway. **Effort** is our rough estimate: *S* up to half a day, *M* one to two days,
@@ -90,6 +90,7 @@ code is changed anyway. **Effort** is our rough estimate: *S* up to half a day, 
 | ID | Debt | Effect | Why it was left | Proposed fix | Priority | Effort |
 |---|---|---|---|---|---|---|
 | TD-07 | Create Profile and Create Group each have their own copy of the form helpers (`fieldErrorsFrom`, `invalid`, `message`, `inputClass`). | A change to the error handling must be made twice. The two pages are also the largest files of the frontend (298 and 284 lines). Sonar does not report it as duplication, because the copies are short. | The stories were built in parallel by different members. | Use the shared `TextField` of the Login and Register pages, and move the error handling into one hook. | Low | M |
+| TD-11 | The log out request has no timeout, unlike the refresh request (10 seconds). | While the API on Render wakes up, **Log out** seems to do nothing for a while. | Found in the review of PR #128 and accepted there. | Give `requestLogout` the same timeout; the message for a failed log out exists already. | Low | S |
 
 ### 4.4 Tests and tooling
 
@@ -107,7 +108,7 @@ the first release, not a shortcut in the code.
 1. **Before real users:** TD-01.
 2. **Next release:** TD-02 and TD-04, which are small, then TD-06 and TD-05, because both change the
    API contract.
-3. **When the code is changed anyway:** TD-07.
+3. **When the code is changed anyway:** TD-07 and TD-11.
 4. **To keep new debt out:** CI runs the tests and the lint on every pull request and fails below 50%
    backend line coverage, and Sonar checks every pull request and every merge into `develop`
    (TD-10).
