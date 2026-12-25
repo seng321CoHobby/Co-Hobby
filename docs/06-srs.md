@@ -124,7 +124,7 @@ Each requirement maps to exactly one user story. No scope is added beyond the ni
 | FR-1.2 | The system shall allow a registered user to create a hobbyist profile. | US-01 | A request with `displayName`, `primaryCategory` and `skillRole` (and optional `bio`, `mediaUrls`) returns 201 with the profile; a missing required field or an invalid media URL returns 400; a missing or invalid token returns 401. |
 | FR-1.3 | The system shall allow a visitor to register an account with an email and a password. | US-08 | A valid, unused email and a password of at least 8 characters and at most 72 bytes return 201 with an access token and set the refresh token cookie; invalid input returns 400; a registered email returns 409 (EMAIL_TAKEN). |
 | FR-1.4 | The system shall allow a registered user to log in. | US-08 | Correct credentials return 200 with an access token and set the refresh token cookie; missing fields return 400; an unknown email and a wrong password return the same 401 (BAD_CREDENTIALS). |
-| FR-1.5 | The system shall renew a session with a refresh token that works only once. | US-08 | A valid refresh token cookie returns 200 with a new access token and a new refresh token; a missing, expired or already used token returns 401 (INVALID_REFRESH_TOKEN); using a token again also ends the session it belongs to. |
+| FR-1.5 | The system shall renew a session with a refresh token that works only once. | US-08 | A valid refresh token cookie returns 200 with a new access token and a new refresh token; a missing or expired token returns 401 (INVALID_REFRESH_TOKEN); a token that was replaced less than 30 seconds ago in an active session is still accepted, because a page reload can lose the answer; using it later or after logout returns 401 and ends the session it belongs to. |
 | FR-1.6 | The system shall allow a user to log out. | US-08 | `POST /auth/logout` revokes the session's refresh tokens, deletes the cookie and returns 204, also when no session exists. |
 | FR-1.7 | The web app shall provide Login and Register pages. | US-09 | Invalid fields are marked before a request is sent; 401 and 409 answers are shown on the form; after registration the user continues to Create Profile, or to the page that asked for the login. |
 | FR-1.8 | The web app shall ask for a login before it shows a screen that writes data. | US-09 | A signed-out visitor who opens Create Profile, Create Group, Assign Member or Share Project is sent to Login and returns to that screen after signing in; the feed, group search, group detail and milestones screens open without a login. |
@@ -292,7 +292,7 @@ Each use case below lists its actors, preconditions, main flow, alternate/error 
   - E1: Invalid or incomplete body (e.g. invalid email or a password that is too short) → 400.
   - E2: Email is already registered → 409 (EMAIL_TAKEN).
   - E3: Unknown email or wrong password → 401 (BAD_CREDENTIALS), the same answer for both.
-  - E4: Refresh token is missing, expired or already used → 401 (INVALID_REFRESH_TOKEN); the user has to log in again.
+  - E4: Refresh token is missing, expired or was replaced 30 seconds ago or earlier → 401 (INVALID_REFRESH_TOKEN); the user has to log in again.
 - **Postconditions:** The user has an account and a session; after A4 the session has ended.
 
 ## 5. Data Requirements
