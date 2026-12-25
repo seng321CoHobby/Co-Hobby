@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GroupListingResponse } from '../api/groups.ts'
 import { GROUP_ID, jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { signInForTest } from '../test/session.ts'
 
 const TAGS = [
   { category: 'Music', roles: ['Guitarist', 'Drummer', 'Vocalist'] },
@@ -61,16 +62,13 @@ describe('Group Search', () => {
   })
 
   it('sends no token, because the search is public', async () => {
-    sessionStorage.setItem('cohobby.session', JSON.stringify({
-      token: 'dev-token', userId: USER_ID, expiresAt: new Date(Date.now() + 60_000).toISOString(),
-    }))
+    signInForTest()
     mockApi(() => jsonResponse([ANKARA]))
     renderApp('/groups?category=Music')
 
     expect(await screen.findByRole('heading', { name: '1 open group in Music' })).toBeInTheDocument()
     const [, init] = fetchMock.mock.calls.find(([url]) => String(url).startsWith('/api/v1/groups'))!
     expect(new Headers(init?.headers).has('Authorization')).toBe(false)
-    sessionStorage.clear()
   })
 
   it('runs the search in the URL when the page opens', async () => {

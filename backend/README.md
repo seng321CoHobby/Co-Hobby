@@ -105,6 +105,10 @@ claim is the user ID (a UUID).
   only as a hash, and is in an `httpOnly` cookie that is sent to `/api/v1/auth` only.
 - A refresh token works once. If it is used again, somebody copied it, so every token of that sign-in
   is revoked. A client must therefore never send two refreshes at the same time.
+- The exception is a token replaced less than 30 seconds ago (`REUSE_GRACE` in
+  `RefreshTokenService`): a page reload can lose the answer with the new cookie. The API then revokes
+  the lost token and issues another one, so a sign-in never has two working tokens. After a logout
+  there is no such grace time.
 - With the demo sign-in on, `POST /dev/token` returns an 8-hour token without a password, for a new
   random user or for `{"userId":"..."}`. It answers 403 for a registered account.
 
