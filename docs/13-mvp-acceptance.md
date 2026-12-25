@@ -244,8 +244,10 @@ that. Authored by @beyazitKRGL (PO-02); contributor @xa1res; reviewer @yigitozka
 
 - **Compose:** a fresh clone of the release candidate, `docker compose up --build`, web app on
   <http://localhost:3000> and API on <http://localhost:8080/api/v1>.
-- **Live:** <https://cohobby-web.onrender.com> and <https://cohobby-api.onrender.com/api/v1>. Use new
+- **Live:** <https://collabio-hobby.onrender.com> and <https://cohobby-api.onrender.com/api/v1>. Use new
   test accounts, and only data with a "Demo" name, so the jury's demo accounts stay as they are.
+  Results from before #143 were taken on the earlier address, <https://cohobby-web.onrender.com>, which serves
+  the same app.
 
 ### 8.1 US-01 to US-07 (regression)
 
