@@ -2,7 +2,7 @@
 
 **Course:** SENG 321 Software Engineering
 **Team:** 19
-**Project:** Co-Hobby
+**Project:** Collabio (formerly Co-Hobby)
 **Phase:** Final Submission
 **Status:** Draft of 2026-12-21, updated on 2026-12-25 after login and registration (US-08 #109,
 US-09 #110), Docker hardening (#113) and SonarQube in CI (#115) were merged. Steps and answers that
@@ -50,7 +50,7 @@ out the token explanation in step 2.
 
 | Time | Step | Presenter | Screen | What to show and say | API operation |
 |---|---|---|---|---|---|
-| 0:00–0:30 | 1. The problem | @beyazitKRGL | 01 Feed | Hobbyists cannot find a group that needs their skill, and groups lose momentum. Co-Hobby matches people by hobby category and open role and tracks the group's project to the end. Point at "Last Bus Home" on the feed: a group that finished and shared its work. | `getSharedProjectsFeed` |
+| 0:00–0:30 | 1. The problem | @beyazitKRGL | 01 Feed | Hobbyists cannot find a group that needs their skill, and groups lose momentum. Collabio matches people by hobby category and open role and tracks the group's project to the end. Point at "Last Bus Home" on the feed: a group that finished and shared its work. | `getSharedProjectsFeed` |
 | 0:30–1:30 | 2. Register and stay signed in | @bakicanerdogan, @Bruhun | Register → 02 Profile Creation | Window A: register Alex. Registering also signs Alex in and opens Create profile. Reload the page: Alex stays signed in. @Bruhun explains why: the access token lives only in memory, and the browser keeps a rotating refresh token in an `httpOnly` cookie. Window B: register Sam. | `/auth/register`, `/auth/refresh` |
 | 1:30–2:15 | 3. Create profiles | @bakicanerdogan | 02 Profile Creation | Window A: Alex, Music / Guitarist, one media link. Window B: Sam, Music / Drummer. The preview on the right follows the form. Copy Sam's user ID from the confirmation. | `getTags`, `createProfile` |
 | 2:15–3:00 | 4. Create a group | @beyazitKRGL | 08 Create Group | Window A: "Demo Garage Band 3", Music, Alex plays Guitarist, needs Drummer and Vocalist. Press **Create group** once with an empty field first to show the validation. Alex is now the OWNER. | `createGroup` |
@@ -112,7 +112,7 @@ their own area; @beyazitKRGL hands questions to the right person.
 |---|---|
 | How do login and sessions work? | Passwords are stored as BCrypt hashes. Login returns a 15-minute access JWT and sets a 7-day refresh token in an `httpOnly`, `Secure`, `SameSite` cookie. Each refresh replaces the refresh token, and reusing an old one revokes the whole token family. Only a token replaced less than 30 seconds ago is accepted again, because a page reload can lose the answer; the lost token is revoked, so a session never has two working tokens. |
 | Why keep the access token in memory and not in `localStorage`? | A script injected into the page could read `localStorage`. JavaScript cannot read the `httpOnly` cookie, and a token kept in memory is gone when the tab closes. |
-| What happens when the access token expires? | The API client gets a 401, calls `/auth/refresh` once, retries the request, and signs the user out if the refresh fails. Parallel requests share one refresh call. |
+| What happens when the access token expires? | The API client gets a 401, calls `/auth/refresh` once and retries the request. If the refresh also answers 401, the user is signed out. If the server is down or does not answer, the session and the form are kept and the error is shown. Parallel requests share one refresh call. |
 | Who may change a group or a project? | Every write needs a valid token (401 otherwise). The service layer checks that the user is the group's OWNER (403 otherwise). Tests check 401 on every secured operation in the contract and 403 on the four OWNER-only ones (`addGroupMember`, `createProject`, `updateProjectProgress`, `shareProject`). |
 
 ### Testing (lead: @yigitozkaya07)
