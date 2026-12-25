@@ -109,7 +109,7 @@ their own area; @beyazitKRGL hands questions to the right person.
 
 | Question | Short answer |
 |---|---|
-| How do login and sessions work? *(after #109, #110)* | Passwords are stored as BCrypt hashes. Login returns a 15-minute access JWT and sets a 7-day refresh token in an `httpOnly`, `Secure`, `SameSite` cookie. Each refresh replaces the refresh token, and reusing an old one revokes the whole token family. |
+| How do login and sessions work? *(after #109, #110)* | Passwords are stored as BCrypt hashes. Login returns a 15-minute access JWT and sets a 7-day refresh token in an `httpOnly`, `Secure`, `SameSite` cookie. Each refresh replaces the refresh token, and reusing an old one revokes the whole token family. Only a token replaced less than 30 seconds ago is accepted again, because a page reload can lose the answer; the lost token is revoked, so a session never has two working tokens. |
 | Why keep the access token in memory and not in `localStorage`? | A script injected into the page could read `localStorage`. JavaScript cannot read the `httpOnly` cookie, and a token kept in memory is gone when the tab closes. |
 | What happens when the access token expires? | The API client gets a 401, calls `/auth/refresh` once, retries the request, and signs the user out if the refresh fails. Parallel requests share one refresh call. |
 | Who may change a group or a project? | Every write needs a valid token (401 otherwise). The service layer checks that the user is the group's OWNER (403 otherwise). Tests check 401 on every secured operation in the contract and 403 on the four OWNER-only ones (`addGroupMember`, `createProject`, `updateProjectProgress`, `shareProject`). |

@@ -274,7 +274,8 @@ Success codes and error codes are the ones documented in `api/openapi.yaml` by #
 | Log in | `POST /auth/login` | Access JWT (15 min) in the body; refresh token in an `httpOnly`, `SameSite` cookie (7 days), also `Secure` on the live site; the compose stack runs on plain HTTP and sets `COHOBBY_COOKIE_SECURE=false` (#113) | — | — |
 | Wrong password | `POST /auth/login` | 401 | — | — |
 | Refresh | `POST /auth/refresh` with the cookie | New access token; the refresh cookie is replaced | — | — |
-| Reuse of an old refresh token | `POST /auth/refresh` with the replaced token | 401, and the newest token of that family stops working too | — | — |
+| Reuse of a refresh token replaced a moment ago | `POST /auth/refresh` with the replaced token, within 30 seconds | 200 with another new token, because a page reload can lose the answer; the token it replaces stops working (#110) | — | — |
+| Reuse of an old refresh token | Refresh once, wait more than 30 seconds, then `POST /auth/refresh` with the replaced token | 401, and the newest token of that family stops working too | — | — |
 | Log out | `POST /auth/logout` | Success; a refresh with the same cookie then fails with 401 | — | — |
 | Expired or invalid access token | Any write, e.g. `POST /groups` | 401 | — | — |
 | Real token, not the owner | `POST /groups/{id}/members` as the MEMBER | 403 | — | — |
