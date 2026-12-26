@@ -5,7 +5,7 @@ covering US-05, US-06 and US-07 (SRS UC-05). PNG export: `uml-state.png`.
 
 ```mermaid
 ---
-title: Co-Hobby - UML State Diagram of the project milestone (US-05 to US-07)
+title: Collabio - UML State Diagram of the project milestone (US-05 to US-07)
 config:
   layout: elk
 ---
@@ -28,6 +28,7 @@ stateDiagram-v2
         state "Shared<br/>(in public feed)" as Shared
         [*] --> NotShared
         NotShared --> Shared : shareProject [OWNER]<br/>/ isShared = true
+        Shared --> Shared : shareProject [OWNER]<br/>(no change)
     }
 
     COMPLETED --> COMPLETED : updateProjectProgress [any stage] / 409
@@ -42,6 +43,7 @@ stateDiagram-v2
 | WEEK_1 | `updateProjectProgress(WEEK_2)` [OWNER] | WEEK_2 | 200 |
 | WEEK_2 | `updateProjectProgress(COMPLETED)` [OWNER] | COMPLETED (Not shared) | 200 |
 | COMPLETED: Not shared | `shareProject` [OWNER] / `isShared = true` | COMPLETED: Shared | 200 |
+| COMPLETED: Shared | `shareProject` [OWNER], again | COMPLETED: Shared, with the first shared time | 200 |
 | PLANNING, WEEK_1, WEEK_2 | `updateProjectProgress` [not the next stage: skipped or backward] | same state | 409 |
 | PLANNING, WEEK_1, WEEK_2 | `shareProject` [not COMPLETED] | same state | 409 |
 | COMPLETED | `updateProjectProgress` [any stage] | same state | 409 |
