@@ -396,7 +396,7 @@ Each Sprint 3 issue names one Responsible member and one Reviewer. The table lis
 - **Final Release Tag:** `v1.0.0` — *pending ([#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121))*
 - **Live system:** <https://collabio-hobby.onrender.com>
 
-Each final issue (#108 to #122) names one Responsible member and one Reviewer. The table lists what each member was responsible for, authored and reviewed, counted from PR #123 up to PR #147 (2026-12-26); the sections below link the evidence. PRs #126 and #144 to #146 are still open.
+Each final issue (#108 to #122) names one Responsible member and one Reviewer. The table lists what each member was responsible for, authored and reviewed, counted from PR #123 up to PR #147 (2026-12-26); the sections below link the evidence. PRs #126, #144 and #145 are still open.
 
 | Name & Surname | GitHub Username | Project Role | Final Issues (Responsible) | Authored PRs | Reviewed PRs |
 |---|---|---|---|---|---|
@@ -429,7 +429,7 @@ Each final issue (#108 to #122) names one Responsible member and one Reviewer. T
   - As contributor to #120, filled the finished work into the final report and drafted this section (PR #147).
 - **GitHub Traceability Links:**
   - **Issues:** [Issue #112 – `[UX-03]`](https://github.com/seng321CoHobby/Co-Hobby/issues/112), [Issue #119 – `[PO-02]`](https://github.com/seng321CoHobby/Co-Hobby/issues/119)
-  - **Pull Requests:** [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146) (open), [PR #147](https://github.com/seng321CoHobby/Co-Hobby/pull/147)
+  - **Pull Requests:** [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146), [PR #147](https://github.com/seng321CoHobby/Co-Hobby/pull/147)
   - **Reviewed PRs:** [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128), [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144) (open), [PR #145](https://github.com/seng321CoHobby/Co-Hobby/pull/145) (open)
   - **Commits:** [Commits by `@beyazitKRGL`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=beyazitKRGL)
 
@@ -518,7 +518,7 @@ Each final issue (#108 to #122) names one Responsible member and one Reviewer. T
 - **GitHub Traceability Links:**
   - **Issues:** [Issue #114 – `[QA-04]`](https://github.com/seng321CoHobby/Co-Hobby/issues/114), [Issue #116 – `[QA-06]`](https://github.com/seng321CoHobby/Co-Hobby/issues/116)
   - **Pull Requests:** [PR #134](https://github.com/seng321CoHobby/Co-Hobby/pull/134), [PR #136](https://github.com/seng321CoHobby/Co-Hobby/pull/136), [PR #140](https://github.com/seng321CoHobby/Co-Hobby/pull/140)
-  - **Reviewed PRs:** [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146) (open)
+  - **Reviewed PRs:** [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146)
   - **Commits:** [Commits by `@yigitozkaya07`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=yigitozkaya07)
 
 

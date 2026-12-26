@@ -30,7 +30,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 
 | ID | Check | Expected evidence | Issue / PR | Owner / Reviewer | Status | QA |
 |---|---|---|---|---|---|---|
-| F1.1 | US-01 to US-07 still work on the final version. | [`13-mvp-acceptance.md`](13-mvp-acceptance.md), final check | #119 / [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146) (open) | @beyazitKRGL / @yigitozkaya07 | 🟡 all 50 calls passed on compose; the live calls that need an account are still to run | [ ] |
+| F1.1 | US-01 to US-07 still work on the final version. | [`13-mvp-acceptance.md`](13-mvp-acceptance.md), final check | #119 / [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146) | @beyazitKRGL / @yigitozkaya07 | 🟡 all 50 calls passed on compose; the live calls that need an account are still to run | [ ] |
 | F1.2 | US-08: register, log in, refresh and log out with a 15-minute access JWT and a rotating 7-day refresh token in an `httpOnly` cookie. | Auth integration tests, `api/openapi.yaml` | #109 / [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127) | @Bruhun / @sengProje64 | ✅ | [ ] |
 | F1.3 | US-09: login and register pages, protected routes, one refresh and retry on `401`, logout. `DevSignIn` is not in the normal build. | Component tests; the flow in the compose stack | #110 / [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128) | @bakicanerdogan / @beyazitKRGL | ✅ | [ ] |
 | F1.4 | The logo is in `docs/brand/`, the app header, the favicon and the README. | `docs/brand/README.md` | #111 / [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137) | @bakicanerdogan / @xa1res | ✅ | [ ] |
@@ -59,8 +59,8 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 | ID | Check | Expected evidence | Issue / PR | Owner / Reviewer | Status | QA |
 |---|---|---|---|---|---|---|
 | F4.1 | Sonar analyses `backend` and `frontend` in CI with coverage imported, and the README shows the badge. | Sonar dashboard, CI run | #115 / [PR #130](https://github.com/seng321CoHobby/Co-Hobby/pull/130), [PR #132](https://github.com/seng321CoHobby/Co-Hobby/pull/132) | @sengProje64 / @Bruhun | ✅ | [ ] |
-| F4.2 | The quality gate passes, with no blocker or critical issue and no open security hotspot. | Sonar dashboard | #116 / [PR #134](https://github.com/seng321CoHobby/Co-Hobby/pull/134) | @yigitozkaya07 / @sengProje64 | ✅ | [ ] |
-| F4.3 | The technical debt report gives ratings, debt time and ratio, coverage, duplication, counts before and after, and a reason for each remaining item. | [`15-technical-debt-report.md`](15-technical-debt-report.md) | #116 / [PR #134](https://github.com/seng321CoHobby/Co-Hobby/pull/134) | @yigitozkaya07 / @sengProje64 | ✅ | [ ] |
+| F4.2 | The quality gate passes, with no blocker or critical issue and no open security hotspot. | Sonar dashboard | #116 / [PR #134](https://github.com/seng321CoHobby/Co-Hobby/pull/134), [PR #140](https://github.com/seng321CoHobby/Co-Hobby/pull/140) | @yigitozkaya07 / @sengProje64 | ✅ | [ ] |
+| F4.3 | The technical debt report gives ratings, debt time and ratio, coverage, duplication, counts before and after, and a reason for each remaining item. | [`15-technical-debt-report.md`](15-technical-debt-report.md) | #116 / [PR #134](https://github.com/seng321CoHobby/Co-Hobby/pull/134), [PR #140](https://github.com/seng321CoHobby/Co-Hobby/pull/140) | @yigitozkaya07 / @sengProje64 | ✅ | [ ] |
 
 ### F5 — Documentation, demo and defense
 
@@ -106,7 +106,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 |---|---|---|---|---|
 | P1 | Repository history stays intact: no force-push, history rewrite or squash on `main` or `develop`. | Repository activity log | No force-push on `main` or `develop`; the ruleset blocks it for both branches | [ ] |
 | P2 | The release PR `develop` → `main` uses a merge commit. | Release PR | The ruleset allows merge and rebase, so choose "Create a merge commit" by hand | [ ] |
-| P3 | Every final PR targets `develop`, references its issue (`Refs #N`), and has one approval and green `backend` and `frontend` checks before merge. | PR list from #123 on | PRs #123 to #143, except the open #126, were merged with one approval and green checks. PRs #144, #145 and #146 are approved with green checks and wait for the merge; #126 is a draft without a review | [ ] |
+| P3 | Every final PR targets `develop`, references its issue (`Refs #N`), and has one approval and green `backend` and `frontend` checks before merge. | PR list from #123 on | PRs #123 to #143, except the open #126, and #146 were merged with one approval and green checks. PRs #144 and #145 are approved with green checks and wait for the merge; #126 is a draft without a review | [ ] |
 | P4 | Commits follow Conventional Commits and reference the issue. | `git log sprint-3..origin/develop` | Followed by all 49 non-merge commits between `sprint-3` and `develop` at `6e1d4c0`; to be checked again in the sweep | [ ] |
 | P5 | Every final issue has the `Final Submission` milestone, the `final` label, one Responsible owner and one Reviewer. | Issue list filtered by milestone | Confirmed for all 15 issues (#108–#122); no open issue is outside the milestone | [ ] |
 | P6 | No real secret is committed (NFR-S-04). | Repository search, Sonar hotspots | Only local defaults, marked as such, are in the repository, and `.env` is git-ignored. Sonar shows no open security hotspot. To be checked again on the tag | [ ] |
@@ -114,9 +114,9 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 
 ## 6. Status and Mid-Point Check
 
-The mid-point check was on 2026-12-23. This is the state on 2026-12-26: `develop` is at `6e1d4c0`, its [CI run](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51858287638) is green in all five jobs, and the quality gate passes.
+The mid-point check was on 2026-12-23. This is the state on 2026-12-26: `develop` is at `ce3999d`. The [CI run](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51858287638) of the commit before it, `6e1d4c0`, is green in all five jobs, and the quality gate passes. Only documents changed since then (PR #146).
 
-**Result:** eight of the 15 issues are closed (#108–#111, #113–#116), and the work of #112 is merged. What is left is the merge of the approved PRs #144, #145 and #146, the report, the release, the redeployment and the final sweep.
+**Result:** eight of the 15 issues are closed (#108–#111, #113–#116), and the work of #112 is merged. What is left is the merge of the approved PRs #144 and #145, the report, the release, the redeployment and the final sweep.
 
 | Issue | Owner | Target | Waits for | State on 2026-12-26 | Flag |
 |---|---|---|---|---|---|
@@ -129,11 +129,11 @@ The mid-point check was on 2026-12-23. This is the state on 2026-12-26: `develop
 | #113 OPS-08 Docker | @sengProje64 | 12-23 | — | PR #129 merged, issue closed | Done |
 | #117 ARCH-06 architecture | @Bruhun | 12-24 | — | PR #144 approved, checks green | **Merge today** |
 | #114 QA-04 E2E tests | @yigitozkaya07 | 12-25 | — | PRs #136 and #140 merged, issue closed | Done |
-| #116 QA-06 technical debt | @yigitozkaya07 | 12-25 | — | PR #134 merged, issue closed | Done |
+| #116 QA-06 technical debt | @yigitozkaya07 | 12-25 | — | PRs #134 and #140 merged, issue closed | Done |
 | #118 OPS-10 redeploy | @Bruhun | 12-26 | #121 | PRs #133, #138, #141 and #143 merged; PR #145 approved, checks green | Merge #145 today; the redeploy waits for the release |
-| #119 PO-02 demo and defense | @beyazitKRGL | 12-26 | — | Compose check passed; PR #146 approved, checks green. The live checks with accounts, the release decision and the rehearsal are open | **Due today** |
+| #119 PO-02 demo and defense | @beyazitKRGL | 12-26 | — | Compose check passed, results merged with PR #146. The live checks with accounts, the release decision and the rehearsal are open | **Due today** |
 | #120 DOC-11 final report | @xa1res | 12-26 | #117, #118, #119, #121 | Draft PR #126 has the finished work of PR #147; the release links are missing | **Due today** |
-| #121 OPS-11 release | @sengProje64 | 12-26 | PRs #126, #144, #145, #146 | Not started | **Due today** — blocks #118 and #122 |
+| #121 OPS-11 release | @sengProje64 | 12-26 | PRs #126, #144, #145 | Not started | **Due today** — blocks #118 and #122 |
 | #122 QA-07 final sweep | @xa1res | 12-26 | #121 | Not started | Waits for the release |
 
 ### Risks and proposed actions (for the team to confirm)
@@ -145,7 +145,7 @@ R1, R5, R6 and R7 of the earlier checks are solved: US-08, US-09, Docker, the ba
 | R2 | The live API sleeps on the free plan, and the first request can then take more than two minutes. The README now says so. | Open the live site a few minutes before the demo and before the jury opens the link. | @Bruhun |
 | R3 | The final issues depend on each other in a circle: #121 and #120 wait for all others, and #118 redeploys after the release. | Follow the release order below. | @sengProje64, @xa1res |
 | R4 | `render.yaml` says to deploy from `develop`, but #118 redeploys from `main`. | Set the Render branch to `main` after the release. | @Bruhun |
-| R8 | The submission is due on 2026-12-27, and the release, the redeployment and the sweep have to follow each other. | Merge #144, #145, #146 and #126 and start the release on 2026-12-26. Every merge puts the other branches behind `develop`, and the ruleset asks for an up-to-date branch. | @Bruhun, @beyazitKRGL, @xa1res, @sengProje64 |
+| R8 | The submission is due on 2026-12-27, and the release, the redeployment and the sweep have to follow each other. | Merge #144, #145 and #126 and start the release on 2026-12-26. Every merge puts the other branches behind `develop`, and the ruleset asks for an up-to-date branch. | @Bruhun, @beyazitKRGL, @xa1res, @sengProje64 |
 | R9 | The live checks with accounts and the full rehearsal have no recorded result yet. | Run both before the tag, or record them as open in the report. | @beyazitKRGL, whole team |
 
 ### Release order
