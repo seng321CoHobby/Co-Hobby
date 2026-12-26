@@ -110,7 +110,20 @@ class ProfileApiIT {
                 .andExpect(jsonPath("$[0].category").value("Music"))
                 .andExpect(jsonPath("$[0].roles").value(contains("Guitarist", "Drummer", "Vocalist", "Bassist")))
                 .andExpect(jsonPath("$[1].category").value("Short Film"))
-                .andExpect(jsonPath("$[1].roles").value(contains("Director", "Editor", "Actor")));
+                .andExpect(jsonPath("$[1].roles").value(contains("Director", "Editor", "Actor")))
+                .andExpect(jsonPath("$[2].category").value("Game Development"))
+                .andExpect(jsonPath("$[2].roles")
+                        .value(contains("Programmer", "Game Designer", "2D/3D Artist", "Sound Designer")))
+                .andExpect(jsonPath("$[3].category").value("Dance"))
+                .andExpect(jsonPath("$[3].roles").value(contains("Dancer", "Choreographer", "Dance Instructor")))
+                .andExpect(jsonPath("$[4].category").value("Theatre"))
+                .andExpect(jsonPath("$[4].roles")
+                        .value(contains("Stage Actor", "Stage Director", "Playwright", "Set Designer")))
+                .andExpect(jsonPath("$[5].category").value("Sports"))
+                .andExpect(jsonPath("$[5].roles")
+                        .value(contains("Goalkeeper", "Defender", "Midfielder", "Forward")))
+                .andExpect(jsonPath("$[6].category").value("Hiking"))
+                .andExpect(jsonPath("$[6].roles").value(contains("Hike Leader", "Hiker")));
     }
 
     @Test

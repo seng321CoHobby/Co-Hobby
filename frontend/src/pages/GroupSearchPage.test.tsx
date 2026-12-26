@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GroupListingResponse } from '../api/groups.ts'
 import { GROUP_ID, jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { signInForTest } from '../test/session.ts'
 
 const TAGS = [
   { category: 'Music', roles: ['Guitarist', 'Drummer', 'Vocalist'] },
@@ -60,17 +61,32 @@ describe('Group Search', () => {
       .toHaveAttribute('href', `/groups/${GROUP_ID}`)
   })
 
+  it('asks the server again when the same search is repeated', async () => {
+    let listed = [ANKARA]
+    mockApi(() => jsonResponse(listed))
+    const user = userEvent.setup()
+    renderApp('/groups?category=Music&seekingRole=Drummer')
+    expect(await screen.findByRole('heading', { name: 'Ankara Indie Collective' })).toBeInTheDocument()
+
+    // Meanwhile the owner fills the Drummer role.
+    listed = []
+    await user.click(screen.getByRole('button', { name: 'Search groups' }))
+
+    expect(await screen.findByText('No open groups match')).toBeInTheDocument()
+    expect(groupRequests()).toEqual([
+      '/api/v1/groups?category=Music&seekingRole=Drummer',
+      '/api/v1/groups?category=Music&seekingRole=Drummer',
+    ])
+  })
+
   it('sends no token, because the search is public', async () => {
-    sessionStorage.setItem('cohobby.session', JSON.stringify({
-      token: 'dev-token', userId: USER_ID, expiresAt: new Date(Date.now() + 60_000).toISOString(),
-    }))
+    signInForTest()
     mockApi(() => jsonResponse([ANKARA]))
     renderApp('/groups?category=Music')
 
     expect(await screen.findByRole('heading', { name: '1 open group in Music' })).toBeInTheDocument()
     const [, init] = fetchMock.mock.calls.find(([url]) => String(url).startsWith('/api/v1/groups'))!
     expect(new Headers(init?.headers).has('Authorization')).toBe(false)
-    sessionStorage.clear()
   })
 
   it('runs the search in the URL when the page opens', async () => {

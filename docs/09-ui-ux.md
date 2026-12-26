@@ -61,7 +61,7 @@ Each screen shows its success state and its main error or empty states. Status c
 | 7 | `200`, `isShared: true` | `409` project not `COMPLETED`, `403`, `404` |
 | 8 | `201`, creator is `OWNER` | `400` (empty `neededRoles`), `401` |
 
-`401` is shown as a shared "Sign in required" banner. Sign-in happens at the external identity provider (`docs/02-vision-and-boundary.md`), so there is no in-app login form.
+`401` is shown as a shared "Sign in required" banner. Since the final submission (US-08, US-09) the app has its own account pages, Login and Register, which are not in the prototypes: a screen that writes data sends a signed-out visitor to Login and brings them back to it after signing in.
 
 ### 2.2 Design Decisions Forced by the API Contract
 

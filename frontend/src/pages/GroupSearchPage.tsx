@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { toApiError, type ApiError } from '../api/client.ts'
 import {
   groupSearchQuery,
@@ -27,6 +27,7 @@ function withArticle(role: string) {
  */
 export default function GroupSearchPage() {
   const [params, setParams] = useSearchParams()
+  const { key: visit } = useLocation()
   const search: GroupSearch = {
     category: params.get('category') ?? '',
     seekingRole: params.get('seekingRole') || undefined,
@@ -46,7 +47,10 @@ export default function GroupSearchPage() {
       </div>
       {/* The key resets the form when the URL changes, e.g. with the Back button. */}
       <SearchForm key={params.toString()} initial={search} onSearch={runSearch} />
-      {search.category && <SearchResults search={search} onClearRole={() => runSearch({ category: search.category })} />}
+      {/* The key changes with every search, so repeating the same one asks the server again. */}
+      {search.category && (
+        <SearchResults key={visit} search={search} onClearRole={() => runSearch({ category: search.category })} />
+      )}
     </main>
   )
 }

@@ -124,7 +124,7 @@ function SideActions({ group, search }: { group: GroupListingResponse; search: G
     <div className="panel">
       <h3>{group.neededRoles.length > 0 ? `Want the ${joinOr(group.neededRoles)} role?` : 'All roles are filled'}</h3>
       <p className="small">
-        The group owner adds members to open roles. Send the owner your Co-Hobby user ID so they can add you.
+        The group owner adds members to open roles. Send the owner your Collabio user ID so they can add you.
       </p>
       {userId ? <UserIdBox userId={userId} /> : <p className="small">Sign in to see your user ID.</p>}
       <p className="small">No profile yet? <Link to="/profile/new">Create one first</Link>. Owners check your skill role.</p>

@@ -7,7 +7,9 @@
  *   ApiError, so screens can show title, detail and code without parsing anything.
  */
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/+$/, '')
+import { withoutTrailingSlashes } from '../trailingSlashes.ts'
+
+export const API_BASE_URL = withoutTrailingSlashes(import.meta.env.VITE_API_BASE_URL ?? '/api/v1')
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
@@ -40,17 +42,38 @@ export interface RequestOptions {
   body?: unknown
   /** Bearer token; sent on write requests only. */
   token?: string | null
+  /**
+   * Called once when a write request that carried a token gets a 401, normally to refresh the
+   * session. Return a new token to repeat the request with it, or null to give up and throw the 401.
+   */
+  onUnauthorized?: () => Promise<string | null>
   signal?: AbortSignal
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  try {
+    return await send<T>(path, options, options.token)
+  } catch (error) {
+    const isWrite = (options.method ?? 'GET') !== 'GET'
+    if (error instanceof ApiError && error.status === 401 && isWrite && options.token && options.onUnauthorized) {
+      const freshToken = await options.onUnauthorized()
+      if (freshToken) {
+        // Only one retry: a second 401 is final.
+        return await send<T>(path, options, freshToken)
+      }
+    }
+    throw error
+  }
+}
+
+async function send<T>(path: string, options: RequestOptions, token: string | null | undefined): Promise<T> {
   const method = options.method ?? 'GET'
   const headers: Record<string, string> = { Accept: 'application/json, application/problem+json' }
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json'
   }
-  if (method !== 'GET' && options.token) {
-    headers.Authorization = `Bearer ${options.token}`
+  if (method !== 'GET' && token) {
+    headers.Authorization = `Bearer ${token}`
   }
 
   let response: Response

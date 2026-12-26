@@ -2,9 +2,11 @@
 
 **Course:** SENG 321 Software Engineering
 **Team:** 19
-**Project:** Co-Hobby
+**Project:** Collabio (formerly Co-Hobby)
 **Sprint:** 3
-**Status:** Final check on 2026-12-13 on `develop` at `634cfcf`, with every story merged, before the release (#74). Authored by @beyazitKRGL (Product Owner, Issue #73, PO-01); reviewer @yigitozkaya07. Earlier runs on the same day are summarised in §5.
+**Status:** Sprint 3: final check on 2026-12-13 on `develop` at `634cfcf`, with every story merged, before the release (#74). Authored by @beyazitKRGL (Product Owner, Issue #73, PO-01); reviewer @yigitozkaya07. Earlier runs on the same day are summarised in §5.
+Final Submission: the acceptance check of the final build (US-01 to US-09, Issue #119, PO-02) is
+in §8, and the final demo script is in [`17-demo-and-defense.md`](17-demo-and-defense.md).
 
 > This is the product-side check that the MVP shows the core functionality before it is released.
 > Each acceptance criterion from [`05-product-backlog.md`](05-product-backlog.md) (US-01 to US-07)
@@ -196,14 +198,18 @@ minutes).
 
 ## 6. Demo script (5 minutes)
 
+> Sprint 3 demo. For the final evaluation use [`17-demo-and-defense.md`](17-demo-and-defense.md),
+> which adds login and registration and gives each member their own step. The **Demo sign-in** button
+> of this script is switched off since #138.
+
 **Setup (before the demo):** the live demo at <https://cohobby-web.onrender.com> (#72).
 
 - **Wake it up 2–3 minutes before.** Render's free plan puts the API to sleep when nobody uses it,
   and the first request can then take up to a minute. Open the site and
   <https://cohobby-api.onrender.com/api/v1/tags> once, and wait until both answer.
 - **Two browser windows:** window A for the group owner and window B, a private window, for the
-  drummer. Each one clicks **Demo sign-in** (in the top bar), so each gets its own new test user.
-  On a local `npm run dev` the same button is called **Dev sign-in**.
+  drummer. At Sprint 3 each one clicked **Demo sign-in** to get a new test user. Now register one
+  account in each window instead.
 - **Seed data is already there:** the feed shows the shared short film "Last Bus Home", and the
   search for Music shows the groups "Garage Riffs" and "Lo-fi Sessions". The demo uses them to show
   a lived-in app, and creates its own group for the steps that need an owner.
@@ -221,10 +227,94 @@ minutes).
 | 4:30–5:00 | 7. Share and browse | 07 Share Project → 01 Feed | Window A: share the completed project. Window B: open the public feed without signing in and find "First EP". | `shareProject`, `getSharedProjectsFeed` |
 
 Fallback: if the live demo does not wake up, run the same script locally with `docker compose up --build`
-from the repository root and open <http://localhost:3000> (see `README.md`, "Run locally"). It uses the
-same seed data and the same **Demo sign-in** button.
+from the repository root and open <http://localhost:3000> (see `README.md`, "Run with Docker"). It uses the
+same seed data; register the two accounts there as well.
 
 ## 7. Traceability
 
 The implementation status of each functional requirement is recorded in the SRS traceability
 matrix ([`06-srs.md`](06-srs.md) §8).
+
+## 8. Final acceptance check (Final Submission, Issue #119)
+
+**Status: in progress.** The checks that need no account ran on the live site on 2026-12-25 and all
+passed. The web app and the API were both deployed from `develop` at `54cc910`. The checks that need an
+account and the whole Compose column are still to run, on the release candidate, and again on `v1.0.0`
+if anything changes after that. Authored by @beyazitKRGL (PO-02); contributor @xa1res; reviewer @yigitozkaya07.
+
+**Where it runs.** Every check runs twice:
+
+- **Compose:** a fresh clone of the release candidate, `docker compose up --build`, web app on
+  <http://localhost:3000> and API on <http://localhost:8080/api/v1>.
+- **Live:** <https://cohobby-web.onrender.com> and <https://cohobby-api.onrender.com/api/v1>. Use new
+  test accounts, and only data with a "Demo" name, so the jury's demo accounts stay as they are.
+
+In the tables, — means not run yet. A row that is only partly done says which part passed.
+
+### 8.1 US-01 to US-07 (regression)
+
+Run the 50 calls of §3 again. After US-08, the tokens come from `POST /auth/login` (an OWNER, a MEMBER
+and an unrelated user, each registered first) instead of `POST /dev/token`.
+
+Live, without an account: 15 of the 50 calls passed. These are the public reads of US-01, US-03 and US-07
+and the writes without a token or with a malformed one. Each call was sent to the API's own address and
+through the web app's `/api` address, and every error was `application/problem+json`.
+
+| Story | Checks | Compose | Live |
+|---|---|---|---|
+| US-01 Tags and profiles | 8 | — | 3 of 8 passed, 5 to run |
+| US-02 Group creation | 5 | — | 2 of 5 passed, 3 to run |
+| US-03 Group search | 5 | — | 4 of 5 passed, 1 to run |
+| US-04 Member assignment | 9 | — | 1 of 9 passed, 8 to run |
+| US-05 Project creation | 6 | — | 1 of 6 passed, 5 to run |
+| US-06 Stage transitions | 10 | — | 1 of 10 passed, 9 to run |
+| US-07 Sharing and feed | 7 | — | 3 of 7 passed, 4 to run |
+
+### 8.2 US-08: Account registration and JWT authentication (backend, #109)
+
+Success codes and error codes are the ones documented in `api/openapi.yaml` by #109.
+
+| Criterion | Call | Expected | Compose | Live |
+|---|---|---|---|---|
+| Register | `POST /auth/register` with a new e-mail and a valid password | Success; the password is stored only as a BCrypt hash | — | — |
+| E-mail already registered | Same e-mail again | 409 `application/problem+json` | — | — |
+| Invalid input | Bad e-mail, missing or too short password | 400 | — | — |
+| Log in | `POST /auth/login` | Access JWT (15 min) in the body; refresh token in an `httpOnly`, `SameSite` cookie (7 days), also `Secure` on the live site; the compose stack runs on plain HTTP and sets `COHOBBY_COOKIE_SECURE=false` (#113) | — | — |
+| Wrong password | `POST /auth/login` | 401 | — | — |
+| Refresh | `POST /auth/refresh` with the cookie | New access token; the refresh cookie is replaced | — | — |
+| Reuse of a refresh token replaced a moment ago | `POST /auth/refresh` with the replaced token, within 30 seconds | 200 with another new token, because a page reload can lose the answer; the token it replaces stops working (#110) | — | — |
+| Reuse of an old refresh token | Refresh once, wait more than 30 seconds, then `POST /auth/refresh` with the replaced token | 401, and the newest token of that family stops working too | — | — |
+| Log out | `POST /auth/logout` | Success; a refresh with the same cookie then fails with 401 | — | — |
+| Expired or invalid access token | Any write, e.g. `POST /groups` | 401 | — | Partly. Invalid token: passed, 401 on all six writes. Expired token: to run |
+| Real token, not the owner | `POST /groups/{id}/members` as the MEMBER | 403 | — | — |
+| No dev stub outside `demo` and test profiles | `POST /dev/token` with the `prod` profile | 401 without a token (`DemoSignInSwitchTest`); no token is given out | — | ✅ 401. The live site runs the `demo` profile with the demo sign-in switched off (#138) |
+
+### 8.3 US-09: Login, registration and token refresh in the web app (#110)
+
+| Criterion | How | Expected | Compose | Live |
+|---|---|---|---|---|
+| Register page | Submit empty, then an invalid e-mail, then an e-mail already used | Field messages, then the API's 409 message | — | — |
+| Login page | Wrong password, then the right one | The API's 401 message, then signed in | — | — |
+| Stay signed in | Reload the page after logging in | Still signed in | — | — |
+| Access token in memory only | Browser dev tools: Application → Local and Session Storage | No token stored; the refresh token is an `httpOnly` cookie | — | — |
+| Refresh and retry | Wait until the access token expires (or shorten its lifetime on compose), plus up to 60 seconds of allowed clock difference, then save a form | One `/auth/refresh` call, then the original request succeeds | — | — |
+| Parallel refresh | Two requests with an expired token at once (component test, #110) | One `/auth/refresh` call | — | — |
+| Failed refresh | Log out in another tab, wait until this tab's access token has expired (15 minutes, plus up to 60 seconds of allowed clock difference), then save a form | Signed out and sent to Login | — | — |
+| Protected routes | Open `/groups/new` and `/profile/new` signed out | Redirected to Login, then back after logging in | — | Partly. Redirect: passed, also from the member and share pages. Back after logging in: to run |
+| Log out | **Log out** in the header | Signed out; protected pages redirect to Login | — | — |
+| No dev sign-in | Normal build | No "Dev sign-in" or "Demo sign-in" button | — | ✅ |
+
+### 8.4 Browser walk-through and UI
+
+| Check | Expected | Compose | Live |
+|---|---|---|---|
+| The final demo script ([`17-demo-and-defense.md`](17-demo-and-defense.md) §2), end to end, with two accounts | Every step works as described | — | — |
+| The screens on a 390 px phone width (UX-03, #112) | Top bar, forms and tables usable; nothing cut off | — | Partly. Passed: feed, search (with and without results), group detail, milestones, Login, Register and "Page not found". Screens behind the login: to run |
+| The logo and favicon (UX-04, #111) | Shown in the header and the browser tab | — | ✅ Logo in the header; the page links the new favicon and the site serves it |
+
+### 8.5 Result
+
+*To fill in after the run:* the commit checked, the date, the number of checks passed on each
+environment, any failure with the bug issue opened for it, and the Product Owner's decision on
+whether the final build is ready to tag `v1.0.0` (#121).
+

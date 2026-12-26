@@ -87,6 +87,41 @@ class RefreshTokenServiceTest {
     }
 
     @Test
+    void aTokenReplacedAMomentAgoStillGetsTheNextOne() {
+        existing("replaced", NOW.plusSeconds(60)).revoke(NOW.minusSeconds(29));
+        when(tokens.revokeFamily(FAMILY_ID, NOW)).thenReturn(1);
+
+        Rotated rotated = service.rotate("replaced");
+
+        // The token that never arrived is revoked, so only the new one works.
+        verify(tokens).revokeFamily(FAMILY_ID, NOW);
+        assertThat(rotated.userId()).isEqualTo(USER_ID);
+        assertThat(saved().getTokenHash()).isEqualTo(RefreshTokenService.sha256(rotated.token()));
+        assertThat(saved().getFamilyId()).isEqualTo(FAMILY_ID);
+    }
+
+    @Test
+    void aReplacedTokenIsRejectedOnceTheGraceTimeIsOver() {
+        existing("replaced", NOW.plusSeconds(60)).revoke(NOW.minus(RefreshTokenService.REUSE_GRACE));
+        when(tokens.revokeFamily(FAMILY_ID, NOW)).thenReturn(1);
+
+        assertInvalid("replaced");
+
+        verify(tokens).revokeFamily(FAMILY_ID, NOW);
+        verify(tokens, never()).save(any());
+    }
+
+    @Test
+    void aTokenRevokedBySigningOutGetsNoGraceTime() {
+        existing("signed-out", NOW.plusSeconds(60)).revoke(NOW.minusSeconds(1));
+        when(tokens.revokeFamily(FAMILY_ID, NOW)).thenReturn(0);
+
+        assertInvalid("signed-out");
+
+        verify(tokens, never()).save(any());
+    }
+
+    @Test
     void expiredTokenIsRejectedFromItsExactExpiry() {
         existing("expired", NOW);
 

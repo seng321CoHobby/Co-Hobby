@@ -10,6 +10,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -21,7 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Rotating refresh tokens (US-08). Each token works once: a refresh revokes it and creates the next
  * one of the same family. A token that comes back after that was copied, so the whole family is
- * revoked and the user has to sign in again.
+ * revoked and the user has to sign in again. The only exception is a token that was replaced a moment
+ * ago, see {@link #REUSE_GRACE}.
  */
 @Service
 public class RefreshTokenService {
@@ -29,6 +31,13 @@ public class RefreshTokenService {
     /** The next refresh token and the user it belongs to. */
     public record Rotated(UUID userId, String token) {
     }
+
+    /**
+     * A browser that reloads the page during a refresh never receives the next cookie and sends the
+     * old one again. Within this time that is a repeated request, not a stolen token. It is longer
+     * than the 10 seconds after which the web app gives up on a refresh.
+     */
+    static final Duration REUSE_GRACE = Duration.ofSeconds(30);
 
     private static final int TOKEN_BYTES = 32;
 
@@ -61,13 +70,17 @@ public class RefreshTokenService {
         RefreshToken current = findLocked(token).orElseThrow(RefreshTokenService::invalidToken);
         Instant now = clock.instant();
         if (current.isRevoked()) {
-            refreshTokenRepository.revokeFamily(current.getFamilyId(), now);
+            // Always revokes the token that replaced this one, so a family never has two that work.
+            // If there was none, the sign-in had already ended (sign-out or a reused token).
+            boolean signedIn = refreshTokenRepository.revokeFamily(current.getFamilyId(), now) > 0;
+            if (!signedIn || !current.isRevokedAfter(now.minus(REUSE_GRACE))) {
+                throw invalidToken();
+            }
+        } else if (current.isExpired(now)) {
             throw invalidToken();
+        } else {
+            current.revoke(now);
         }
-        if (current.isExpired(now)) {
-            throw invalidToken();
-        }
-        current.revoke(now);
         return new Rotated(current.getUserId(), create(current.getUserId(), current.getFamilyId()));
     }
 

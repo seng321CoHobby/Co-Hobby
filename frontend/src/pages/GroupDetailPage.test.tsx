@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { GroupDetailState, GroupListingResponse } from '../api/groups.ts'
 import { GROUP_ID, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { signInForTest } from '../test/session.ts'
 
 const OWNER_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7'
 const MEMBER_ID = '9b2f3a1c-0d4e-4f5a-8b6c-7d8e9f0a1b2c'
@@ -20,9 +21,7 @@ const GROUP: GroupListingResponse = {
 }
 
 function signIn(userId: string) {
-  sessionStorage.setItem('cohobby.session', JSON.stringify({
-    token: 'dev-token', userId, expiresAt: new Date(Date.now() + 60_000).toISOString(),
-  }))
+  signInForTest(userId)
 }
 
 function openDetail(group: GroupListingResponse = GROUP) {

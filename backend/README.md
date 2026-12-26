@@ -57,8 +57,9 @@ Flyway applies `src/main/resources/db/migration` on start-up. Stop the database 
 Outside `dev`, `COHOBBY_JWT_SECRET` is required and the app does not start without it.
 **Never enable `dev` in a deployed environment**: its signing key is in this repository.
 
-The web app has no login page yet (#110). To use its **Dev sign-in** button locally, run the API with
-the demo sign-in: `COHOBBY_DEMO_SIGN_IN_ENABLED=true SPRING_PROFILES_ACTIVE=dev,demo ./mvnw spring-boot:run`.
+The web app signs in with real accounts. Its passwordless **Demo sign-in** button is off by
+default. To use it locally, build the web app with `VITE_DEV_SIGN_IN=true` and run the API with
+`COHOBBY_DEMO_SIGN_IN_ENABLED=true SPRING_PROFILES_ACTIVE=dev,demo ./mvnw spring-boot:run`.
 
 ### Environment variables
 
@@ -105,6 +106,10 @@ claim is the user ID (a UUID).
   only as a hash, and is in an `httpOnly` cookie that is sent to `/api/v1/auth` only.
 - A refresh token works once. If it is used again, somebody copied it, so every token of that sign-in
   is revoked. A client must therefore never send two refreshes at the same time.
+- The exception is a token replaced less than 30 seconds ago (`REUSE_GRACE` in
+  `RefreshTokenService`): a page reload can lose the answer with the new cookie. The API then revokes
+  the lost token and issues another one, so a sign-in never has two working tokens. After a logout
+  there is no such grace time.
 - With the demo sign-in on, `POST /dev/token` returns an 8-hour token without a password, for a new
   random user or for `{"userId":"..."}`. It answers 403 for a registered account.
 
@@ -177,5 +182,7 @@ Controllers never touch repositories, and services never return entities to cont
 
 `V2__seed_tags.sql` seeds the predefined categories and roles (US-01).
 `V3__users_and_refresh_tokens.sql` adds the accounts (US-08): `users` (unique lowercase email, BCrypt
-hash) and `refresh_tokens` (SHA-256 hash, family, expiry, revoked time). Add schema changes as new
-files (`V4__...sql`, `V5__...sql`); never edit a migration that is already on `develop`.
+hash) and `refresh_tokens` (SHA-256 hash, family, expiry, revoked time).
+`V4__seed_more_tags.sql` adds five more categories (OPS-10).
+Add schema changes as new files (`V5__...sql`, `V6__...sql`); never edit a migration that is already
+on `develop`.
