@@ -89,16 +89,22 @@ function SharedProjects({ feed, onRetry }: { feed: FeedState; onRetry: () => voi
     )
   }
   return (
-    <table className="tbl">
+    // On phones the CSS turns the rows into blocks. Some browsers (Safari) then stop announcing a
+    // table, unless the roles are written out.
+    <table className="tbl" role="table">
       <thead>
-        <tr><th scope="col">Project</th><th scope="col">Description</th><th scope="col">Stage</th></tr>
+        <tr role="row">
+          <th scope="col" role="columnheader">Project</th>
+          <th scope="col" role="columnheader">Description</th>
+          <th scope="col" role="columnheader">Stage</th>
+        </tr>
       </thead>
       <tbody>
         {feed.projects.map((project) => (
-          <tr key={project.id}>
-            <td><b>{project.title}</b></td>
-            <td>{project.description}</td>
-            <td><span className="status done">{project.progressStage}</span></td>
+          <tr key={project.id} role="row">
+            <td role="cell"><b>{project.title}</b></td>
+            <td role="cell">{project.description}</td>
+            <td role="cell"><span className="status done">{project.progressStage}</span></td>
           </tr>
         ))}
       </tbody>

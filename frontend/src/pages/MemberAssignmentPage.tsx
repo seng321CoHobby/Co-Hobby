@@ -5,6 +5,7 @@ import { groupDetailState, type AddMemberRequest, type GroupListingResponse, typ
 import { useApi } from '../api/useApi.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import ProblemAlert from '../components/ProblemAlert.tsx'
+import { focusFirstError } from '../focusFirstError.ts'
 import './MemberAssignmentPage.css'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -78,6 +79,7 @@ function AssignMemberForm({ groupId, initialGroup, search }: FormProps) {
     const errors = validate()
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
+      focusFirstError(errors)
       return
     }
 
@@ -135,7 +137,8 @@ function AssignMemberForm({ groupId, initialGroup, search }: FormProps) {
           </div>
 
           {group ? (
-            <fieldset className="field roles-box" aria-describedby="skillRole-hint">
+            <fieldset id="skillRole" tabIndex={-1} className="field roles-box"
+              aria-describedby={fieldErrors.skillRole ? 'skillRole-error' : 'skillRole-hint'}>
               <legend className="lbl">Role to fill <span className="req" aria-hidden="true">*</span></legend>
               {roleOptions.length === 0 && <div className="hint">This group has no open roles left.</div>}
               {roleOptions.map((role) => {

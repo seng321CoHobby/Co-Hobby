@@ -5,6 +5,7 @@ import { redirectTarget } from '../auth/redirect.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import ProblemAlert from '../components/ProblemAlert.tsx'
 import TextField from '../components/TextField.tsx'
+import { focusFirstError } from '../focusFirstError.ts'
 import { emailError, MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, passwordTooLong } from './accountFields.ts'
 import './AuthPages.css'
 
@@ -51,6 +52,7 @@ export default function RegisterPage() {
     }
     setFieldErrors(errors)
     if (errors.email || errors.password || errors.confirm) {
+      focusFirstError(errors)
       return
     }
     setBusy(true)

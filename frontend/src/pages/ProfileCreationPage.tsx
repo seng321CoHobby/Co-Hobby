@@ -6,6 +6,7 @@ import { useTags } from '../api/tags.ts'
 import { useApi } from '../api/useApi.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import ProblemAlert from '../components/ProblemAlert.tsx'
+import { focusFirstError } from '../focusFirstError.ts'
 import './ProfileCreationPage.css'
 
 /** Screen 02 (docs/figma/02-profile-creation.png), US-01 / UC-01. */
@@ -111,6 +112,7 @@ function ProfileForm() {
     const errors = validate()
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
+      focusFirstError(errors)
       return
     }
 
@@ -226,7 +228,7 @@ function ProfileForm() {
               {links.map((link, index) => (
                 <div key={link.key}>
                   <div className="urlrow">
-                    <input type="url" className={inputClass('input', `link-${link.key}`)} value={link.value}
+                    <input type="url" id={`link-${link.key}`} className={inputClass('input', `link-${link.key}`)} value={link.value}
                       maxLength={2048} aria-label={`Media link ${index + 1}`} placeholder="https://"
                       onChange={(e) => changeLink(link.key, e.target.value)} {...invalid(`link-${link.key}`)} />
                     <button type="button" className="rm" aria-label={`Remove media link ${index + 1}`}

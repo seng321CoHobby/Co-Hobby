@@ -108,6 +108,7 @@ describe('Group Search', () => {
 
     expect(screen.getByText('Choose a category to search.')).toBeInTheDocument()
     expect(screen.getByLabelText(/Category/)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText(/Category/)).toHaveFocus()
     expect(groupRequests()).toEqual([])
   })
 

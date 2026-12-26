@@ -8,6 +8,7 @@ import { groupDetailState, type GroupState } from '../api/groups.ts'
 import { useApi } from '../api/useApi.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import ProblemAlert from '../components/ProblemAlert.tsx'
+import { focusFirstError } from '../focusFirstError.ts'
 import './MilestonesPage.css'
 
 /** Screen 06 (docs/figma/06-milestones.png), US-05 / US-06 / UC-05. */
@@ -33,6 +34,7 @@ interface MilestonesProps {
 }
 
 function Milestones({ groupId, signedIn, crumb }: MilestonesProps) {
+  const location = useLocation()
   const [project, setProject] = useState<ProjectResponse | null>(() => loadProject(groupId))
   const [notice, setNotice] = useState<ApiError | null>(null)
 
@@ -80,7 +82,7 @@ function Milestones({ groupId, signedIn, crumb }: MilestonesProps) {
             signedIn ? <StartProjectForm groupId={groupId} onCreated={(next) => { setNotice(null); changed(next) }} /> : (
               <div className="alert info">
                 <b>Sign in required</b>
-                Sign in as the group's owner to start the project.
+                <Link to="/login" state={{ from: location }}>Log in</Link> as the group's owner to start the project.
               </div>
             )
           )}
@@ -200,6 +202,7 @@ function StartProjectForm({ groupId, onCreated }: { groupId: string; onCreated: 
     setError(null)
     if (!title.trim()) {
       setTitleError('Enter a project title.')
+      focusFirstError({ title: 'Enter a project title.' })
       return
     }
     setTitleError('')

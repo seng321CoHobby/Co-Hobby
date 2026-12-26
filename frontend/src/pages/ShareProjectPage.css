@@ -9,3 +9,7 @@
 .share-page .project-card { border: 1px solid var(--line); border-radius: 2px; padding: 14px 16px; overflow-wrap: anywhere; }
 .share-page .alert, .share-page .share-alert { margin-top: 16px; }
 .share-page .actions { padding-top: 16px; }
+/* Phones: four stages do not fit next to each other, so two per row, as on the Milestones board. */
+@media (max-width: 480px) {
+  .share-page .stage-row { grid-template-columns: repeat(2, 1fr); }
+}

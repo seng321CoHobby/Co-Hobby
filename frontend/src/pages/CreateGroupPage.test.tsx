@@ -119,7 +119,8 @@ describe('Create Group', () => {
     await user.selectOptions(screen.getByLabelText(/Category/), 'Short Film')
 
     expect(screen.getByLabelText(/Your skill role/)).toHaveValue('')
-    expect(neededRoles().getByText('No roles added')).toBeInTheDocument()
+    expect(screen.getByText('No roles added')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Needed roles' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add Editor' })).toBeInTheDocument()
   })
 
@@ -134,6 +135,7 @@ describe('Create Group', () => {
     expect(screen.getByText('Choose the role you fill.')).toBeInTheDocument()
     expect(screen.getByText('Add at least one role you are looking for.')).toBeInTheDocument()
     expect(screen.getByLabelText(/Group name/)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText(/Group name/)).toHaveFocus()
     expect(groupRequests()).toHaveLength(0)
   })
 
@@ -147,6 +149,7 @@ describe('Create Group', () => {
     await submit(user)
 
     expect(screen.getByText('Add at least one role you are looking for.')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Needed roles' })).toHaveFocus()
     expect(groupRequests()).toHaveLength(0)
 
     await user.click(screen.getByRole('button', { name: 'Add Drummer' }))
@@ -314,6 +317,21 @@ describe('Create Group', () => {
     expect(await screen.findByRole('option', { name: 'Music' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByLabelText(/Category/)).toBeEnabled()
+  })
+})
+
+describe('Create Group: keyboard (UX-03)', () => {
+  it('keeps focus next to the role buttons, which disappear when they are pressed', async () => {
+    mockApi()
+    const user = await openSignedIn()
+    await fillRequired(user)
+    expect(screen.getByRole('group', { name: 'Music roles' })).toHaveFocus()
+
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Add Bassist' })).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: 'Remove Drummer' }))
+    expect(screen.getByRole('list', { name: 'Needed roles' })).toHaveFocus()
   })
 })
 

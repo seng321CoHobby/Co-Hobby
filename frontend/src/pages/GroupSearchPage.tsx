@@ -10,6 +10,7 @@ import {
 import { useTags } from '../api/tags.ts'
 import { useApi } from '../api/useApi.ts'
 import ProblemAlert from '../components/ProblemAlert.tsx'
+import { focusFirstError } from '../focusFirstError.ts'
 import './GroupSearchPage.css'
 
 function plural(count: number, word: string) {
@@ -67,6 +68,7 @@ function SearchForm({ initial, onSearch }: { initial: GroupSearch; onSearch: (se
     event.preventDefault()
     if (!category) {
       setCategoryError('Choose a category to search.')
+      focusFirstError({ category: 'Choose a category to search.' })
       return
     }
     setCategoryError('')

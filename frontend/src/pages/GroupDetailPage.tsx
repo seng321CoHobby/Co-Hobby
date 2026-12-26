@@ -106,6 +106,7 @@ function joinOr(items: string[]) {
 /** The owner sees the owner actions; anyone else sees how to get into an open role. */
 function SideActions({ group, search }: { group: GroupListingResponse; search: GroupSearch }) {
   const { userId } = useAuth()
+  const location = useLocation()
   const isOwner = group.members.some((member) => member.memberRole === 'OWNER' && member.userId === userId)
 
   if (isOwner) {
@@ -126,7 +127,9 @@ function SideActions({ group, search }: { group: GroupListingResponse; search: G
       <p className="small">
         The group owner adds members to open roles. Send the owner your Collabio user ID so they can add you.
       </p>
-      {userId ? <UserIdBox userId={userId} /> : <p className="small">Sign in to see your user ID.</p>}
+      {userId ? <UserIdBox userId={userId} /> : (
+        <p className="small"><Link to="/login" state={{ from: location }}>Log in</Link> to see your user ID.</p>
+      )}
       <p className="small">No profile yet? <Link to="/profile/new">Create one first</Link>. Owners check your skill role.</p>
     </div>
   )

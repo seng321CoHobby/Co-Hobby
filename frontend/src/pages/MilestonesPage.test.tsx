@@ -52,6 +52,7 @@ describe('Milestones: start the project (US-05)', () => {
     openMilestones()
 
     expect(screen.getByText('Sign in required')).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login')
     expect(screen.queryByRole('button', { name: 'Create project in PLANNING' })).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -73,6 +74,7 @@ describe('Milestones: start the project (US-05)', () => {
 
     expect(screen.getByText('Enter a project title.')).toBeInTheDocument()
     expect(screen.getByLabelText(/Title/)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText(/Title/)).toHaveFocus()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 

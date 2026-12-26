@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GroupDetailState, GroupListingResponse } from '../api/groups.ts'
-import { GROUP_ID, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { GROUP_ID, jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
 import { signInForTest } from '../test/session.ts'
 
 const OWNER_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7'
@@ -59,11 +60,20 @@ describe('Group Detail', () => {
     expect(screen.queryByText('Manage this group')).not.toBeInTheDocument()
   })
 
-  it('asks a signed-out visitor to sign in to see their ID', () => {
+  it('brings a signed-out visitor back to the group with their ID after logging in', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () =>
+      jsonResponse({ accessToken: 'access-1', tokenType: 'Bearer', userId: USER_ID, expiresAt: '2099-01-01T00:00:00Z' })))
+    const user = userEvent.setup()
     openDetail()
-
-    expect(screen.getByText('Sign in to see your user ID.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copy my ID' })).not.toBeInTheDocument()
+
+    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' }))
+    await user.type(screen.getByLabelText('Email'), 'ada@example.com')
+    await user.type(screen.getByLabelText('Password'), 'correct horse')
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kadikoy Garage Band' })).toBeInTheDocument()
+    expect(screen.getByText(USER_ID)).toBeInTheDocument()
   })
 
   it('shows the owner actions only to the OWNER', () => {

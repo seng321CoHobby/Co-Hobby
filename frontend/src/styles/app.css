@@ -27,6 +27,8 @@ html, body { background: #fff; }
 body { font-family: var(--sans); color: var(--ink); font-size: 14px; line-height: 1.5; }
 a { color: var(--blue-dark); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* A link inside running text must not rely on its colour alone (WCAG 1.4.1). */
+p a:not(.btn), .alert a:not(.btn) { text-decoration: underline; }
 button, input, select, textarea { font: inherit; color: inherit; }
 code { font-family: var(--mono); font-size: 12px; background: #e9edf2; padding: 0 4px; border-radius: 2px; }
 
@@ -74,7 +76,7 @@ h3 { font-size: 15px; font-weight: 700; }
 .btn:hover { text-decoration: none; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-.btn.link { border: 0; background: none; color: var(--blue-dark); padding: 0; height: auto; }
+.btn.link { border: 0; background: none; color: var(--blue-dark); padding: 0; height: auto; min-height: 24px; }
 .btn.sm { height: 30px; padding: 0 12px; font-size: 13px; }
 .btn.block { width: 100%; }
 

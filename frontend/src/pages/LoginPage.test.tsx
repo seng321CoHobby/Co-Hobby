@@ -37,7 +37,17 @@ describe('Login', () => {
     expect(screen.getByText('Enter your email address.')).toBeInTheDocument()
     expect(screen.getByText('Enter your password.')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Email')).toHaveFocus()
     expect(loginCalls()).toHaveLength(0)
+  })
+
+  it('moves focus past a correct email to the missing password', async () => {
+    const user = userEvent.setup()
+    renderApp('/login')
+
+    await fillAndSubmit(user, 'ada@example.com', '')
+
+    expect(screen.getByLabelText('Password')).toHaveFocus()
   })
 
   it('rejects an email that is not an address', async () => {

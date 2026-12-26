@@ -53,6 +53,7 @@ describe('Register', () => {
     expect(screen.getByText('Use at least 8 characters.')).toBeInTheDocument()
     expect(screen.getByText('The passwords do not match.')).toBeInTheDocument()
     expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Password')).toHaveFocus()
     expect(registerCalls()).toHaveLength(0)
   })
 
