@@ -1,11 +1,29 @@
-# UML Domain Class Diagram
+# UML Domain Class Diagram — API Schemas
 
 Source of truth: `api/openapi.yaml` component schemas. Every attribute below maps to an
-OpenAPI property. PNG export: `uml-class.png`.
+OpenAPI property. The stored entities, with `User` and `RefreshToken`, are drawn in
+[`uml-class-entities.md`](uml-class-entities.md). PNG export: `uml-class.png`.
 
 ```mermaid
 classDiagram
     direction LR
+
+    class RegisterRequest {
+        +String email
+        +String password
+    }
+
+    class LoginRequest {
+        +String email
+        +String password
+    }
+
+    class AuthResponse {
+        +String accessToken
+        +String tokenType
+        +UUID userId
+        +DateTime expiresAt
+    }
 
     class TagCategory {
         +String category
@@ -86,6 +104,8 @@ classDiagram
         COMPLETED
     }
 
+    RegisterRequest ..> AuthResponse : register returns
+    LoginRequest ..> AuthResponse : login returns
     ProfileResponse --|> NewProfile : allOf
     GroupListingResponse --|> NewGroupListing : allOf
     ProjectResponse --|> NewProject : allOf
@@ -93,7 +113,7 @@ classDiagram
     GroupMember --> MemberRole : memberRole
     ProjectResponse --> ProgressStage : progressStage
     ProgressUpdateRequest --> ProgressStage : progressStage
-    NewProject "1" --> "1" GroupListingResponse : groupId references
+    NewProject "0..*" --> "1" GroupListingResponse : groupId references
     NewProfile ..> TagCategory : primaryCategory
     AddMemberRequest ..> GroupMember : creates
 ```
@@ -102,6 +122,9 @@ classDiagram
 
 | Class | Attributes | OpenAPI schema |
 |---|---|---|
+| RegisterRequest | email, password | `RegisterRequest` |
+| LoginRequest | email, password | `LoginRequest` |
+| AuthResponse | accessToken, tokenType, userId, expiresAt | `AuthResponse` |
 | NewProfile | displayName, bio, primaryCategory, skillRole, mediaUrls | `NewProfile` |
 | ProfileResponse | id, userId (+ NewProfile) | `ProfileResponse` |
 | NewGroupListing | groupName, description, category, creatorSkillRole, neededRoles | `NewGroupListing` |
@@ -116,3 +139,6 @@ classDiagram
 
 Note: `ProfileResponse`, `GroupListingResponse`, and `ProjectResponse` inherit their base
 attributes through `allOf`; the diagram shows this as generalization instead of repeating them.
+
+The refresh token is not an attribute of `AuthResponse`: it is sent only as the `httpOnly` cookie
+`cohobby_refresh`. `refreshSession` also returns `AuthResponse`, and has no request body.

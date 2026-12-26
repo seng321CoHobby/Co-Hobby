@@ -7,14 +7,16 @@ PNG export: `uml-seq-progress.png`.
 ```mermaid
 sequenceDiagram
     actor PO as Project Owner
-    participant API as Co-Hobby REST API
+    participant API as Collabio REST API
     participant DB as Database
 
     PO->>API: PATCH /projects/{projectId}/progress<br/>{progressStage}
     alt Missing or invalid bearer token
         API-->>PO: 401 Unauthorized
-    else Authenticated
-        API->>DB: find project by projectId
+    else progressStage missing or not a known stage
+        API-->>PO: 400 Bad Request (INVALID_INPUT if missing,<br/>MALFORMED_BODY if not a known stage)
+    else Authenticated, payload valid
+        API->>DB: find project by projectId and lock its row
         alt Project not found
             DB-->>API: none
             API-->>PO: 404 Not Found
@@ -23,17 +25,13 @@ sequenceDiagram
             alt Requester is not the OWNER of the project's group
                 API-->>PO: 403 Forbidden
             else Requester is OWNER
-                alt progressStage missing, not in enum, or payload invalid
-                    API-->>PO: 400 Bad Request (INVALID_INPUT if missing,<br/>MALFORMED_BODY if not a known stage)
-                else Valid enum value
-                    API->>API: is requested stage exactly the next stage after current?
-                    alt Stage skipped or moved backward
-                        API-->>PO: 409 Conflict (problem+json)
-                    else Next sequential stage
-                        API->>DB: update progressStage
-                        DB-->>API: saved project
-                        API-->>PO: 200 OK ProjectResponse
-                    end
+                API->>API: is requested stage exactly the next stage after current?
+                alt Same stage, skipped or moved backward
+                    API-->>PO: 409 Conflict (STAGE_NOT_SEQUENTIAL)
+                else Next sequential stage
+                    API->>DB: update progressStage
+                    DB-->>API: saved project
+                    API-->>PO: 200 OK ProjectResponse
                 end
             end
         end
