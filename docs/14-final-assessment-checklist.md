@@ -30,7 +30,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 
 | ID | Check | Expected evidence | Issue / PR | Owner / Reviewer | Status | QA |
 |---|---|---|---|---|---|---|
-| F1.1 | US-01 to US-07 still work on the final version. | [`13-mvp-acceptance.md`](13-mvp-acceptance.md), final check | #119 / [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146) | @beyazitKRGL / @yigitozkaya07 | 🟡 all 50 calls passed on compose; the live calls that need an account are still to run | [ ] |
+| F1.1 | US-01 to US-07 still work on the final version. | [`13-mvp-acceptance.md`](13-mvp-acceptance.md), final check | #119 / [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146), [PR #151](https://github.com/seng321CoHobby/Co-Hobby/pull/151) | @beyazitKRGL / @yigitozkaya07 | ✅ 50 of 50 calls on compose; 49 of 50 on the live site, 1 not recorded | [ ] |
 | F1.2 | US-08: register, log in, refresh and log out with a 15-minute access JWT and a rotating 7-day refresh token in an `httpOnly` cookie. | Auth integration tests, `api/openapi.yaml` | #109 / [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127) | @Bruhun / @sengProje64 | ✅ | [ ] |
 | F1.3 | US-09: login and register pages, protected routes, one refresh and retry on `401`, logout. `DevSignIn` is not in the normal build. | Component tests; the flow in the compose stack | #110 / [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128) | @bakicanerdogan / @beyazitKRGL | ✅ | [ ] |
 | F1.4 | The logo is in `docs/brand/`, the app header, the favicon and the README. | `docs/brand/README.md` | #111 / [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137) | @bakicanerdogan / @xa1res | ✅ | [ ] |
@@ -43,7 +43,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 | F2.1 | `docker compose up --build` from a fresh clone starts the database, API and web app with real login. | Fresh-clone result in the PR | #113 / [PR #129](https://github.com/seng321CoHobby/Co-Hobby/pull/129) | @sengProje64 / @Bruhun | ✅ also run by @yigitozkaya07 on a fresh clone for #119 | [ ] |
 | F2.2 | `.env.example` lists every variable, `api` and `web` have health checks, and no real secret is committed. | `.env.example`, `docker-compose.yml` | #113 / [PR #129](https://github.com/seng321CoHobby/Co-Hobby/pull/129) | @sengProje64 / @Bruhun | ✅ | [ ] |
 | F2.3 | The README has Docker instructions: prerequisites, the command, URLs, demo accounts and how to reset the data. | `README.md` "Run with Docker" | #113 / [PR #129](https://github.com/seng321CoHobby/Co-Hobby/pull/129) | @sengProje64 / @Bruhun | ✅ | [ ] |
-| F2.4 | The final version is deployed over HTTPS, and register, login and one full user flow pass on it. | <https://collabio-hobby.onrender.com>, smoke test result | #118 / [PR #133](https://github.com/seng321CoHobby/Co-Hobby/pull/133), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [PR #145](https://github.com/seng321CoHobby/Co-Hobby/pull/145) | @Bruhun / @xa1res | 🟡 the `develop` build is live on both addresses; the redeploy from `main` and the check with accounts wait for #121 | [ ] |
+| F2.4 | The final version is deployed over HTTPS, and register, login and one full user flow pass on it. | <https://collabio-hobby.onrender.com>, smoke test result | #118 / [PR #133](https://github.com/seng321CoHobby/Co-Hobby/pull/133), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [PR #145](https://github.com/seng321CoHobby/Co-Hobby/pull/145) | @Bruhun / @xa1res | ✅ checked with accounts (PR #151); the live `develop` build has the same files as `v1.0.0` | [ ] |
 
 ### F3 — Integration and E2E test reports
 
@@ -52,7 +52,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 | F3.1 | Integration tests (Failsafe, Testcontainers) cover the auth endpoints. | CI run | #109, #114 / [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127), [PR #136](https://github.com/seng321CoHobby/Co-Hobby/pull/136) | @Bruhun, @yigitozkaya07 / @sengProje64 | ✅ | [ ] |
 | F3.2 | Playwright tests cover the main flows against the compose stack in a CI `e2e` job, with a downloadable HTML report. | CI run and its Playwright artifact | #114 / [PR #136](https://github.com/seng321CoHobby/Co-Hobby/pull/136) | @yigitozkaya07 / @sengProje64 | ✅ 9 tests pass | [ ] |
 | F3.3 | The final test report gives the strategy, the number of unit, integration and E2E tests, results, coverage, and the CI run it came from. | [`12-test-report.md`](12-test-report.md) | #114 / [PR #136](https://github.com/seng321CoHobby/Co-Hobby/pull/136), [PR #140](https://github.com/seng321CoHobby/Co-Hobby/pull/140) | @yigitozkaya07 / @sengProje64 | ✅ | [ ] |
-| F3.4 | Backend line coverage stays at or above the 50% gate with the auth code included. | JaCoCo artifact of the release CI run | #109, #114 | @Bruhun, @yigitozkaya07 / @sengProje64 | 🟡 94.9% on `develop`; the release run is still to come | [ ] |
+| F3.4 | Backend line coverage stays at or above the 50% gate with the auth code included. | JaCoCo artifact of the release CI run | #109, #114 | @Bruhun, @yigitozkaya07 / @sengProje64 | ✅ 94.9%; the release [run 52001278009](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52001278009) is green | [ ] |
 
 ### F4 — SonarQube and technical debt reports
 
@@ -66,7 +66,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 
 | ID | Check | Expected evidence | Issue / PR | Owner / Reviewer | Status | QA |
 |---|---|---|---|---|---|---|
-| F5.1 | The C4 and UML diagrams and the architecture document match the final code, with a login and refresh sequence diagram and design-decision notes. | [`08-architecture.md`](08-architecture.md), [`diagrams/`](diagrams/README.md) | #117 / [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144) | @Bruhun / @bakicanerdogan | ✅ | [ ] |
+| F5.1 | The C4 and UML diagrams and the architecture document match the final code, with a login and refresh sequence diagram and design-decision notes. | [`08-architecture.md`](08-architecture.md), [`diagrams/`](diagrams/README.md) | #117 / [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144), [PR #149](https://github.com/seng321CoHobby/Co-Hobby/pull/149) | @Bruhun / @bakicanerdogan | ✅ | [ ] |
 | F5.2 | There is a timed demo script with a backup plan, and defense notes for every member. | [`17-demo-and-defense.md`](17-demo-and-defense.md) | #119 / [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142) | @beyazitKRGL / @yigitozkaya07 | ✅ | [ ] |
 | F5.3 | The whole team has held one full rehearsal before 2026-12-26. | Rehearsal log in `docs/17-demo-and-defense.md` | #119 | @beyazitKRGL / @yigitozkaya07 | 🔴 the rehearsal log is empty | [ ] |
 | F5.4 | The final checklist is merged and kept current. | This file | #108 / [PR #125](https://github.com/seng321CoHobby/Co-Hobby/pull/125) | @xa1res / @Bruhun | ✅ | [ ] |
@@ -75,15 +75,15 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 
 | ID | Check | Expected evidence | Issue | Status | QA |
 |---|---|---|---|---|---|
-| S1 | Team information: team 19, Co-Hobby, and members with student numbers and GitHub accounts. | `docs/16-final-submission.md` | #120 | 🟡 in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
-| S2 | The repository link: <https://github.com/seng321CoHobby/Co-Hobby> | `docs/16-final-submission.md` | #120 | 🟡 in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
-| S3 | The submitted version: the annotated `v1.0.0` tag on `main` and its GitHub Release. | Releases page | #121 | 🔴 | [ ] |
-| S4 | Each member's name and responsibilities. | `docs/16-final-submission.md`, [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) | #120 | 🟡 in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126), with the final contributions; every member should read their own part | [ ] |
-| S5 | Links to the issues, pull requests, technical documentation, architecture diagrams, test reports and CI runs. | Traceability table in the report | #120 | 🟡 in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126); the release run is missing | [ ] |
-| S6 | Links to the Sonar dashboard and the technical debt report. | `docs/16-final-submission.md` | #116, #120 | 🟡 in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
-| S7 | Docker instructions. | `README.md`, linked from the report | #113, #120 | 🟡 in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126); the instructions in `README.md` are final ([PR #129](https://github.com/seng321CoHobby/Co-Hobby/pull/129)) | [ ] |
-| S8 | The link to the working (deployed) system. | `README.md`, `docs/16-final-submission.md` | #118, #120 | 🟡 in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126); the check on the release build waits for #118 | [ ] |
-| S9 | The GitHub Release attaches the test, coverage and technical debt reports, and its notes link the CI run, the Sonar report and the live system. | `v1.0.0` GitHub Release | #121 | 🔴 | [ ] |
+| S1 | Team information: team 19, Co-Hobby, and members with student numbers and GitHub accounts. | `docs/16-final-submission.md` | #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
+| S2 | The repository link: <https://github.com/seng321CoHobby/Co-Hobby> | `docs/16-final-submission.md` | #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
+| S3 | The submitted version: the annotated `v1.0.0` tag on `main` and its GitHub Release. | Releases page | #121 | ✅ [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) | [ ] |
+| S4 | Each member's name and responsibilities. | `docs/16-final-submission.md`, [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) | #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126), with the final contributions; every member should read their own part | [ ] |
+| S5 | Links to the issues, pull requests, technical documentation, architecture diagrams, test reports and CI runs. | Traceability table in the report | #120 | ✅ in the report, with the release run | [ ] |
+| S6 | Links to the Sonar dashboard and the technical debt report. | `docs/16-final-submission.md` | #116, #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
+| S7 | Docker instructions. | `README.md`, linked from the report | #113, #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126); the instructions in `README.md` are final ([PR #129](https://github.com/seng321CoHobby/Co-Hobby/pull/129)) | [ ] |
+| S8 | The link to the working (deployed) system. | `README.md`, `docs/16-final-submission.md` | #118, #120 | ✅ in the report | [ ] |
+| S9 | The GitHub Release attaches the test, coverage and technical debt reports, and its notes link the CI run, the Sonar report and the live system. | `v1.0.0` GitHub Release | #121 | ✅ [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) | [ ] |
 | S10 | Every link in the README and the final report opens from a logged-out browser. | QA-07 sweep | #122 | 🔴 | [ ] |
 | S11 | The submission is on Microsoft Teams before the deadline. | Teams submission | #122 | 🔴 | [ ] |
 
@@ -105,18 +105,18 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 | ID | Check | How to verify | Status on 2026-12-26 | QA |
 |---|---|---|---|---|
 | P1 | Repository history stays intact: no force-push, history rewrite or squash on `main` or `develop`. | Repository activity log | No force-push on `main` or `develop`; the ruleset blocks it for both branches | [ ] |
-| P2 | The release PR `develop` → `main` uses a merge commit. | Release PR | The ruleset allows merge and rebase, so choose "Create a merge commit" by hand | [ ] |
-| P3 | Every final PR targets `develop`, references its issue (`Refs #N`), and has one approval and green `backend` and `frontend` checks before merge. | PR list from #123 on | PRs #123 to #146, except the open #126, were merged with one approval and green checks. #126 was approved by @yigitozkaya07 and @Bruhun at `eedecbb`; a later push needs a new approval | [ ] |
-| P4 | Commits follow Conventional Commits and reference the issue. | `git log sprint-3..origin/develop` | All 53 non-merge commits between `sprint-3` and `develop` at `a272632` reference an issue. 51 follow Conventional Commits; `b1777a3` and `abdf609` start with `ops:`, which is not a standard type, and stay as they are because the history is not rewritten (P1). To be checked again in the sweep | [ ] |
+| P2 | The release PR `develop` → `main` uses a merge commit. | Release PR | Done: PR #150 was merged with the merge commit `9ed020f` | [ ] |
+| P3 | Every final PR targets `develop`, references its issue (`Refs #N`), and has one approval and green `backend` and `frontend` checks before merge. | PR list from #123 on | PRs #123 to #152 were merged with an approval and green checks, except #148, which is open, and #147, which went into the branch of #126. The release PR #150 targets `main` | [ ] |
+| P4 | Commits follow Conventional Commits and reference the issue. | `git log sprint-3..origin/develop` | All 66 non-merge commits between `sprint-3` and `v1.0.0` reference an issue. 64 follow Conventional Commits; `b1777a3` and `abdf609` start with `ops:`, which is not a standard type, and stay as they are because the history is not rewritten (P1). To be checked again in the sweep | [ ] |
 | P5 | Every final issue has the `Final Submission` milestone, the `final` label, one Responsible owner and one Reviewer. | Issue list filtered by milestone | Confirmed for all 15 issues (#108–#122); no open issue is outside the milestone | [ ] |
 | P6 | No real secret is committed (NFR-S-04). | Repository search, Sonar hotspots | Only local defaults, marked as such, are in the repository, and `.env` is git-ignored. Sonar shows no open security hotspot. To be checked again on the tag | [ ] |
-| P7 | Every final issue is closed after its evidence is merged. | Issue list | 8 closed, 7 open (#112, #117–#122). The main work of #112 is merged; the follow-up PR #148 is open | [ ] |
+| P7 | Every final issue is closed after its evidence is merged. | Issue list | 10 closed, 5 open (#112, #117, #119, #120, #122). The main work of #112 is merged; the follow-up PR #148 is open and not part of `v1.0.0` | [ ] |
 
 ## 6. Status and Mid-Point Check
 
-The mid-point check was on 2026-12-23. This is the state on 2026-12-26: `develop` is at `a272632`. Its [CI run](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51975618136) is green in all five jobs. Only documents changed since `6e1d4c0` (PRs #144, #145 and #146).
+The mid-point check was on 2026-12-23. This is the state on 2026-12-26: `v1.0.0` is released from `main` at `9ed020f`, and its CI [run 52001278009](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52001278009) is green in `backend`, `frontend`, `docker` and `e2e`. Only documents changed since `6e1d4c0`.
 
-**Result:** eight of the 15 issues are closed (#108–#111, #113–#116), and the architecture documents of #117 and the main work of #112 are merged. What is left is the live checks with accounts, the report, the release, the redeployment and the final sweep.
+**Result:** ten of the 15 issues are closed (#108–#111, #113–#116, #118, #121), and the architecture documents of #117, the acceptance check of #119 and the main work of #112 are merged. What is left is the rehearsal, the final sweep and the submission.
 
 | Issue | Owner | Target | Waits for | State on 2026-12-26 | Flag |
 |---|---|---|---|---|---|
@@ -127,14 +127,14 @@ The mid-point check was on 2026-12-23. This is the state on 2026-12-26: `develop
 | #110 US-09 auth frontend | @bakicanerdogan | 12-23 | — | PR #128 merged, issue closed | Done |
 | #112 UX-03 UI polish | @beyazitKRGL | 12-23 | — | PRs #123 and #135 merged, logo added with PR #137 | Main work done; follow-up PR #148 is open |
 | #113 OPS-08 Docker | @sengProje64 | 12-23 | — | PR #129 merged, issue closed | Done |
-| #117 ARCH-06 architecture | @Bruhun | 12-24 | — | PR #144 merged; PR #149 (live address) approved, checks green | Merge #149, then close the issue |
+| #117 ARCH-06 architecture | @Bruhun | 12-24 | — | PRs #144 and #149 merged | Done; the issue can be closed |
 | #114 QA-04 E2E tests | @yigitozkaya07 | 12-25 | — | PRs #136 and #140 merged, issue closed | Done |
 | #116 QA-06 technical debt | @yigitozkaya07 | 12-25 | — | PRs #134 and #140 merged, issue closed | Done |
-| #118 OPS-10 redeploy | @Bruhun | 12-26 | #121 | PRs #133, #138, #141, #143 and #145 merged | The redeploy waits for the release |
-| #119 PO-02 demo and defense | @beyazitKRGL | 12-26 | — | Compose check passed, results merged with PR #146. The live checks with accounts, the release decision and the rehearsal are open | **Due today** |
-| #120 DOC-11 final report | @xa1res | 12-26 | #117, #118, #119, #121 | PR #126 is reviewed and has the finished work of PR #147; the release links are missing | **Due today** |
-| #121 OPS-11 release | @sengProje64 | 12-26 | PR #126 | Not started | **Due today** — blocks #118 and #122 |
-| #122 QA-07 final sweep | @xa1res | 12-26 | #121 | Not started | Waits for the release |
+| #118 OPS-10 redeploy | @Bruhun | 12-26 | #121 | PRs #133, #138, #141, #143 and #145 merged, live site checked, issue closed | Done |
+| #119 PO-02 demo and defense | @beyazitKRGL | 12-26 | — | Compose and live checks passed and the release decision is recorded (PRs #146, #151). The rehearsal log is empty | Rehearsal open |
+| #120 DOC-11 final report | @xa1res | 12-26 | #117, #118, #119, #121 | PR #126 merged; the release links are added after the release | Done with this update |
+| #121 OPS-11 release | @sengProje64 | 12-26 | — | PRs #150 and #152 merged, `v1.0.0` published, issue closed | Done |
+| #122 QA-07 final sweep | @xa1res | 12-26 | #120 | The release is out; the sweep and the upload are open | **Due today** |
 
 ### Risks and proposed actions (for the team to confirm)
 
@@ -144,9 +144,9 @@ R1, R5, R6 and R7 of the earlier checks are solved: US-08, US-09, Docker, the ba
 |---|---|---|---|
 | R2 | The live API sleeps on the free plan, and the first request can then take more than two minutes. The README now says so. | Open the live site a few minutes before the demo and before the jury opens the link. | @Bruhun |
 | R3 | The final issues depend on each other in a circle: #121 and #120 wait for all others, and #118 redeploys after the release. | Follow the release order below. | @sengProje64, @xa1res |
-| R4 | `render.yaml` says to deploy from `develop`, but #118 redeploys from `main`. | Set the Render branch to `main` after the release. | @Bruhun |
-| R8 | The submission is due on 2026-12-27, and the release, the redeployment and the sweep have to follow each other. | Merge #126 and start the release on 2026-12-26. Every merge puts the other branches behind `develop`, and the ruleset asks for an up-to-date branch. | @Bruhun, @beyazitKRGL, @xa1res, @sengProje64 |
-| R9 | The live checks with accounts and the full rehearsal have no recorded result yet. | Run both before the tag, or record them as open in the report. | @beyazitKRGL, whole team |
+| R4 | `render.yaml` says to deploy from `develop`, but #118 redeploys from `main`. | Set the Render branch to `main`. Not urgent: `develop` had the same files as `v1.0.0` at the release. | @Bruhun |
+| R8 | The submission is due on 2026-12-27, and the release, the redeployment and the sweep have to follow each other. | The release is out. Finish the sweep and the submission. | @Bruhun, @beyazitKRGL, @xa1res, @sengProje64 |
+| R9 | The full rehearsal has no recorded result yet. | Hold it before the demo and fill in the log. | @beyazitKRGL, whole team |
 
 ### Release order
 
