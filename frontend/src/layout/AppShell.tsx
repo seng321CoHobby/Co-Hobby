@@ -1,4 +1,7 @@
-import { Link, Outlet, useLocation } from 'react-router'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { Link, matchRoutes, Outlet, useLocation } from 'react-router'
+import { pageRoutes } from '../screens.ts'
+import logo from '../assets/logo.svg'
 import { activeTab, type TabId } from './activeTab.ts'
 import UserMenu from './UserMenu.tsx'
 
@@ -16,17 +19,30 @@ const tabs: Tab[] = [
   { id: 'project', label: 'My project' },
 ]
 
+/** Moves keyboard focus to the page without changing the URL, which would drop the router state. */
+function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault()
+  document.getElementById('content')?.focus()
+}
+
 /** Page frame shared by every screen: logo, main tabs, and the user area (docs/figma). */
 export default function AppShell() {
   const { pathname } = useLocation()
   const current = activeTab(pathname)
+  const [logoutFailed, setLogoutFailed] = useState(false)
+  const title = matchRoutes(pageRoutes, pathname)?.[0]?.route.title ?? 'Page not found'
+
+  // Each screen has its own tab title, so screen reader users hear where they are (WCAG 2.4.2).
+  useEffect(() => {
+    document.title = `${title} · Collabio`
+  }, [title])
 
   return (
     <>
+      <a className="skip-link" href="#content" onClick={skipToContent}>Skip to content</a>
       <header className="topbar">
         <Link to="/" className="logo">
-          <span className="mark" aria-hidden="true">Co</span>
-          Co-Hobby
+          <img src={logo} alt="Collabio" width="133" height="32" />
         </Link>
         <nav className="tabs" aria-label="Main">
           {tabs.map((tab) => {
@@ -47,9 +63,19 @@ export default function AppShell() {
             )
           })}
         </nav>
-        <UserMenu />
+        <UserMenu onLogout={setLogoutFailed} />
       </header>
-      <Outlet />
+      {logoutFailed && (
+        <div className="alert warn shell-notice" role="alert">
+          <b>Log out did not reach the server</b>
+          You are still signed in, and your login stays valid for up to 7 days on this browser. Check
+          your connection and choose Log out again.
+          <button type="button" className="btn sm" onClick={() => setLogoutFailed(false)}>Dismiss</button>
+        </div>
+      )}
+      <div id="content" tabIndex={-1}>
+        <Outlet />
+      </div>
     </>
   )
 }

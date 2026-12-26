@@ -4,9 +4,10 @@ import { requestDevToken } from '../auth/devToken.ts'
 import { useAuth } from '../auth/useAuth.ts'
 
 /**
- * Sign-in for development: gets a test token from the backend's local JWT stub (DD-03).
- * UserMenu decides when it is shown. In a built app (the public demo, issue #72) it is labelled
- * "Demo sign-in", so nobody mistakes it for a real account.
+ * Demo sign-in, for the course demo only: gets a test token without an account from the backend's
+ * demo sign-in (DD-03). UserMenu shows it only in a build made with VITE_DEV_SIGN_IN=true. In a
+ * built app (the public demo, issue #72) it is labelled "Demo sign-in", so nobody mistakes it for
+ * a real account. The token has no refresh cookie behind it, so it is lost on reload.
  */
 const LABEL = import.meta.env.DEV ? 'Dev sign-in' : 'Demo sign-in'
 
@@ -20,7 +21,7 @@ export default function DevSignIn() {
     setError(null)
     try {
       const token = await requestDevToken()
-      signIn(token.accessToken, token.userId, token.expiresAt)
+      signIn(token.accessToken, token.userId)
     } catch (caught) {
       setError(toApiError(caught))
     } finally {

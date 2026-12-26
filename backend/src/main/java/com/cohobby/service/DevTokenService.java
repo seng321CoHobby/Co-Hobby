@@ -1,52 +1,40 @@
 package com.cohobby.service;
 
-import com.cohobby.config.DevJwtProperties;
+import com.cohobby.config.DemoSignIn;
 import com.cohobby.dto.DevTokenResponse;
-import java.time.Clock;
-import java.time.Instant;
+import com.cohobby.error.ForbiddenException;
+import com.cohobby.repository.UserRepository;
+import com.cohobby.service.AccessTokenService.AccessToken;
+import java.time.Duration;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-/** Issues signed test tokens for the local JWT stub. Exists only in the {@code dev} and {@code demo} profiles. */
+/** Issues tokens without a password for the demo sign-in, but never for a registered account. */
 @Service
-@Profile({"dev", "demo"})
+@DemoSignIn
 public class DevTokenService {
 
-    private final JwtEncoder jwtEncoder;
-    private final DevJwtProperties properties;
-    private final Clock clock;
+    /** Longer than a normal access token, because the demo sign-in has no refresh token. */
+    static final Duration TTL = Duration.ofHours(8);
 
-    @Autowired
-    public DevTokenService(JwtEncoder jwtEncoder, DevJwtProperties properties) {
-        this(jwtEncoder, properties, Clock.systemUTC());
+    private final AccessTokenService accessTokenService;
+    private final UserRepository userRepository;
+
+    public DevTokenService(AccessTokenService accessTokenService, UserRepository userRepository) {
+        this.accessTokenService = accessTokenService;
+        this.userRepository = userRepository;
     }
 
-    DevTokenService(JwtEncoder jwtEncoder, DevJwtProperties properties, Clock clock) {
-        this.jwtEncoder = jwtEncoder;
-        this.properties = properties;
-        this.clock = clock;
-    }
-
-    /** Issues a token whose {@code sub} is the given user ID, or a new random one when it is null. */
+    /**
+     * Issues a token whose {@code sub} is the given user ID, or a new random one when it is null.
+     * The seeded demo users have no account, so they work; a registered user needs the password.
+     */
     public DevTokenResponse issueToken(UUID requestedUserId) {
+        if (requestedUserId != null && userRepository.existsById(requestedUserId)) {
+            throw new ForbiddenException("This user has an account. Sign in with its email and password.");
+        }
         UUID userId = requestedUserId != null ? requestedUserId : UUID.randomUUID();
-        Instant now = clock.instant();
-        Instant expiresAt = now.plus(properties.ttl());
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(properties.issuer())
-                .subject(userId.toString())
-                .issuedAt(now)
-                .expiresAt(expiresAt)
-                .build();
-        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
-        return new DevTokenResponse(token, "Bearer", userId, expiresAt);
+        AccessToken token = accessTokenService.issue(userId, TTL);
+        return new DevTokenResponse(token.value(), "Bearer", userId, token.expiresAt());
     }
 }

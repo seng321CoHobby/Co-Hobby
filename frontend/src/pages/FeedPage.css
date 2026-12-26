@@ -12,3 +12,12 @@
 @media (max-width: 720px) {
   .feed-page .steps { grid-template-columns: 1fr; }
 }
+/* Phones: each project becomes a block (title, description, stage) instead of three narrow columns. */
+@media (max-width: 640px) {
+  .feed-page .tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .feed-page .tbl, .feed-page .tbl tbody, .feed-page .tbl tr, .feed-page .tbl td { display: block; }
+  .feed-page .tbl tr { padding: 12px 0; border-top: 1px solid var(--line); }
+  .feed-page .tbl tr:last-child { border-bottom: 1px solid var(--line); }
+  .feed-page .tbl td, .feed-page .tbl tr:first-child td { width: auto; padding: 2px 0; border: 0; }
+  .feed-page .tbl td:nth-child(2) { color: var(--ink-2); }
+}

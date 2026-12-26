@@ -21,7 +21,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * applies V1 and the DD-04 constraints reject invalid data. Skipped when Docker is not available.
  */
 @SpringBootTest
-@ActiveProfiles("dev")
+@ActiveProfiles("test")
 @Testcontainers(disabledWithoutDocker = true)
 class SchemaMigrationIT {
 

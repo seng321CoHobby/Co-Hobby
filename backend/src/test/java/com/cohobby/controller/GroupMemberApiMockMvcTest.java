@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cohobby.config.DevJwtConfig;
+import com.cohobby.config.JwtConfig;
 import com.cohobby.config.SecurityConfig;
 import com.cohobby.domain.MemberRole;
 import com.cohobby.dto.AddMemberRequest;
@@ -42,8 +42,8 @@ import org.springframework.test.web.servlet.ResultActions;
 
 /** addGroupMember over HTTP: status codes and bodies from api/openapi.yaml. */
 @WebMvcTest(GroupController.class)
-@Import({SecurityConfig.class, DevJwtConfig.class, ProblemWriter.class})
-@ActiveProfiles("dev")
+@Import({SecurityConfig.class, JwtConfig.class, ProblemWriter.class})
+@ActiveProfiles("test")
 class GroupMemberApiMockMvcTest {
 
     private static final UUID OWNER_ID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6");

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { toApiError, type ApiError } from '../api/client.ts'
-import type { AddMemberRequest, GroupListingResponse, GroupState } from '../api/groups.ts'
+import { groupDetailState, type AddMemberRequest, type GroupListingResponse, type GroupSearch, type GroupState } from '../api/groups.ts'
 import { useApi } from '../api/useApi.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import ProblemAlert from '../components/ProblemAlert.tsx'
@@ -13,7 +13,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 export default function MemberAssignmentPage() {
   const { groupId = '' } = useParams()
   const { userId } = useAuth()
-  const group = (useLocation().state as GroupState | null)?.group
+  const { group, search } = (useLocation().state as GroupState | null) ?? {}
 
   return (
     <main className="page member-assignment-page">
@@ -28,7 +28,7 @@ export default function MemberAssignmentPage() {
       </div>
       {userId ? (
         // The key gives every user and group an empty form.
-        <AssignMemberForm key={`${userId}:${groupId}`} groupId={groupId} initialGroup={group} />
+        <AssignMemberForm key={`${userId}:${groupId}`} groupId={groupId} initialGroup={group} search={search} />
       ) : (
         <div className="alert info">
           <b>Sign in required</b>
@@ -41,7 +41,13 @@ export default function MemberAssignmentPage() {
 
 type FieldErrors = { userId?: string; skillRole?: string }
 
-function AssignMemberForm({ groupId, initialGroup }: { groupId: string; initialGroup?: GroupListingResponse }) {
+interface FormProps {
+  groupId: string
+  initialGroup?: GroupListingResponse
+  search?: GroupSearch
+}
+
+function AssignMemberForm({ groupId, initialGroup, search }: FormProps) {
   const api = useApi()
   const { signOut } = useAuth()
   const [group, setGroup] = useState(initialGroup)
@@ -165,7 +171,10 @@ function AssignMemberForm({ groupId, initialGroup }: { groupId: string; initialG
 
           <div className="actions">
             <span className="hint member-note">The member joins with the MEMBER role.</span>
-            <Link className="btn" to={`/groups/${groupId}`}>Cancel</Link>
+            {/* With the group, Screen 04 can show it (and the members just added) instead of asking for a search. */}
+            <Link className="btn" to={`/groups/${groupId}`} state={group ? groupDetailState(group, search) : undefined}>
+              {assigned ? 'Back to the group' : 'Cancel'}
+            </Link>
             <button type="submit" className="btn primary" disabled={busy}>
               {busy ? 'Assigning…' : 'Assign member'}
             </button>

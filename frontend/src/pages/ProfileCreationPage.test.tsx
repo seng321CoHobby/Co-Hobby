@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { jsonResponse, renderApp, USER_ID, problemResponse } from '../test/renderApp.tsx'
+import { signInForTest } from '../test/session.ts'
 
 const TAGS = [
   { category: 'Music', roles: ['Guitarist', 'Drummer'] },
@@ -28,8 +29,7 @@ function profileRequests() {
 }
 
 async function openSignedIn() {
-  const expiresAt = new Date(Date.now() + 60_000).toISOString()
-  sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+  signInForTest()
   const user = userEvent.setup()
   renderApp('/profile/new')
   await screen.findByRole('option', { name: 'Music' })
@@ -51,10 +51,10 @@ beforeEach(() => {
 })
 
 describe('Profile Creation', () => {
-  it('asks a signed-out visitor to sign in instead of showing the form', () => {
+  it('sends a signed-out visitor to the Login page instead of showing the form', () => {
     renderApp('/profile/new')
 
-    expect(screen.getByText('Sign in required')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Create profile' })).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -202,21 +202,45 @@ describe('Profile Creation', () => {
     expect(screen.getByLabelText(/Display name/)).toHaveValue('Deniz Yılmaz')
   })
 
-  it('goes back to the sign-in notice on 401', async () => {
-    mockApi(problem(401, 'INVALID_TOKEN', 'The Bearer token is invalid or has expired.', 'Unauthorized'))
+  it('sends the user to the Login page when a 401 cannot be fixed by a refresh', async () => {
+    fetchMock.mockImplementation(async (url) => {
+      if (url === '/api/v1/tags') return jsonResponse(TAGS)
+      if (url === '/api/v1/auth/refresh') return problemResponse(401, 'INVALID_REFRESH_TOKEN', 'Unauthorized')
+      return problemResponse(401, 'INVALID_TOKEN', 'Unauthorized')
+    })
     const user = await openSignedIn()
 
     await fillRequired(user)
     await submit(user)
 
-    expect(await screen.findByText('Sign in required')).toBeInTheDocument()
-    expect(sessionStorage.getItem('cohobby.session')).toBeNull()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
+  })
+
+  it('renews the session after a 401 and repeats the request with the new token', async () => {
+    let posts = 0
+    fetchMock.mockImplementation(async (url) => {
+      if (url === '/api/v1/tags') return jsonResponse(TAGS)
+      if (url === '/api/v1/auth/refresh') {
+        return jsonResponse({ accessToken: 'fresh-token', tokenType: 'Bearer', userId: USER_ID, expiresAt: '2099-01-01T00:00:00Z' })
+      }
+      posts += 1
+      return posts === 1
+        ? problemResponse(401, 'INVALID_TOKEN', 'Unauthorized')
+        : jsonResponse({ id: 'p1', userId: USER_ID }, 201)
+    })
+    const user = await openSignedIn()
+
+    await fillRequired(user)
+    await submit(user)
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Profile created')
+    expect(profileRequests().map(([, init]) => new Headers(init?.headers).get('Authorization')))
+      .toEqual(['Bearer dev-token', 'Bearer fresh-token'])
   })
 
   it('shows an error when the tags cannot be loaded', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
-    const expiresAt = new Date(Date.now() + 60_000).toISOString()
-    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+    signInForTest()
 
     renderApp('/profile/new')
 
@@ -227,8 +251,7 @@ describe('Profile Creation', () => {
   it('loads the tags again when the user presses Try again', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
     mockApi()
-    const expiresAt = new Date(Date.now() + 60_000).toISOString()
-    sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+    signInForTest()
     const user = userEvent.setup()
     renderApp('/profile/new')
 

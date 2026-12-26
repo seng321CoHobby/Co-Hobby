@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { groupSearchQuery, type GroupDetailState, type GroupListingResponse } from '../api/groups.ts'
+import { groupSearchQuery, type GroupDetailState, type GroupListingResponse, type GroupSearch } from '../api/groups.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import './GroupDetailPage.css'
 
@@ -52,7 +52,7 @@ export default function GroupDetailPage() {
       <div className="two">
         <RolesTable group={group} />
         <aside>
-          <SideActions group={group} />
+          <SideActions group={group} search={search} />
         </aside>
       </div>
     </main>
@@ -104,7 +104,7 @@ function joinOr(items: string[]) {
 }
 
 /** The owner sees the owner actions; anyone else sees how to get into an open role. */
-function SideActions({ group }: { group: GroupListingResponse }) {
+function SideActions({ group, search }: { group: GroupListingResponse; search: GroupSearch }) {
   const { userId } = useAuth()
   const isOwner = group.members.some((member) => member.memberRole === 'OWNER' && member.userId === userId)
 
@@ -113,8 +113,8 @@ function SideActions({ group }: { group: GroupListingResponse }) {
       <div className="panel">
         <h3>Manage this group</h3>
         <div className="stack owner-actions">
-          <Link className="btn primary block" to={`/groups/${group.id}/members/new`} state={{ group }}>Assign a member to an open role</Link>
-          <Link className="btn block" to={`/groups/${group.id}/project`}>Start the group project</Link>
+          <Link className="btn primary block" to={`/groups/${group.id}/members/new`} state={{ group, search }}>Assign a member to an open role</Link>
+          <Link className="btn block" to={`/groups/${group.id}/project`} state={{ group, search }}>Start the group project</Link>
         </div>
       </div>
     )
@@ -124,7 +124,7 @@ function SideActions({ group }: { group: GroupListingResponse }) {
     <div className="panel">
       <h3>{group.neededRoles.length > 0 ? `Want the ${joinOr(group.neededRoles)} role?` : 'All roles are filled'}</h3>
       <p className="small">
-        The group owner adds members to open roles. Send the owner your Co-Hobby user ID so they can add you.
+        The group owner adds members to open roles. Send the owner your Collabio user ID so they can add you.
       </p>
       {userId ? <UserIdBox userId={userId} /> : <p className="small">Sign in to see your user ID.</p>}
       <p className="small">No profile yet? <Link to="/profile/new">Create one first</Link>. Owners check your skill role.</p>

@@ -9,7 +9,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * Base class for integration tests (*IT) against a real PostgreSQL: the whole application with the
- * dev JWT stub and MockMvc. Skipped without Docker; CI fails instead (see .github/workflows/ci.yml).
+ * test profile and MockMvc. Skipped without Docker; CI fails instead (see .github/workflows/ci.yml).
  *
  * <p>One container is started for all subclasses and never stopped, and Spring reuses the
  * application context between them, so the suite starts PostgreSQL once. The database is shared:
@@ -24,7 +24,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("dev")
+@ActiveProfiles("test")
 @Testcontainers(disabledWithoutDocker = true)
 public abstract class PostgresIntegrationTest {
 

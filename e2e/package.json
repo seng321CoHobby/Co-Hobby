@@ -1,0 +1,21 @@
+{
+  "name": "cohobby-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Co-Hobby end-to-end tests (Playwright) against the Docker Compose stack",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "~6.0.3"
+  }
+}

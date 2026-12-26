@@ -1,12 +1,21 @@
-# Co-Hobby
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg">
+    <img alt="Collabio logo" src="docs/brand/logo.svg" width="360">
+  </picture>
+</p>
+
+# Collabio
 
 [![CI](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/seng321CoHobby/Co-Hobby/actions/workflows/ci.yml?query=branch%3Adevelop)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=seng321CoHobby_Co-Hobby&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=seng321CoHobby_Co-Hobby)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=seng321CoHobby_Co-Hobby&metric=coverage)](https://sonarcloud.io/summary/new_code?id=seng321CoHobby_Co-Hobby)
 
 **Course:** SENG 321  
 **Team Number:** 19  
-**Project Name:** Co-Hobby
+**Project Name:** Collabio (formerly Co-Hobby)
 
-Co-Hobby helps solo hobbyists find groups with suitable skill vacancies and helps formed groups track and share their projects through sequential milestones.
+Collabio helps solo hobbyists find groups with suitable skill vacancies and helps formed groups track and share their projects through sequential milestones.
 
 ## Team members
 
@@ -60,25 +69,71 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 | 7 | MVP acceptance check and demo script | [docs/13-mvp-acceptance.md](docs/13-mvp-acceptance.md) | [#73](https://github.com/seng321CoHobby/Co-Hobby/issues/73) |
 | 8 | Combined Sprint 3 submission report | [docs/seng_321_sprint_3_submission.md](docs/seng_321_sprint_3_submission.md) | [#75](https://github.com/seng321CoHobby/Co-Hobby/issues/75) |
 
+## Final submission
+
+The final submission report is [docs/16-final-submission.md](docs/16-final-submission.md) ([#120](https://github.com/seng321CoHobby/Co-Hobby/issues/120)). It is a draft until the `v1.0.0` release.
+
 ## Live demo
 
-**Live URL:** https://cohobby-web.onrender.com (API: https://cohobby-api.onrender.com/api/v1, e.g. [`/feed/projects`](https://cohobby-api.onrender.com/api/v1/feed/projects)).
+**Live URL:** https://collabio-hobby.onrender.com (API: https://cohobby-api.onrender.com/api/v1, e.g. [`/feed/projects`](https://cohobby-api.onrender.com/api/v1/feed/projects)).
 
-- Hosted on Render's free plan from `render.yaml` (Blueprint): the REST API (Docker), PostgreSQL 16 and the web app (static site), all over HTTPS. Secrets live in Render's environment settings; none are committed (NFR-S-04).
-- **Demo sign-in:** the deployed build uses the local JWT stub (DD-03) as a clearly labelled "Demo sign-in" button, through the `demo` backend profile. It creates a test user with no password. This is a course-demo limitation: anyone can also get a token for a seeded user ID (Ada, Cem, ...) and change that user's groups. A real release uses the `prod` profile with an external identity provider.
-- Demo seed data (`backend/src/main/resources/db/demo`) adds three groups, four profiles and one completed, shared project, so the feed is not empty.
-- Free instances sleep after about 15 minutes without traffic; the first request after that takes up to a minute.
+- The earlier address, https://cohobby-web.onrender.com, still works and shows the same app and data. Logins are separate for each address.
+- Hosted on Render's free plan from `render.yaml` (Blueprint): the REST API (Docker), PostgreSQL 16 and the web app (a static site for each of the two addresses), all over HTTPS. Secrets live in Render's environment settings; none are committed (NFR-S-04).
+- **Signing in:** register an account, or log in with email and password (DD-03, US-08, US-09). The passwordless "Demo sign-in" of the earlier demo is switched off (`COHOBBY_DEMO_SIGN_IN_ENABLED`, `VITE_DEV_SIGN_IN`).
+- Demo seed data (`backend/src/main/resources/db/demo`) adds eight groups, 14 profiles and one completed, shared project, so the feed is not empty.
+- Free instances sleep after about 15 minutes without traffic; the first request after that can take more than two minutes.
 - Render's free PostgreSQL expires about 30 days after it is created, so the demo may go offline after the course review unless the database is upgraded or re-created.
 
-## Run locally
+## Run with Docker
 
-With Docker, from the repository root:
+**Prerequisites:** Docker with Docker Compose v2 (Docker Desktop on Windows and macOS), about 2 GB of free memory, and the ports 3000 and 8080 free. Nothing else: Java, Node and PostgreSQL run inside the containers.
+
+From the repository root:
 
 ```bash
 docker compose up --build
 ```
 
-Then open http://localhost:3000 (the API is on http://localhost:8080/api/v1). This runs the web app, the API with the `demo` profile and PostgreSQL. `docker compose down -v` stops it and deletes the data. For backend or frontend development without Docker, see [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md).
+The first build takes a few minutes. When `docker compose ps` shows all three services as `healthy`, open:
+
+| What | URL |
+|---|---|
+| Web app | http://localhost:3000 |
+| REST API | http://localhost:8080/api/v1 (for example [`/tags`](http://localhost:8080/api/v1/tags)) |
+
+The web app calls the API through nginx on the same origin (`/api`), so the sign-in cookie works without any CORS setup.
+
+**Demo accounts.** The `demo` profile loads sample groups, a shared project and 14 accounts. All of them use the password `demo-password`:
+
+| Email | Profile |
+|---|---|
+| `ada@demo.cohobby` | Music / Guitarist, owner of "Garage Riffs" |
+| `bora@demo.cohobby` | Music / Drummer, owner of "Lo-fi Sessions" |
+| `cem@demo.cohobby` | Short Film / Director, owner of "Campus Shorts" |
+| `deniz@demo.cohobby` | Short Film / Editor, member of "Campus Shorts" |
+| `elif@demo.cohobby` | Game Development / Programmer, owner of "Pixel Forge" |
+| `furkan@demo.cohobby` | Game Development / 2D/3D Artist, member of "Pixel Forge" |
+| `gizem@demo.cohobby` | Dance / Choreographer, owner of "Studio Steps" |
+| `hakan@demo.cohobby` | Dance / Dancer, member of "Studio Steps" |
+| `ipek@demo.cohobby` | Theatre / Stage Director, owner of "Black Box Players" |
+| `kaan@demo.cohobby` | Theatre / Stage Actor, member of "Black Box Players" |
+| `lale@demo.cohobby` | Sports / Midfielder, owner of "Sunday Eleven" |
+| `mert@demo.cohobby` | Sports / Goalkeeper, member of "Sunday Eleven" |
+| `nehir@demo.cohobby` | Hiking / Hike Leader, owner of "Trail Mates" |
+| `onur@demo.cohobby` | Hiking / Hiker, not in a group yet |
+
+You can also register a new account.
+
+**Settings.** Every setting has a working default. To change one (ports, database password, JWT secret, token lifetimes), copy [`.env.example`](.env.example) to `.env` and edit it. `.env` is git-ignored.
+
+**Stop and reset:**
+
+```bash
+docker compose down      # stop; the data stays
+docker compose down -v   # stop and delete the data; the next start loads the demo data again
+```
+
+For backend or frontend development without Docker, see [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md).
 
 ## Backend
 

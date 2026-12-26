@@ -20,7 +20,8 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * The security boundary of the whole running application (every controller, filter and the real
  * database), not only the web slice: secured operations answer 401 without a token, public ones
- * answer without one.
+ * answer without one. The public /auth operations are left out here, because they use 401 for bad
+ * credentials; AuthApiIT covers them.
  */
 class SecurityBoundaryIT extends PostgresIntegrationTest {
 
@@ -32,7 +33,9 @@ class SecurityBoundaryIT extends PostgresIntegrationTest {
     }
 
     static List<Operation> publicOperations() {
-        return OpenApiContract.operations().stream().filter(operation -> !operation.secured()).toList();
+        return OpenApiContract.operations().stream()
+                .filter(operation -> !operation.secured() && !operation.path().startsWith("/auth/"))
+                .toList();
     }
 
     @ParameterizedTest(name = "{0} without a token -> 401")

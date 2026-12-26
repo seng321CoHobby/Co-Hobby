@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GROUP_ID, jsonResponse, PROJECT_ID, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { signInForTest } from '../test/session.ts'
 
 const CREATED = {
   id: PROJECT_ID,
@@ -17,6 +18,7 @@ const fetchMock = vi.fn<typeof fetch>()
 function answerCreate(response: () => Response) {
   fetchMock.mockImplementation(async (url) => {
     if (url === '/api/v1/projects') return response()
+    if (url === '/api/v1/auth/refresh') return jsonResponse({ title: 'Unauthorized', status: 401, code: 'INVALID_REFRESH_TOKEN' }, 401, 'application/problem+json')
     throw new Error(`unexpected request: ${String(url)}`)
   })
 }
@@ -26,8 +28,7 @@ function problem(status: number, code: string, title: string, detail?: string) {
 }
 
 function signIn() {
-  const expiresAt = new Date(Date.now() + 60_000).toISOString()
-  sessionStorage.setItem('cohobby.session', JSON.stringify({ token: 'dev-token', userId: USER_ID, expiresAt }))
+  signInForTest()
 }
 
 function openMilestones() {
@@ -171,6 +172,7 @@ describe('Milestones: advance stages (US-06)', () => {
       if (url === `/api/v1/projects/${PROJECT_ID}/progress`) {
         return response(JSON.parse(String(init?.body)).progressStage)
       }
+      if (url === '/api/v1/auth/refresh') return jsonResponse({ title: 'Unauthorized', status: 401, code: 'INVALID_REFRESH_TOKEN' }, 401, 'application/problem+json')
       throw new Error(`unexpected request: ${String(url)}`)
     })
   }
@@ -277,5 +279,36 @@ describe('Milestones: share action (US-07)', () => {
     openMilestones()
 
     expect(screen.queryByRole('link', { name: 'Share project' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Milestones: breadcrumb (UX-03)', () => {
+  const GROUP = {
+    id: GROUP_ID,
+    groupName: 'Ankara Indie Collective',
+    category: 'Music',
+    creatorSkillRole: 'Guitarist',
+    neededRoles: ['Drummer'],
+    members: [{ userId: USER_ID, memberRole: 'OWNER' as const, skillRole: 'Guitarist' }],
+  }
+
+  it('links back to the group when opened from the group page', async () => {
+    signIn()
+    const user = userEvent.setup()
+    renderApp({ pathname: `/groups/${GROUP_ID}/project`, state: { group: GROUP, search: { category: 'Music' } } })
+
+    const crumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    await user.click(within(crumb).getByRole('link', { name: 'Ankara Indie Collective' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Ankara Indie Collective' })).toBeInTheDocument()
+    expect(screen.getByText('Manage this group')).toBeInTheDocument()
+  })
+
+  it('shows a plain caption when opened directly', () => {
+    signIn()
+    openMilestones()
+
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument()
+    expect(screen.getByText('Group project')).toBeInTheDocument()
   })
 })

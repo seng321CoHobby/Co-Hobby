@@ -1,0 +1,2 @@
+# Local settings for docker compose (copied from .env.example); may hold secrets.
+.env

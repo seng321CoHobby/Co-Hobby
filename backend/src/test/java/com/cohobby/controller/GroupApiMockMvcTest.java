@@ -12,8 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cohobby.config.DevJwtConfig;
-import com.cohobby.config.DevJwtProperties;
+import com.cohobby.config.JwtConfig;
+import com.cohobby.config.AuthProperties;
 import com.cohobby.config.SecurityConfig;
 import com.cohobby.domain.MemberRole;
 import com.cohobby.dto.GroupListingResponse;
@@ -46,8 +46,8 @@ import org.springframework.test.web.servlet.ResultActions;
 
 /** createGroup over HTTP: status codes and bodies from api/openapi.yaml. */
 @WebMvcTest(GroupController.class)
-@Import({SecurityConfig.class, DevJwtConfig.class, ProblemWriter.class})
-@ActiveProfiles("dev")
+@Import({SecurityConfig.class, JwtConfig.class, ProblemWriter.class})
+@ActiveProfiles("test")
 class GroupApiMockMvcTest {
 
     private static final UUID CREATOR_ID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6");
@@ -70,7 +70,7 @@ class GroupApiMockMvcTest {
     private JwtEncoder jwtEncoder;
 
     @Autowired
-    private DevJwtProperties devJwtProperties;
+    private AuthProperties authProperties;
 
     // ---- listAvailableGroups: GET /groups (US-03), public ----
 
@@ -225,7 +225,7 @@ class GroupApiMockMvcTest {
     void createGroupWithAnExpiredTokenReturns401() throws Exception {
         Instant expiry = Instant.now().minusSeconds(3600);
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(devJwtProperties.issuer())
+                .issuer(authProperties.issuer())
                 .subject(CREATOR_ID.toString())
                 .issuedAt(expiry.minusSeconds(60))
                 .expiresAt(expiry)
@@ -245,7 +245,7 @@ class GroupApiMockMvcTest {
     void tokenWhoseSubjectIsNotAUuidReturns401() throws Exception {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(devJwtProperties.issuer())
+                .issuer(authProperties.issuer())
                 .subject("alice")
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(60))

@@ -89,7 +89,7 @@ linked here (rule 3 in Section 4).
 | NFR-R-01 | JUnit 5 + **Testcontainers (PostgreSQL)** integration tests for every 409 path (duplicate member, filled vacancy, skipped stage, share before `COMPLETED`), including a concurrent-request test for the same vacancy | `ci.yml` → `mvn verify` | Test report | Sprint 3 |
 | NFR-R-02 | JUnit 5 + MockMvc contract assertions that every 400/409 response matches the `Problem` schema (`application/problem+json`) and unknown UUIDs return 404; all CI tests run against the local JWT stub | `ci.yml` → `mvn verify` and `contract` job | Test report, Schemathesis report | Sprint 3 |
 | NFR-M-01 | **Redocly CLI** lint of `api/openapi.yaml` (existing `validate-openapi.yml`) | Every PR touching `api/openapi.yaml` | Workflow check status | Active now |
-| NFR-M-02 | **JaCoCo** coverage report with a minimum-coverage rule; **Checkstyle** (Google style) and **SpotBugs** for the backend; ESLint for the frontend; GitHub branch rulesets for issue reference and approval | `ci.yml` (`backend` and `frontend` jobs) | JaCoCo HTML/XML report, lint output | Sprint 3 |
+| NFR-M-02 | **JaCoCo** coverage report with a minimum-coverage rule; **SonarQube Cloud** static analysis and quality gate for the backend and frontend (3.5); ESLint for the frontend; GitHub branch rulesets for issue reference and approval | `ci.yml` (`backend`, `frontend` and `sonar` jobs) | JaCoCo HTML/XML report, lint output, SonarQube Cloud dashboard | Sprint 3 / Final |
 | NFR-A-01 | **Lighthouse CI** accessibility category + **axe-core** (`@axe-core/cli`) on the main screens | `frontend.yml` + manual contrast review | Lighthouse/axe reports | Sprint 4 |
 | NFR-A-02 | Manual keyboard-only navigation checklist (`Tab`, `Shift+Tab`, `Enter`, `Space`, visible focus) across the `US-01`–`US-07` screens | Manual QA pass before each release | Completed checklist linked here | Sprint 4 |
 
@@ -134,6 +134,42 @@ A pull request may be merged only when every item is true:
 - [ ] `api/openapi.yaml` is updated in the same PR when an endpoint, schema, or status code changes.
 - [ ] At least one approval from the accountable reviewer; no unresolved review comments.
 - [ ] No secrets, credentials, or real user data in the diff.
+
+### 3.5 Static Analysis with SonarQube Cloud (Issue #115)
+
+SonarQube Cloud analyses the backend (Java) and the frontend (TypeScript) as one project and shows
+bugs, vulnerabilities, security hotspots, code smells, duplication and coverage per module.
+
+**How it runs.** The `sonar` job in `ci.yml` starts after the `backend` and `frontend` jobs on every
+pull request to `develop` and `main` and every push to `develop`. The free plan keeps no branch other
+than the project's main branch, so `develop`, where every pull request is merged, is set as the main
+branch in SonarQube Cloud, and pushes to `main` are not analysed. The job downloads the JaCoCo XML report of the `backend` job (unit and
+integration tests merged), the compiled classes and the Vitest `lcov.info`, then runs the
+official `SonarSource/sonarqube-scan-action` with the settings in `sonar-project.properties`. The
+job waits for the quality gate (`sonar.qualitygate.wait=true`), so a failed gate turns the check red
+on the pull request. While the `SONAR_TOKEN` secret is not set, the job only writes a notice
+and does not run the analysis.
+
+**One-time setup (organisation admin).**
+
+1. Sign in to <https://sonarcloud.io> with GitHub and import the `seng321CoHobby` organisation
+   (key `seng321cohobby`) and the `Co-Hobby` repository (key `seng321CoHobby_Co-Hobby`). If the keys
+   differ, change them in `sonar-project.properties`.
+2. In the project, turn **Automatic Analysis** off (*Administration → Analysis Method*), because the
+   analysis runs in CI with coverage.
+3. Make `develop` the main branch: *Administration → Branches and Pull Requests*, rename the main
+   branch from `main` to `develop` (delete the `develop` branch entry there first if it exists).
+4. Create a token (*My Account → Security*) and add it as the repository secret `SONAR_TOKEN`
+   (*Settings → Secrets and variables → Actions*).
+5. Keep the default quality gate **Sonar way**: on new code no new bugs or vulnerabilities, all
+   security hotspots reviewed, coverage ≥ 80% and duplication ≤ 3%. Set *New Code* to "previous
+   version".
+
+**How to read the dashboard.** The project page shows the quality gate result first. *Overall
+Code* gives the totals; *New Code* only what changed since the reference, which is what the gate
+checks. Filter by directory (`backend/` or `frontend/`) under *Code* or *Measures* to see one
+module. *Issues* lists findings by type and severity (Blocker, High, …); *Security Hotspots* need a
+manual review. Critical findings and the remaining technical debt are handled in #116.
 
 ## 4. Quality Measurement Rules
 

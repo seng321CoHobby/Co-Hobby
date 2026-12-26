@@ -6,7 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.cohobby.config.DevJwtProperties;
+import com.cohobby.config.AuthProperties;
 import com.cohobby.support.AllControllersWebMvcTest;
 import com.cohobby.support.OpenApiContract;
 import com.cohobby.support.OpenApiContract.Operation;
@@ -60,7 +60,7 @@ class WriteEndpointAuthMatrixTest {
     private JwtEncoder jwtEncoder;
 
     @Autowired
-    private DevJwtProperties devJwtProperties;
+    private AuthProperties authProperties;
 
     static Stream<Arguments> securedOperationsWithBadTokens() {
         return OpenApiContract.securedOperations().stream()
@@ -106,7 +106,8 @@ class WriteEndpointAuthMatrixTest {
                 "updateProjectProgress", "shareProject");
         assertThat(OpenApiContract.operations()).filteredOn(op -> !op.secured())
                 .extracting(Operation::operationId)
-                .containsExactlyInAnyOrder("getTags", "listAvailableGroups", "getSharedProjectsFeed");
+                .containsExactlyInAnyOrder("getTags", "listAvailableGroups", "getSharedProjectsFeed",
+                        "register", "login", "refreshSession", "logout");
     }
 
     private MockHttpServletRequestBuilder call(Operation operation) {
@@ -116,6 +117,6 @@ class WriteEndpointAuthMatrixTest {
     }
 
     private TestTokens tokens() {
-        return new TestTokens(jwtEncoder, devJwtProperties);
+        return new TestTokens(jwtEncoder, authProperties);
     }
 }

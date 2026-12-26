@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpMethod;
@@ -27,8 +28,9 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Authentication boundary (DD-03). The API is a stateless OAuth2 resource server: it validates
- * Bearer JWTs and reads the user ID from the {@code sub} claim. It never issues real tokens.
+ * Authentication boundary (DD-03). Outside /auth the API is a stateless OAuth2 resource server: it
+ * validates Bearer JWTs and reads the user ID from the {@code sub} claim. The /auth endpoints issue
+ * those tokens (US-08).
  *
  * <ul>
  *   <li>Public operations: getTags, listAvailableGroups, getSharedProjectsFeed (GET only).</li>
@@ -36,8 +38,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  *   <li>OWNER/MEMBER checks are done in the service layer, which answers 403.</li>
  * </ul>
  *
- * <p>Which {@code JwtDecoder} is used depends on the profile: {@code dev} uses the local stub in
- * {@link DevJwtConfig}; {@code prod} uses the external identity provider set in application-prod.yml.
+ * <p>The tokens are signed and decoded with the key in {@link JwtConfig}, in every profile.
  */
 @Configuration
 @EnableWebSecurity
@@ -46,12 +47,33 @@ public class SecurityConfig {
     /** Paths are relative to the /api/v1 context path. */
     static final String[] PUBLIC_GET_ENDPOINTS = {"/tags", "/groups", "/feed/projects"};
 
+    /**
+     * The /auth endpoints have their own chain without the Bearer filter. With permitAll() in the
+     * main chain, that filter would still answer 401 to an expired access token in the header, and
+     * /auth/refresh is called exactly when the access token has expired. CSRF protection is not
+     * needed: the only cookie is SameSite, so other sites cannot send it.
+     */
     @Bean
+    @Order(1)
+    SecurityFilterChain authFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher("/auth/**")
+                .csrf(csrf -> csrf.disable())
+                .cors(Customizer.withDefaults())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain securityFilterChain(HttpSecurity http,
                                             Environment environment,
                                             AuthenticationEntryPoint problemAuthenticationEntryPoint,
                                             AccessDeniedHandler problemAccessDeniedHandler) throws Exception {
-        boolean devProfile = environment.acceptsProfiles(Profiles.of("dev | demo"));
+        boolean demoSignIn = environment.acceptsProfiles(Profiles.of("demo | test"))
+                && environment.getProperty("cohobby.demo-sign-in.enabled", Boolean.class, false);
 
         http
                 .csrf(csrf -> csrf.disable())
@@ -60,7 +82,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS).permitAll();
                     auth.requestMatchers("/error").permitAll();
-                    if (devProfile) {
+                    if (demoSignIn) {
                         auth.requestMatchers(HttpMethod.POST, "/dev/token").permitAll();
                     }
                     auth.anyRequest().authenticated();
@@ -76,17 +98,7 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /**
-     * Rejects a token whose {@code sub} is not a UUID with 401, so controllers can parse it safely.
-     * Spring Boot adds this bean to the decoder it builds from {@code issuer-uri} (prod);
-     * {@link DevJwtConfig} adds it to the dev decoder itself.
-     */
-    @Bean
-    OAuth2TokenValidator<Jwt> subjectIsUuidValidator() {
-        return subjectIsUuid();
-    }
-
-    /** User IDs in the contract are UUIDs, so the {@code sub} claim must be one. */
+    /** User IDs are UUIDs, so any other {@code sub} is a 401 and controllers can parse it safely. */
     static OAuth2TokenValidator<Jwt> subjectIsUuid() {
         OAuth2Error error = new OAuth2Error("invalid_token", "The sub claim must be a UUID", null);
         return jwt -> {

@@ -5,7 +5,8 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-ARG VITE_DEV_SIGN_IN=true
+# The demo sign-in (no account) is off; build with --build-arg VITE_DEV_SIGN_IN=true to add it.
+ARG VITE_DEV_SIGN_IN=false
 ENV VITE_DEV_SIGN_IN=$VITE_DEV_SIGN_IN
 RUN npm run build
 
