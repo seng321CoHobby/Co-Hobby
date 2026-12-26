@@ -128,7 +128,7 @@ their own area; @beyazitKRGL hands questions to the right person.
 |---|---|
 | How do I run it? | `docker compose up --build` from the repository root starts PostgreSQL, the API and the web app. The web app is at <http://localhost:3000>. Settings come from `.env.example`. |
 | What does CI check? | On every PR: backend build, tests and a 50% coverage gate; frontend lint, tests and build; the E2E job and the Sonar quality gate. The `backend` and `frontend` checks are required, so nothing merges into `develop` or `main` while one of them fails. |
-| What did SonarQube find? | The quality gate passes with the best rating (A) in every category: no bugs, no vulnerabilities and no security hotspots. The first analysis found three code smells. All three are fixed, so the debt ratio is 0.0%. What we left on purpose, such as no rate limit on login, is listed with its reason in [`15-technical-debt-report.md`](15-technical-debt-report.md) §4. |
+| What did SonarQube find? | The quality gate passes with the best rating (A) in every category: no bugs, no vulnerabilities and no security hotspots. The first analysis found three code smells, about 45 minutes of work. All three are fixed, so that is 0 minutes now. The debt ratio was 0.0% from the start. What we left on purpose, such as no rate limit on login, is listed with its reason in [`15-technical-debt-report.md`](15-technical-debt-report.md) §4. |
 | How do you branch and release? | Git-Flow: feature branches from `develop`, reviewed PRs into `develop`, a release PR into `main` with a merge commit, and an annotated tag ([`04-git-flow-policy.md`](04-git-flow-policy.md)). |
 
 ### Product and process (lead: @beyazitKRGL, @xa1res)
