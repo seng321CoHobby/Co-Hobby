@@ -1,15 +1,15 @@
 # SENG 321 Final Submission — Collabio
 
-> **Draft of 2026-12-26 (Issue #120, DOC-11).** Rows marked *pending* wait for the issue they name. Remove this note when no row is pending.
+> **Final version of 2026-12-26 (Issue #120, DOC-11).** Completed after the release: the copy of this file inside the `v1.0.0` tag still has open rows.
 
 ## Project Information
 - **Project Name:** Collabio (formerly Co-Hobby; the repository and the API address keep the earlier name)
 - **Team Number:** 19
 - **GitHub Repository URL:** <https://github.com/seng321CoHobby/Co-Hobby>
-- **Final Release and Tag:** `v1.0.0` on `main`, with its GitHub Release — *pending ([#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121))*
-- **Working system:** <https://collabio-hobby.onrender.com> (API: <https://cohobby-api.onrender.com/api/v1>). The earlier address, <https://cohobby-web.onrender.com>, serves the same app. It runs the build of `develop` with US-01 to US-09, and the passwordless demo sign-in is switched off ([#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138)). The check on the release build — *pending ([#118](https://github.com/seng321CoHobby/Co-Hobby/issues/118))*. On Render's free plan the first request after a quiet period can take more than two minutes.
+- **Final Release and Tag:** [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) on `main` (commit `9ed020f`), a GitHub Release with the test, coverage and technical debt reports attached
+- **Working system:** <https://collabio-hobby.onrender.com> (API: <https://cohobby-api.onrender.com/api/v1>). The earlier address, <https://cohobby-web.onrender.com>, serves the same app. It runs the build of `develop` with US-01 to US-09, and the passwordless demo sign-in is switched off ([#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138)). Render deploys from `develop`, whose files were identical to `v1.0.0` at the release. On Render's free plan the first request after a quiet period can take more than two minutes.
 - **Run with Docker:** `docker compose up --build` from the repository root; prerequisites and demo accounts are in [`README.md`](../README.md#run-with-docker).
-- **CI run of the release on `main`:** *pending ([#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121))*
+- **CI run of the release on `main`:** [run 52001278009](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52001278009), green in `backend`, `frontend`, `docker` and `e2e`
 - **Previous Releases:** [`sprint-1`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-1), [`sprint-2`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-2), [`sprint-3`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-3)
 
 ## Team Members
@@ -23,7 +23,7 @@
 | Abdullah Şar | 240201019 | [`@sengProje64`](https://github.com/sengProje64) | DevOps Engineer | Docker Compose launch (#113); SonarQube in CI (#115); final release (#121) |
 | Baki Can Erdoğan | 230201052 | [`@bakicanerdogan`](https://github.com/bakicanerdogan) | Implementation Engineer | Login and registration in the web app (#110); logo and brand assets (#111) |
 
-Contributions in every phase, with issues, pull requests, reviews and commits: [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md). The final-phase section counts the pull requests up to #147 and is completed after the release.
+Contributions in every phase, with issues, pull requests, reviews and commits: [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md). The final-phase section counts the pull requests up to #152.
 
 ## 1 Required Deliverables
 
@@ -34,8 +34,8 @@ Contributions in every phase, with issues, pull requests, reviews and commits: [
 | 3 | Integration and E2E test reports | [`12-test-report.md`](12-test-report.md) | [#114](https://github.com/seng321CoHobby/Co-Hobby/issues/114) | Done ([#136](https://github.com/seng321CoHobby/Co-Hobby/pull/136), [#140](https://github.com/seng321CoHobby/Co-Hobby/pull/140)): 625 tests, all pass; figures in §4 |
 | 4 | SonarQube report | [SonarQube Cloud dashboard](https://sonarcloud.io/project/overview?id=seng321CoHobby_Co-Hobby), [`15-technical-debt-report.md`](15-technical-debt-report.md) §1 | [#115](https://github.com/seng321CoHobby/Co-Hobby/issues/115) | Done ([#130](https://github.com/seng321CoHobby/Co-Hobby/pull/130), [#132](https://github.com/seng321CoHobby/Co-Hobby/pull/132)): quality gate passed; ratings in §5 |
 | 5 | Technical debt report | [`15-technical-debt-report.md`](15-technical-debt-report.md) | [#116](https://github.com/seng321CoHobby/Co-Hobby/issues/116) | Done ([#134](https://github.com/seng321CoHobby/Co-Hobby/pull/134), [#140](https://github.com/seng321CoHobby/Co-Hobby/pull/140)): all Sonar findings fixed, 11 remaining items listed with their reasons |
-| 6 | Final release and tag | `v1.0.0` | [#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121) | *pending ([#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121))* |
-| 7 | Deployed system | <https://collabio-hobby.onrender.com> | [#118](https://github.com/seng321CoHobby/Co-Hobby/issues/118) | The build of `develop` is live ([#133](https://github.com/seng321CoHobby/Co-Hobby/pull/133), [#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [#141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [#143](https://github.com/seng321CoHobby/Co-Hobby/pull/143)); the check on the release build — *pending ([#118](https://github.com/seng321CoHobby/Co-Hobby/issues/118))* |
+| 6 | Final release and tag | [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) | [#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121) | Done ([#150](https://github.com/seng321CoHobby/Co-Hobby/pull/150)): annotated tag and GitHub Release, published on 2026-12-26 |
+| 7 | Deployed system | <https://collabio-hobby.onrender.com> | [#118](https://github.com/seng321CoHobby/Co-Hobby/issues/118) | Done: the build of `develop`, with the same files as `v1.0.0`, is live ([#133](https://github.com/seng321CoHobby/Co-Hobby/pull/133), [#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [#141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [#143](https://github.com/seng321CoHobby/Co-Hobby/pull/143)) |
 
 ## 2 Functionality
 
@@ -55,7 +55,8 @@ US-01 to US-07 passed all 50 API checks of the Sprint 3 acceptance check. The fi
 
 - **Compose, 2026-12-25:** everything that ran passed, on a fresh clone of `develop` at `d45a4a7`: the 50 API calls, every check of US-08 and US-09, and the demo script ([report](https://github.com/seng321CoHobby/Co-Hobby/issues/119#issuecomment-8074655095)).
 - **Live, without an account, 2026-12-25 and 2026-12-26:** passed.
-- **Live, with accounts,** and the Product Owner's decision on the release — *pending ([#119](https://github.com/seng321CoHobby/Co-Hobby/issues/119))*.
+- **Live, with accounts, 2026-12-26:** no check failed. 49 of the 50 API calls passed and one was not recorded; the few checks of US-08 and US-09 that were not run, or only partly, are marked in the tables ([#151](https://github.com/seng321CoHobby/Co-Hobby/pull/151)).
+- **Product Owner's decision, 2026-12-26:** the final build is ready to tag `v1.0.0`.
 
 ## 3 Architecture
 
@@ -74,7 +75,7 @@ The system is a React single-page web app, a layered Spring Boot REST API that f
 | E2E tests | none | 9 pass (Playwright) |
 | Backend line coverage (gate: 50%) | 94.1% | 94.9% |
 | Frontend line coverage | 97.25% | 97.58% |
-| CI run on `main` | [run 49160619459](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49160619459) | *pending ([#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121))* |
+| CI run on `main` | [run 49160619459](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/49160619459) | [run 52001278009](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52001278009) |
 
 The final figures are from the CI run on `develop` at `cbfed50` ([run 51799680627](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/51799680627)), whose artifacts hold the full reports. After [#141](https://github.com/seng321CoHobby/Co-Hobby/pull/141) the number of tests and the backend coverage are the same. Tests per layer, coverage per package and known gaps: [`12-test-report.md`](12-test-report.md).
 
@@ -111,12 +112,12 @@ Each issue names one Responsible member and one Reviewer.
 | [#114](https://github.com/seng321CoHobby/Co-Hobby/issues/114) | QA-04 Playwright E2E tests and test reports | `@yigitozkaya07` | `@bakicanerdogan` | `@sengProje64` | [#136](https://github.com/seng321CoHobby/Co-Hobby/pull/136), [#140](https://github.com/seng321CoHobby/Co-Hobby/pull/140) |
 | [#115](https://github.com/seng321CoHobby/Co-Hobby/issues/115) | OPS-09 SonarQube analysis in CI | `@sengProje64` | `@yigitozkaya07` | `@Bruhun` | [#130](https://github.com/seng321CoHobby/Co-Hobby/pull/130), [#132](https://github.com/seng321CoHobby/Co-Hobby/pull/132) |
 | [#116](https://github.com/seng321CoHobby/Co-Hobby/issues/116) | QA-06 Sonar fixes and technical debt report | `@yigitozkaya07` | `@Bruhun` | `@sengProje64` | [#134](https://github.com/seng321CoHobby/Co-Hobby/pull/134), [#140](https://github.com/seng321CoHobby/Co-Hobby/pull/140) |
-| [#117](https://github.com/seng321CoHobby/Co-Hobby/issues/117) | ARCH-06 Final architecture documentation | `@Bruhun` | — | `@bakicanerdogan` | [#144](https://github.com/seng321CoHobby/Co-Hobby/pull/144) |
+| [#117](https://github.com/seng321CoHobby/Co-Hobby/issues/117) | ARCH-06 Final architecture documentation | `@Bruhun` | — | `@bakicanerdogan` | [#144](https://github.com/seng321CoHobby/Co-Hobby/pull/144), [#149](https://github.com/seng321CoHobby/Co-Hobby/pull/149) |
 | [#118](https://github.com/seng321CoHobby/Co-Hobby/issues/118) | OPS-10 Final deployment | `@Bruhun` | `@sengProje64` | `@xa1res` | [#133](https://github.com/seng321CoHobby/Co-Hobby/pull/133), [#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [#141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [#143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [#145](https://github.com/seng321CoHobby/Co-Hobby/pull/145) |
-| [#119](https://github.com/seng321CoHobby/Co-Hobby/issues/119) | PO-02 Final acceptance check, demo and defense | `@beyazitKRGL` | `@xa1res` | `@yigitozkaya07` | [#124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [#131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [#139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [#142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [#146](https://github.com/seng321CoHobby/Co-Hobby/pull/146) |
+| [#119](https://github.com/seng321CoHobby/Co-Hobby/issues/119) | PO-02 Final acceptance check, demo and defense | `@beyazitKRGL` | `@xa1res` | `@yigitozkaya07` | [#124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [#131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [#139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [#142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [#146](https://github.com/seng321CoHobby/Co-Hobby/pull/146), [#151](https://github.com/seng321CoHobby/Co-Hobby/pull/151) |
 | [#120](https://github.com/seng321CoHobby/Co-Hobby/issues/120) | DOC-11 Final report and contributions | `@xa1res` | `@beyazitKRGL` | `@Bruhun` | [#126](https://github.com/seng321CoHobby/Co-Hobby/pull/126), with [#147](https://github.com/seng321CoHobby/Co-Hobby/pull/147) |
-| [#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121) | OPS-11 Final release `v1.0.0` | `@sengProje64` | `@xa1res` | `@Bruhun` | *pending* |
-| [#122](https://github.com/seng321CoHobby/Co-Hobby/issues/122) | QA-07 Final review sweep | `@xa1res` | `@beyazitKRGL` | `@yigitozkaya07` | *pending* |
+| [#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121) | OPS-11 Final release `v1.0.0` | `@sengProje64` | `@xa1res` | `@Bruhun` | [#150](https://github.com/seng321CoHobby/Co-Hobby/pull/150), [#152](https://github.com/seng321CoHobby/Co-Hobby/pull/152) |
+| [#122](https://github.com/seng321CoHobby/Co-Hobby/issues/122) | QA-07 Final review sweep | `@xa1res` | `@beyazitKRGL` | `@yigitozkaya07` | — (checks of the submitted version) |
 
 - All final issues: [Final Submission milestone](https://github.com/seng321CoHobby/Co-Hobby/issues?q=milestone%3A%22Final+Submission%22)
 - All pull requests: [closed pull requests](https://github.com/seng321CoHobby/Co-Hobby/pulls?q=is%3Apr+is%3Aclosed)
