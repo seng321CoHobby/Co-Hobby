@@ -71,7 +71,7 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 
 ## Final submission
 
-The final submission report is [docs/16-final-submission.md](docs/16-final-submission.md) ([#120](https://github.com/seng321CoHobby/Co-Hobby/issues/120)). It is a draft until the `v1.0.0` release.
+The final submission report is [docs/16-final-submission.md](docs/16-final-submission.md) ([#120](https://github.com/seng321CoHobby/Co-Hobby/issues/120)). The submitted version is [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0).
 
 ## Live demo
 
