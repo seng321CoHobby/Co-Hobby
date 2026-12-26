@@ -181,7 +181,7 @@ flowchart TB
 
 | | Docker Compose (`docker-compose.yml`) | Render (`render.yaml`) |
 |---|---|---|
-| Used for | Running everything on one machine, the backup for the demo, the CI jobs `docker` and `e2e` | The live demo at <https://cohobby-web.onrender.com> |
+| Used for | Running everything on one machine, the backup for the demo, the CI jobs `docker` and `e2e` | The live demo at <https://collabio-hobby.onrender.com>; the earlier address <https://cohobby-web.onrender.com> still works |
 | Web app | nginx image built from `frontend/Dockerfile` | Two static sites built with `npm run build`: `collabio-hobby` and `cohobby-web` |
 | API | Image built from `backend/Dockerfile` | The same Dockerfile |
 | Database | `postgres:16-alpine` with a named volume | Managed PostgreSQL 16 |
