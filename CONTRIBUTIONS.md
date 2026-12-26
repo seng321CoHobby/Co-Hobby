@@ -396,16 +396,16 @@ Each Sprint 3 issue names one Responsible member and one Reviewer. The table lis
 - **Final Release Tag:** `v1.0.0` — *pending ([#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121))*
 - **Live system:** <https://collabio-hobby.onrender.com>
 
-Each final issue (#108 to #122) names one Responsible member and one Reviewer. The table lists what each member was responsible for, authored and reviewed, counted from PR #123 up to PR #147 (2026-12-26); the sections below link the evidence. PRs #126, #144 and #145 are still open.
+Each final issue (#108 to #122) names one Responsible member and one Reviewer. The table lists what each member was responsible for, authored and reviewed, counted from PR #123 up to PR #147 (2026-12-26); the sections below link the evidence. PR #126 is the one that adds this section.
 
 | Name & Surname | GitHub Username | Project Role | Final Issues (Responsible) | Authored PRs | Reviewed PRs |
 |---|---|---|---|---|---|
 | Yıldırım Beyazıt Köroğlu | [@beyazitKRGL](https://github.com/beyazitKRGL) | Product Owner | #112, #119 | #123, #124, #131, #135, #138, #139, #142, #146, #147 | #128, #144, #145 |
 | Baki Can Erdoğan | [@bakicanerdogan](https://github.com/bakicanerdogan) | Implementation Engineer | #110, #111 | #128, #137 | #144 |
-| Enes Alp Erkmen | [@Bruhun](https://github.com/Bruhun) | Architect | #109, #117, #118 | #127, #141, #143, #144, #145 | #125, #129, #130, #131, #132, #133 |
+| Enes Alp Erkmen | [@Bruhun](https://github.com/Bruhun) | Architect | #109, #117, #118 | #127, #141, #143, #144, #145 | #125, #126, #129, #130, #131, #132, #133 |
 | Mete Dugan | [@xa1res](https://github.com/xa1res) | Scrum Master | #108, #120, #122 | #125, #126 | #123, #130 |
 | Abdullah Şar | [@sengProje64](https://github.com/sengProje64) | DevOps Engineer | #113, #115, #121 | #129, #130, #132, #133 | #127, #134, #136, #140 |
-| Hüseyin Yiğit Özkaya | [@yigitozkaya07](https://github.com/yigitozkaya07) | QA Engineer | #114, #116 | #134, #136, #140 | #124, #135, #137, #138, #139, #141, #142, #143, #146 |
+| Hüseyin Yiğit Özkaya | [@yigitozkaya07](https://github.com/yigitozkaya07) | QA Engineer | #114, #116 | #134, #136, #140 | #124, #126, #135, #137, #138, #139, #141, #142, #143, #146 |
 
 *Notes:*
 
@@ -430,7 +430,7 @@ Each final issue (#108 to #122) names one Responsible member and one Reviewer. T
 - **GitHub Traceability Links:**
   - **Issues:** [Issue #112 – `[UX-03]`](https://github.com/seng321CoHobby/Co-Hobby/issues/112), [Issue #119 – `[PO-02]`](https://github.com/seng321CoHobby/Co-Hobby/issues/119)
   - **Pull Requests:** [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146), [PR #147](https://github.com/seng321CoHobby/Co-Hobby/pull/147)
-  - **Reviewed PRs:** [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128), [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144) (open), [PR #145](https://github.com/seng321CoHobby/Co-Hobby/pull/145) (open)
+  - **Reviewed PRs:** [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128), [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144), [PR #145](https://github.com/seng321CoHobby/Co-Hobby/pull/145)
   - **Commits:** [Commits by `@beyazitKRGL`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=beyazitKRGL)
 
 
@@ -447,7 +447,7 @@ Each final issue (#108 to #122) names one Responsible member and one Reviewer. T
 - **GitHub Traceability Links:**
   - **Issues:** [Issue #110 – `[US-09]`](https://github.com/seng321CoHobby/Co-Hobby/issues/110), [Issue #111 – `[UX-04]`](https://github.com/seng321CoHobby/Co-Hobby/issues/111)
   - **Pull Requests:** [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128), [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137)
-  - **Reviewed PRs:** [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144) (open)
+  - **Reviewed PRs:** [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144)
   - **Commits:** [Commits by `@bakicanerdogan`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=bakicanerdogan)
 
 
@@ -458,14 +458,14 @@ Each final issue (#108 to #122) names one Responsible member and one Reviewer. T
 - **Role & Responsibilities:** **Architect** — implemented the accounts and tokens of the API, and is responsible for the final architecture documents and the deployment.
 - **Completed Work in the Final Phase:**
   - Implemented registration and JWT authentication (US-08): `/auth/register`, `/auth/login`, `/auth/refresh` and `/auth/logout`, BCrypt password hashes, and refresh tokens that are replaced on every use, with reuse detection (PR #127).
-  - Added five hobby categories with ten demo accounts and five groups (PR #141), and a Collabio address for the live site (PR #143). The documents with the new address are in PR #145.
-  - Updated the architecture document and the diagrams to the final build (PR #144) — *pending (#117)*.
+  - Added five hobby categories with ten demo accounts and five groups (PR #141), and a Collabio address for the live site (PR #143). Put the new address into the documents (PR #145).
+  - Updated the architecture document and the diagrams to the final build (PR #144).
   - Reviewed the final plan, the Docker Compose, SonarQube and Render changes, and the backlog update. The reviews found that login failed on any address other than `http://localhost:3000` (PR #129) and that the backend tests were left out of the Sonar analysis (PR #130); both were fixed before the merge.
   - As contributor to US-09, found that a temporary server error signed the user out (PR #128).
 - **GitHub Traceability Links:**
   - **Issues:** [Issue #109 – `[US-08]`](https://github.com/seng321CoHobby/Co-Hobby/issues/109), [Issue #117 – `[ARCH-06]`](https://github.com/seng321CoHobby/Co-Hobby/issues/117), [Issue #118 – `[OPS-10]`](https://github.com/seng321CoHobby/Co-Hobby/issues/118)
-  - **Pull Requests:** [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144) (open), [PR #145](https://github.com/seng321CoHobby/Co-Hobby/pull/145) (open)
-  - **Reviewed PRs:** [PR #125](https://github.com/seng321CoHobby/Co-Hobby/pull/125), [PR #129](https://github.com/seng321CoHobby/Co-Hobby/pull/129), [PR #130](https://github.com/seng321CoHobby/Co-Hobby/pull/130), [PR #131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [PR #132](https://github.com/seng321CoHobby/Co-Hobby/pull/132), [PR #133](https://github.com/seng321CoHobby/Co-Hobby/pull/133)
+  - **Pull Requests:** [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144), [PR #145](https://github.com/seng321CoHobby/Co-Hobby/pull/145)
+  - **Reviewed PRs:** [PR #125](https://github.com/seng321CoHobby/Co-Hobby/pull/125), [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126), [PR #129](https://github.com/seng321CoHobby/Co-Hobby/pull/129), [PR #130](https://github.com/seng321CoHobby/Co-Hobby/pull/130), [PR #131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [PR #132](https://github.com/seng321CoHobby/Co-Hobby/pull/132), [PR #133](https://github.com/seng321CoHobby/Co-Hobby/pull/133)
   - **Commits:** [Commits by `@Bruhun`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=Bruhun)
 
 
@@ -481,7 +481,7 @@ Each final issue (#108 to #122) names one Responsible member and one Reviewer. T
   - Final review sweep and the upload to Microsoft Teams — *pending (#122)*.
 - **GitHub Traceability Links:**
   - **Issues:** [Issue #108 – `[PROC-03]`](https://github.com/seng321CoHobby/Co-Hobby/issues/108), [Issue #120 – `[DOC-11]`](https://github.com/seng321CoHobby/Co-Hobby/issues/120), [Issue #122 – `[QA-07]`](https://github.com/seng321CoHobby/Co-Hobby/issues/122)
-  - **Pull Requests:** [PR #125](https://github.com/seng321CoHobby/Co-Hobby/pull/125), [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) (open)
+  - **Pull Requests:** [PR #125](https://github.com/seng321CoHobby/Co-Hobby/pull/125), [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126)
   - **Reviewed PRs:** [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #130](https://github.com/seng321CoHobby/Co-Hobby/pull/130)
   - **Commits:** [Commits by `@xa1res`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=xa1res)
 
@@ -518,7 +518,7 @@ Each final issue (#108 to #122) names one Responsible member and one Reviewer. T
 - **GitHub Traceability Links:**
   - **Issues:** [Issue #114 – `[QA-04]`](https://github.com/seng321CoHobby/Co-Hobby/issues/114), [Issue #116 – `[QA-06]`](https://github.com/seng321CoHobby/Co-Hobby/issues/116)
   - **Pull Requests:** [PR #134](https://github.com/seng321CoHobby/Co-Hobby/pull/134), [PR #136](https://github.com/seng321CoHobby/Co-Hobby/pull/136), [PR #140](https://github.com/seng321CoHobby/Co-Hobby/pull/140)
-  - **Reviewed PRs:** [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146)
+  - **Reviewed PRs:** [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146)
   - **Commits:** [Commits by `@yigitozkaya07`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=yigitozkaya07)
 
 
