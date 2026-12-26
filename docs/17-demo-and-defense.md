@@ -29,7 +29,7 @@ before the rehearsal (§6). Authored by @beyazitKRGL (Product Owner, Issue #119,
 
 - [ ] Wake up the live system. Render's free plan puts the API to sleep after 15 minutes without
   traffic, and the first request then takes about two minutes (136 seconds on 2026-12-21). Open
-  <https://cohobby-web.onrender.com> and <https://cohobby-api.onrender.com/api/v1/tags> and wait
+  <https://collabio-hobby.onrender.com> and <https://cohobby-api.onrender.com/api/v1/tags> and wait
   until both answer. Reload the API link again about 5 minutes before the slot, so it has not gone
   back to sleep while the room was waiting.
 - [ ] Start the backup stack on the backup laptop (`docker compose up`) and open

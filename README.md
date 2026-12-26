@@ -71,9 +71,10 @@ Full role and RACI details: [docs/03-roles-and-raci.md](docs/03-roles-and-raci.m
 
 ## Live demo
 
-**Live URL:** https://cohobby-web.onrender.com (API: https://cohobby-api.onrender.com/api/v1, e.g. [`/feed/projects`](https://cohobby-api.onrender.com/api/v1/feed/projects)).
+**Live URL:** https://collabio-hobby.onrender.com (API: https://cohobby-api.onrender.com/api/v1, e.g. [`/feed/projects`](https://cohobby-api.onrender.com/api/v1/feed/projects)).
 
-- Hosted on Render's free plan from `render.yaml` (Blueprint): the REST API (Docker), PostgreSQL 16 and the web app (static site), all over HTTPS. Secrets live in Render's environment settings; none are committed (NFR-S-04).
+- The earlier address, https://cohobby-web.onrender.com, still works and shows the same app and data. Logins are separate for each address.
+- Hosted on Render's free plan from `render.yaml` (Blueprint): the REST API (Docker), PostgreSQL 16 and the web app (a static site for each of the two addresses), all over HTTPS. Secrets live in Render's environment settings; none are committed (NFR-S-04).
 - **Signing in:** register an account, or log in with email and password (DD-03, US-08, US-09). The passwordless "Demo sign-in" of the earlier demo is switched off (`COHOBBY_DEMO_SIGN_IN_ENABLED`, `VITE_DEV_SIGN_IN`).
 - Demo seed data (`backend/src/main/resources/db/demo`) adds eight groups, 14 profiles and one completed, shared project, so the feed is not empty.
 - Free instances sleep after about 15 minutes without traffic; the first request after that can take more than two minutes.
