@@ -238,8 +238,9 @@ matrix ([`06-srs.md`](06-srs.md) §8).
 ## 8. Final acceptance check (Final Submission, Issue #119)
 
 **Status: in progress.** Everything that ran on compose passed; only three screens were not repeated there at
-phone width (§8.4). On the live site, the checks that need no account passed. The live checks that need an
-account and the decision in §8.5 are still open. The checks run again on `v1.0.0` if the code changes before
+phone width (§8.4). On the live site, everything that ran passed, now also with accounts: 49 of the 50 API
+calls and the main flows of US-08, US-09 and the demo. What was not run there is marked in the tables, and
+the decision in §8.5 is still open. The checks run again on `v1.0.0` if the code changes before
 the tag. Authored by @beyazitKRGL (PO-02); contributor @xa1res; reviewer @yigitozkaya07.
 
 **Where it runs.** Every check runs twice:
@@ -262,6 +263,11 @@ In the tables, — means not run yet. A row that is only partly done says which 
   API deployed from `54cc910`.
 - **Live, 2026-12-26:** the API calls again, after #141 (five more categories) and #143 (the second web
   address) were deployed. The browser checks were not repeated; both web addresses serve the same build.
+- **Live with accounts, 2026-12-26, 16:31 to 17:22 (UTC+3):** run by @beyazitKRGL in the browser with two new
+  test accounts, the owner on the new web address and the member on the earlier one, so both stayed signed in.
+  It left the group "Demo Acceptance Band" and its shared project "Demo Acceptance Track" on the live site.
+  Later that day, a third account was used for the filled role, and three invalid registrations and a log out
+  without a cookie were sent without an account.
 
 ### 8.1 US-01 to US-07 (regression)
 
@@ -273,17 +279,22 @@ and the writes without a token or with a malformed one. Each call was sent to th
 through the web app's `/api` address, and every error was `application/problem+json`. In the second run,
 these 15 calls and 6 similar ones passed on all three addresses (63 of 63).
 
+Live, with accounts: 34 more calls passed, so 49 of the 50 have passed, and every error was
+`application/problem+json`. The owner-only calls were tried by the second account before and after it joined
+the group. The one call left is the owner's own profile: it was created before the recorded run, so its 201
+was not seen.
+
 Compose: all 50 calls passed, and every error was `application/problem+json`.
 
 | Story | Checks | Compose | Live |
 |---|---|---|---|
-| US-01 Tags and profiles | 8 | ✅ 8 of 8 | 3 of 8 passed, 5 to run |
-| US-02 Group creation | 5 | ✅ 5 of 5 | 2 of 5 passed, 3 to run |
-| US-03 Group search | 5 | ✅ 5 of 5 | 4 of 5 passed, 1 to run |
-| US-04 Member assignment | 9 | ✅ 9 of 9 | 1 of 9 passed, 8 to run |
-| US-05 Project creation | 6 | ✅ 6 of 6 | 1 of 6 passed, 5 to run |
-| US-06 Stage transitions | 10 | ✅ 10 of 10 | 1 of 10 passed, 9 to run |
-| US-07 Sharing and feed | 7 | ✅ 7 of 7 | 3 of 7 passed, 4 to run |
+| US-01 Tags and profiles | 8 | ✅ 8 of 8 | 7 of 8 passed, 1 not recorded |
+| US-02 Group creation | 5 | ✅ 5 of 5 | ✅ 5 of 5 |
+| US-03 Group search | 5 | ✅ 5 of 5 | ✅ 5 of 5 |
+| US-04 Member assignment | 9 | ✅ 9 of 9 | ✅ 9 of 9 |
+| US-05 Project creation | 6 | ✅ 6 of 6 | ✅ 6 of 6 |
+| US-06 Stage transitions | 10 | ✅ 10 of 10 | ✅ 10 of 10 |
+| US-07 Sharing and feed | 7 | ✅ 7 of 7 | ✅ 7 of 7 |
 
 ### 8.2 US-08: Account registration and JWT authentication (backend, #109)
 
@@ -291,45 +302,54 @@ Success codes and error codes are the ones documented in `api/openapi.yaml` by #
 
 | Criterion | Call | Expected | Compose | Live |
 |---|---|---|---|---|
-| Register | `POST /auth/register` with a new e-mail and a valid password | Success; the password is stored only as a BCrypt hash | ✅ The hash was checked in the database | — |
+| Register | `POST /auth/register` with a new e-mail and a valid password | Success; the password is stored only as a BCrypt hash | ✅ The hash was checked in the database | ✅ 201. The database was not checked on the live site |
 | E-mail already registered | Same e-mail again | 409 `application/problem+json` | ✅ | — |
-| Invalid input | Bad e-mail, missing or too short password | 400 | ✅ | — |
-| Log in | `POST /auth/login` | Access JWT (15 min) in the body; refresh token in an `httpOnly`, `SameSite` cookie (7 days), also `Secure` on the live site; the compose stack runs on plain HTTP and sets `COHOBBY_COOKIE_SECURE=false` (#113) | ✅ Cookie: `HttpOnly`, `SameSite=Strict`, 7 days, not `Secure`, as expected here | — |
-| Wrong password | `POST /auth/login` | 401 | ✅ | — |
-| Refresh | `POST /auth/refresh` with the cookie | New access token; the refresh cookie is replaced | ✅ | — |
-| Reuse of a refresh token replaced a moment ago | `POST /auth/refresh` with the replaced token, within 30 seconds | 200 with another new token, because a page reload can lose the answer; the token it replaces stops working (#110) | ✅ | — |
-| Reuse of an old refresh token | Refresh once, wait more than 30 seconds, then `POST /auth/refresh` with the replaced token | 401, and the newest token of that family stops working too | ✅ Checked after 31 seconds | — |
-| Log out | `POST /auth/logout` | Success; a refresh with the same cookie then fails with 401 | ✅ | — |
-| Expired or invalid access token | Any write, e.g. `POST /groups` | 401 | ✅ | Partly. Invalid token: passed, 401 on all six writes. Expired token: to run |
-| Real token, not the owner | `POST /groups/{id}/members` as the MEMBER | 403 | ✅ | — |
+| Invalid input | Bad e-mail, missing or too short password | 400 | ✅ | ✅ |
+| Log in | `POST /auth/login` | Access JWT (15 min) in the body; refresh token in an `httpOnly`, `SameSite` cookie (7 days), also `Secure` on the live site; the compose stack runs on plain HTTP and sets `COHOBBY_COOKIE_SECURE=false` (#113) | ✅ Cookie: `HttpOnly`, `SameSite=Strict`, 7 days, not `Secure`, as expected here | ✅ Access token valid for 15 minutes. The API sends the refresh cookie as `Secure`, `HttpOnly` and `SameSite=Strict` (read from the log out answer, which uses the same settings); its 7 days were not read |
+| Wrong password | `POST /auth/login` | 401 | ✅ | ✅ |
+| Refresh | `POST /auth/refresh` with the cookie | New access token; the refresh cookie is replaced | ✅ | ✅ New access token. The browser hides the cookie from scripts, so its replacement was not read |
+| Reuse of a refresh token replaced a moment ago | `POST /auth/refresh` with the replaced token, within 30 seconds | 200 with another new token, because a page reload can lose the answer; the token it replaces stops working (#110) | ✅ | Not run on its own. Two refreshes sent at the same moment both got 200, and so did the next one |
+| Reuse of an old refresh token | Refresh once, wait more than 30 seconds, then `POST /auth/refresh` with the replaced token | 401, and the newest token of that family stops working too | ✅ Checked after 31 seconds | Not run: the browser does not give access to the old cookie |
+| Log out | `POST /auth/logout` | Success; a refresh with the same cookie then fails with 401 | ✅ | Partly. 204, and the browser's next refresh got 401. The browser had deleted the cookie, so the old one was not sent again |
+| Expired or invalid access token | Any write, e.g. `POST /groups` | 401 | ✅ | ✅ Invalid token: 401 on all six writes. Expired token: 401 on two writes |
+| Real token, not the owner | `POST /groups/{id}/members` as the MEMBER | 403 | ✅ | ✅ 403, also for creating a project, advancing a stage and sharing |
 | No dev stub outside `demo` and test profiles | `POST /dev/token` with the `prod` profile | 401 without a token (`DemoSignInSwitchTest`); no token is given out | ✅ 401. Compose runs the `demo` profile with the demo sign-in switched off; the `prod` profile is covered only by the test | ✅ 401. The live site runs the `demo` profile with the demo sign-in switched off (#138) |
 
 ### 8.3 US-09: Login, registration and token refresh in the web app (#110)
 
 | Criterion | How | Expected | Compose | Live |
 |---|---|---|---|---|
-| Register page | Submit empty, then an invalid e-mail, then an e-mail already used | Field messages, then the API's 409 message | ✅ | — |
-| Login page | Wrong password, then the right one | The API's 401 message, then signed in | ✅ | — |
-| Stay signed in | Reload the page after logging in | Still signed in | ✅ | — |
-| Access token in memory only | Browser dev tools: Application → Local and Session Storage | No token stored; the refresh token is an `httpOnly` cookie | ✅ | — |
-| Refresh and retry | Wait until the access token expires (or shorten its lifetime on compose), plus up to 60 seconds of allowed clock difference, then save a form | One `/auth/refresh` call, then the original request succeeds | ✅ With `COHOBBY_ACCESS_TOKEN_TTL=1s` and a wait of 66 seconds: 401, 200, 201 | — |
-| Parallel refresh | Two requests with an expired token at once (component test, #110) | One `/auth/refresh` call | ✅ Component test | — |
-| Failed refresh | Log out in another tab, wait until this tab's access token has expired (15 minutes, plus up to 60 seconds of allowed clock difference), then save a form | Signed out and sent to Login | ✅ With the same setting: 401, 401, then the Login page | — |
-| Protected routes | Open `/groups/new` and `/profile/new` signed out | Redirected to Login, then back after logging in | ✅ | Partly. Redirect: passed, also from the member and share pages. Back after logging in: to run |
-| Log out | **Log out** in the header | Signed out; protected pages redirect to Login | ✅ | — |
+| Register page | Submit empty, then an invalid e-mail, then an e-mail already used | Field messages, then the API's 409 message | ✅ | Partly. Empty form and invalid e-mail: passed. Used e-mail: to run |
+| Login page | Wrong password, then the right one | The API's 401 message, then signed in | ✅ | ✅ |
+| Stay signed in | Reload the page after logging in | Still signed in | ✅ | ✅ |
+| Access token in memory only | Browser dev tools: Application → Local and Session Storage | No token stored; the refresh token is an `httpOnly` cookie | ✅ | ✅ Local Storage holds only the "signed in" flag |
+| Refresh and retry | Wait until the access token expires (or shorten its lifetime on compose), plus up to 60 seconds of allowed clock difference, then save a form | One `/auth/refresh` call, then the original request succeeds | ✅ With `COHOBBY_ACCESS_TOKEN_TTL=1s` and a wait of 66 seconds: 401, 200, 201 | ✅ Shared the project 17 minutes after logging in: 401, 200, 200, with one refresh call |
+| Parallel refresh | Two requests with an expired token at once (component test, #110) | One `/auth/refresh` call | ✅ Component test | — (component test only) |
+| Failed refresh | Log out in another tab, wait until this tab's access token has expired (15 minutes, plus up to 60 seconds of allowed clock difference), then save a form | Signed out and sent to Login | ✅ With the same setting: 401, 401, then the Login page | ✅ After 16 minutes: 401, 401, then the Login page; no group was created |
+| Protected routes | Open `/groups/new` and `/profile/new` signed out | Redirected to Login, then back after logging in | ✅ | ✅ Redirect also from the member and share pages; back on Create profile after logging in |
+| Log out | **Log out** in the header | Signed out; protected pages redirect to Login | ✅ | ✅ |
 | No dev sign-in | Normal build | No "Dev sign-in" or "Demo sign-in" button | ✅ | ✅ |
 
 ### 8.4 Browser walk-through and UI
 
 | Check | Expected | Compose | Live |
 |---|---|---|---|
-| The final demo script ([`17-demo-and-defense.md`](17-demo-and-defense.md) §2), end to end, with two accounts | Every step works as described | ✅ Steps 1 to 8, with the repeated search after the role is filled (#135) | — |
-| The screens on a 390 px phone width (UX-03, #112) | Top bar, forms and tables usable; nothing cut off | Partly. Passed: feed and the screens behind the login (profile, create group, group detail, member assignment, project, milestones, share). Not repeated here: search, Login and Register, which passed on the live site | Partly. Passed: feed, search (with and without results), group detail, milestones, Login, Register and "Page not found". Screens behind the login: to run |
+| The final demo script ([`17-demo-and-defense.md`](17-demo-and-defense.md) §2), end to end, with two accounts | Every step works as described | ✅ Steps 1 to 8, with the repeated search after the role is filled (#135) | Partly. Steps 2 to 8 were done with two accounts, but not in one pass in the order of the script, and the owner's profile was created before the recorded run |
+| The screens on a 390 px phone width (UX-03, #112) | Top bar, forms and tables usable; nothing cut off | Partly. Passed: feed and the screens behind the login (profile, create group, group detail, member assignment, project, milestones, share). Not repeated here: search, Login and Register, which passed on the live site | ✅ Public pages on 2026-12-25; profile, create group, group detail, member assignment, project, milestones and share on 2026-12-26 |
 | The logo and favicon (UX-04, #111) | Shown in the header and the browser tab | ✅ Logo in the header; the page links the new favicon | ✅ Logo in the header; the page links the new favicon and the site serves it |
+
+One thing to know for the demo: the live API went to sleep during a 15-minute wait, and the next save then
+took about two and a half minutes. The page kept showing "Sharing…" and finished without an error.
 
 ### 8.5 Result
 
-*To fill in after the run:* the commit checked, the date, the number of checks passed on each
-environment, any failure with the bug issue opened for it, and the Product Owner's decision on
-whether the final build is ready to tag `v1.0.0` (#121).
+| | Compose | Live |
+|---|---|---|
+| Date | 2026-12-25 | 2026-12-25 and 2026-12-26 |
+| Build | `develop` at `d45a4a7` | The deployed `develop`; the application code is the same as at `d45a4a7` |
+| US-01 to US-07 (§8.1) | 50 of 50 | 49 of 50, 1 not recorded |
+| US-08, US-09 and the walk-through (§8.2 to §8.4) | Everything that ran passed; three screens not repeated at phone width | Everything that ran passed; the rows marked "Partly" or "Not run" say what is missing |
+| Failures and bug issues | None | None |
+
+**Product Owner's decision on tagging `v1.0.0` (#121):** *pending, @beyazitKRGL.*
 
