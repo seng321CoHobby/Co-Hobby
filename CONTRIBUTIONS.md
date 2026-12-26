@@ -1,13 +1,14 @@
 # SENG 321 – Individual Contributions (CONTRIBUTIONS.md)
 
-- **Project Name:** Co-Hobby
+- **Project Name:** Collabio (formerly Co-Hobby)
 - **Team Number:** 19
 - **GitHub Repository:** https://github.com/seng321CoHobby/Co-Hobby
 - **Sprint 1 Release Tag:** [`sprint-1`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-1)
 - **Sprint 2 Release Tag:** [`sprint-2`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-2)
 - **Sprint 3 Release Tag:** [`sprint-3`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-3)
+- **Final Release Tag:** `v1.0.0` — *pending ([#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121))*
 
-Sprint 1 contributions are listed first. Sprint 2 contributions are in [Sprint 2 – Individual Contributions](#sprint-2--individual-contributions), and Sprint 3 contributions in [Sprint 3 – Individual Contributions](#sprint-3--individual-contributions).
+Sprint 1 contributions are listed first. Sprint 2 contributions are in [Sprint 2 – Individual Contributions](#sprint-2--individual-contributions), Sprint 3 contributions in [Sprint 3 – Individual Contributions](#sprint-3--individual-contributions), and the final phase in [Final Submission – Individual Contributions](#final-submission--individual-contributions).
 
 
 ---
@@ -388,6 +389,140 @@ Each Sprint 3 issue names one Responsible member and one Reviewer. The table lis
 
 ---
 
+
+## Final Submission – Individual Contributions
+
+- **Phase:** Final Submission (due 2026-12-27)
+- **Final Release Tag:** `v1.0.0` — *pending ([#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121))*
+- **Live system:** <https://collabio-hobby.onrender.com>
+
+Each final issue (#108 to #122) names one Responsible member and one Reviewer. The table lists what each member was responsible for, authored and reviewed, counted from PR #123 up to PR #147 (2026-12-26); the sections below link the evidence. PRs #126 and #144 to #147 are still open.
+
+| Name & Surname | GitHub Username | Project Role | Final Issues (Responsible) | Authored PRs | Reviewed PRs |
+|---|---|---|---|---|---|
+| Yıldırım Beyazıt Köroğlu | [@beyazitKRGL](https://github.com/beyazitKRGL) | Product Owner | #112, #119 | #123, #124, #131, #135, #138, #139, #142, #146, #147 | #128 |
+| Baki Can Erdoğan | [@bakicanerdogan](https://github.com/bakicanerdogan) | Implementation Engineer | #110, #111 | #128, #137 | #144 |
+| Enes Alp Erkmen | [@Bruhun](https://github.com/Bruhun) | Architect | #109, #117, #118 | #127, #141, #143, #144, #145 | #125, #129, #130, #131, #132, #133 |
+| Mete Dugan | [@xa1res](https://github.com/xa1res) | Scrum Master | #108, #120, #122 | #125, #126 | #123, #130 |
+| Abdullah Şar | [@sengProje64](https://github.com/sengProje64) | DevOps Engineer | #113, #115, #121 | #129, #130, #132, #133 | #127, #134, #136, #140 |
+| Hüseyin Yiğit Özkaya | [@yigitozkaya07](https://github.com/yigitozkaya07) | QA Engineer | #114, #116 | #134, #136, #140 | #124, #135, #137, #138, #139, #141, #142, #143 |
+
+*Notes:*
+
+- *PRs #100 to #107 finished the Sprint 3 report and release after the count in the Sprint 3 table, so they are not counted here: #101 and #102 (@xa1res), #100, #104 and #105 (@yigitozkaya07), #103 (@sengProje64), #106 and #107 (@Bruhun).*
+- *The approval of PR #144 (@bakicanerdogan) was dismissed by a later push, so the PR needs a new one.*
+
+
+---
+
+
+### Final Submission — Yıldırım Beyazıt Köroğlu
+- **Role & Responsibilities:** **Product Owner** — owns the final acceptance check and the demo, and polished the web app.
+- **Completed Work in the Final Phase:**
+  - Polished the screens for the final demo: a usable phone layout, the same loading, empty and error states everywhere, the remaining differences from the Figma prototypes, and basic accessibility (PR #123).
+  - Fixed the group search, which did not load the results again when the same search was repeated (PR #135).
+  - Wrote the timed demo and defense plan with a backup plan (`docs/17-demo-and-defense.md`) and the final acceptance checklist (`docs/13-mvp-acceptance.md` §8), and kept both up to date (PRs #124, #139, #142, #146).
+  - Added US-08 and US-09 to the product backlog and the SRS (PR #131).
+  - Turned off the passwordless demo sign-in on the live site and in Docker Compose (PR #138, for #118).
+  - Ran the acceptance checks that need no account on the live site (PRs #142, #146). The live checks with accounts and the release decision — *pending (#119)*.
+  - Reviewed US-09 and reported seven problems in the session handling, which were fixed before the merge (PR #128).
+  - As contributor to #120, filled the finished work into the final report and drafted this section (PR #147).
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #112 – `[UX-03]`](https://github.com/seng321CoHobby/Co-Hobby/issues/112), [Issue #119 – `[PO-02]`](https://github.com/seng321CoHobby/Co-Hobby/issues/119)
+  - **Pull Requests:** [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [PR #146](https://github.com/seng321CoHobby/Co-Hobby/pull/146) (open), [PR #147](https://github.com/seng321CoHobby/Co-Hobby/pull/147) (open)
+  - **Reviewed PRs:** [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128)
+  - **Commits:** [Commits by `@beyazitKRGL`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=beyazitKRGL)
+
+
+---
+
+
+### Final Submission — Baki Can Erdoğan
+- **Role & Responsibilities:** **Implementation Engineer** — implemented login and registration in the web app, and designed the brand.
+- **Completed Work in the Final Phase:**
+  - Implemented login, registration and token refresh in the web app (US-09): the access token is kept in memory only, the session survives a reload, a write request that gets a 401 refreshes the session once and is sent again, and protected pages bring the user back after login (PR #128).
+  - Changed the API in the same PR, so that a refresh token replaced less than 30 seconds ago is still accepted when its answer got lost, and kept LF line endings in the shell scripts, so that the Docker stack starts on Windows.
+  - Created the Collabio logo, app icon and favicon with usage notes (`docs/brand/`), and put the new name and logo into the web app (PR #137).
+  - Reviewed the final architecture documents against the code (PR #144).
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #110 – `[US-09]`](https://github.com/seng321CoHobby/Co-Hobby/issues/110), [Issue #111 – `[UX-04]`](https://github.com/seng321CoHobby/Co-Hobby/issues/111)
+  - **Pull Requests:** [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128), [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137)
+  - **Reviewed PRs:** [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144) (open)
+  - **Commits:** [Commits by `@bakicanerdogan`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=bakicanerdogan)
+
+
+---
+
+
+### Final Submission — Enes Alp Erkmen
+- **Role & Responsibilities:** **Architect** — implemented the accounts and tokens of the API, and is responsible for the final architecture documents and the deployment.
+- **Completed Work in the Final Phase:**
+  - Implemented registration and JWT authentication (US-08): `/auth/register`, `/auth/login`, `/auth/refresh` and `/auth/logout`, BCrypt password hashes, and refresh tokens that are replaced on every use, with reuse detection (PR #127).
+  - Added five hobby categories with ten demo accounts and five groups (PR #141), and a Collabio address for the live site (PR #143). The documents with the new address are in PR #145.
+  - Updated the architecture document and the diagrams to the final build (PR #144) — *pending (#117)*.
+  - Reviewed the final plan, the Docker Compose, SonarQube and Render changes, and the backlog update. The reviews found that login failed on any address other than `http://localhost:3000` (PR #129) and that the backend tests were left out of the Sonar analysis (PR #130); both were fixed before the merge.
+  - As contributor to US-09, found that a temporary server error signed the user out (PR #128).
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #109 – `[US-08]`](https://github.com/seng321CoHobby/Co-Hobby/issues/109), [Issue #117 – `[ARCH-06]`](https://github.com/seng321CoHobby/Co-Hobby/issues/117), [Issue #118 – `[OPS-10]`](https://github.com/seng321CoHobby/Co-Hobby/issues/118)
+  - **Pull Requests:** [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [PR #144](https://github.com/seng321CoHobby/Co-Hobby/pull/144) (open), [PR #145](https://github.com/seng321CoHobby/Co-Hobby/pull/145) (open)
+  - **Reviewed PRs:** [PR #125](https://github.com/seng321CoHobby/Co-Hobby/pull/125), [PR #129](https://github.com/seng321CoHobby/Co-Hobby/pull/129), [PR #130](https://github.com/seng321CoHobby/Co-Hobby/pull/130), [PR #131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [PR #132](https://github.com/seng321CoHobby/Co-Hobby/pull/132), [PR #133](https://github.com/seng321CoHobby/Co-Hobby/pull/133)
+  - **Commits:** [Commits by `@Bruhun`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=Bruhun)
+
+
+---
+
+
+### Final Submission — Mete Dugan
+- **Role & Responsibilities:** **Scrum Master** — is responsible for the final plan, the submission report and the final review sweep.
+- **Completed Work in the Final Phase:**
+  - Built the final assessment checklist (`docs/14-final-assessment-checklist.md`): every requirement with its issue, owner, reviewer and evidence, the risks and the release order. Recorded the mid-point check of 2026-12-23 (PR #125).
+  - Wrote the draft of the final submission report (`docs/16-final-submission.md`, PR #126) — *pending (#120)*.
+  - Reviewed the UI polish, with a local run of the build and the tests (PR #123), and the SonarQube job (PR #130).
+  - Final review sweep and the upload to Microsoft Teams — *pending (#122)*.
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #108 – `[PROC-03]`](https://github.com/seng321CoHobby/Co-Hobby/issues/108), [Issue #120 – `[DOC-11]`](https://github.com/seng321CoHobby/Co-Hobby/issues/120), [Issue #122 – `[QA-07]`](https://github.com/seng321CoHobby/Co-Hobby/issues/122)
+  - **Pull Requests:** [PR #125](https://github.com/seng321CoHobby/Co-Hobby/pull/125), [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) (open)
+  - **Reviewed PRs:** [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #130](https://github.com/seng321CoHobby/Co-Hobby/pull/130)
+  - **Commits:** [Commits by `@xa1res`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=xa1res)
+
+
+---
+
+
+### Final Submission — Abdullah Şar
+- **Role & Responsibilities:** **DevOps Engineer** — is responsible for the Docker launch, the SonarQube analysis and the final release.
+- **Completed Work in the Final Phase:**
+  - Made the Docker Compose launch ready for the submission: health checks, all settings with defaults, demo accounts, a smoke test in the CI job `docker`, and the "Run with Docker" section of `README.md` (PR #129).
+  - Added the SonarQube Cloud analysis of the backend and the frontend to CI, with the coverage of both and the quality gate (PRs #130, #132).
+  - Put the API behind the address of the web app on Render, so that the refresh cookie works on the live site (PR #133, for #118), and checked the live site after the deployment of 2026-12-25 ([comment](https://github.com/seng321CoHobby/Co-Hobby/issues/118#issuecomment-8069505086)).
+  - Reviewed US-08, the Sonar fixes with the technical debt report, the E2E tests and the final test figures.
+  - Final release `v1.0.0` — *pending (#121)*.
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #113 – `[OPS-08]`](https://github.com/seng321CoHobby/Co-Hobby/issues/113), [Issue #115 – `[OPS-09]`](https://github.com/seng321CoHobby/Co-Hobby/issues/115), [Issue #121 – `[OPS-11]`](https://github.com/seng321CoHobby/Co-Hobby/issues/121)
+  - **Pull Requests:** [PR #129](https://github.com/seng321CoHobby/Co-Hobby/pull/129), [PR #130](https://github.com/seng321CoHobby/Co-Hobby/pull/130), [PR #132](https://github.com/seng321CoHobby/Co-Hobby/pull/132), [PR #133](https://github.com/seng321CoHobby/Co-Hobby/pull/133)
+  - **Reviewed PRs:** [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127), [PR #134](https://github.com/seng321CoHobby/Co-Hobby/pull/134), [PR #136](https://github.com/seng321CoHobby/Co-Hobby/pull/136), [PR #140](https://github.com/seng321CoHobby/Co-Hobby/pull/140)
+  - **Commits:** [Commits by `@sengProje64`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=sengProje64)
+
+
+---
+
+
+### Final Submission — Hüseyin Yiğit Özkaya
+- **Role & Responsibilities:** **QA Engineer** — is responsible for the E2E tests, the test report and the technical debt report.
+- **Completed Work in the Final Phase:**
+  - Added nine Playwright E2E tests against the Docker Compose stack and the CI job `e2e` with its report (PR #136).
+  - Fixed the three findings of the first SonarQube analysis and wrote the technical debt report (`docs/15-technical-debt-report.md`, PR #134).
+  - Updated the test report (`docs/12-test-report.md`) with the final figures: 382 backend, 234 frontend and 9 E2E tests, with 94.9% and 97.58% line coverage (PRs #136, #140).
+  - Ran the final acceptance check on Docker Compose: all 50 API calls, the login and session checks, and the demo script ([report](https://github.com/seng321CoHobby/Co-Hobby/issues/119#issuecomment-8074655095)).
+  - Reviewed the demo plan and acceptance documents, the search fix, the logo, the demo sign-in change, the new categories and the new address. Tested PRs #135, #137, #138 and #139 together on the Docker stack before the merge.
+- **GitHub Traceability Links:**
+  - **Issues:** [Issue #114 – `[QA-04]`](https://github.com/seng321CoHobby/Co-Hobby/issues/114), [Issue #116 – `[QA-06]`](https://github.com/seng321CoHobby/Co-Hobby/issues/116)
+  - **Pull Requests:** [PR #134](https://github.com/seng321CoHobby/Co-Hobby/pull/134), [PR #136](https://github.com/seng321CoHobby/Co-Hobby/pull/136), [PR #140](https://github.com/seng321CoHobby/Co-Hobby/pull/140)
+  - **Reviewed PRs:** [PR #124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137), [PR #138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [PR #139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [PR #141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [PR #142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [PR #143](https://github.com/seng321CoHobby/Co-Hobby/pull/143)
+  - **Commits:** [Commits by `@yigitozkaya07`](https://github.com/seng321CoHobby/Co-Hobby/commits/develop?author=yigitozkaya07)
+
+
+---
 
 ## Note on Commit Author Identities
 
