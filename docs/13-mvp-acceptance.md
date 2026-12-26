@@ -237,10 +237,9 @@ matrix ([`06-srs.md`](06-srs.md) §8).
 
 ## 8. Final acceptance check (Final Submission, Issue #119)
 
-**Status: in progress.** Everything that ran on compose passed; only three screens were not repeated there at
+**Status: ready to tag `v1.0.0` (§8.5).** Everything that ran on compose passed; only three screens were not repeated there at
 phone width (§8.4). On the live site, everything that ran passed, now also with accounts: 49 of the 50 API
-calls and the main flows of US-08, US-09 and the demo. What was not run there is marked in the tables, and
-the decision in §8.5 is still open. The checks run again on `v1.0.0` if the code changes before
+calls and the main flows of US-08, US-09 and the demo. What was not run there is marked in the tables. The checks run again on `v1.0.0` if the code changes before
 the tag. Authored by @beyazitKRGL (PO-02); contributor @xa1res; reviewer @yigitozkaya07.
 
 **Where it runs.** Every check runs twice:
@@ -351,5 +350,8 @@ took about two and a half minutes. The page kept showing "Sharing…" and finish
 | US-08, US-09 and the walk-through (§8.2 to §8.4) | Everything that ran passed; three screens not repeated at phone width | Everything that ran passed; the rows marked "Partly" or "Not run" say what is missing |
 | Failures and bug issues | None | None |
 
-**Product Owner's decision on tagging `v1.0.0` (#121):** *pending, @beyazitKRGL.*
+**Product Owner's decision (@beyazitKRGL, 2026-12-26): the final build is ready to tag `v1.0.0` (#121).** No
+check failed on either environment, and the application code has not changed since the compose run on
+`d45a4a7`. The live checks that were not run, or only partly, passed on compose. If the code changes before
+the tag, the checks run again.
 
