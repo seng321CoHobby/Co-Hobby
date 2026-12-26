@@ -23,7 +23,7 @@
 | Abdullah Şar | 240201019 | [`@sengProje64`](https://github.com/sengProje64) | DevOps Engineer | Docker Compose launch (#113); SonarQube in CI (#115); final release (#121) |
 | Baki Can Erdoğan | 230201052 | [`@bakicanerdogan`](https://github.com/bakicanerdogan) | Implementation Engineer | Login and registration in the web app (#110); logo and brand assets (#111) |
 
-Contributions in every phase, with issues, pull requests, reviews and commits: [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md). The final-phase section is added when the final pull requests are merged.
+Contributions in every phase, with issues, pull requests, reviews and commits: [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md). The final-phase section counts the pull requests up to #147 and is completed after the release.
 
 ## 1 Required Deliverables
 
@@ -114,7 +114,7 @@ Each issue names one Responsible member and one Reviewer.
 | [#117](https://github.com/seng321CoHobby/Co-Hobby/issues/117) | ARCH-06 Final architecture documentation | `@Bruhun` | — | `@bakicanerdogan` | [#144](https://github.com/seng321CoHobby/Co-Hobby/pull/144) (open) |
 | [#118](https://github.com/seng321CoHobby/Co-Hobby/issues/118) | OPS-10 Final deployment | `@Bruhun` | `@sengProje64` | `@xa1res` | [#133](https://github.com/seng321CoHobby/Co-Hobby/pull/133), [#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [#141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [#143](https://github.com/seng321CoHobby/Co-Hobby/pull/143), [#145](https://github.com/seng321CoHobby/Co-Hobby/pull/145) (open) |
 | [#119](https://github.com/seng321CoHobby/Co-Hobby/issues/119) | PO-02 Final acceptance check, demo and defense | `@beyazitKRGL` | `@xa1res` | `@yigitozkaya07` | [#124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [#131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [#139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [#142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [#146](https://github.com/seng321CoHobby/Co-Hobby/pull/146) (open) |
-| [#120](https://github.com/seng321CoHobby/Co-Hobby/issues/120) | DOC-11 Final report and contributions | `@xa1res` | `@beyazitKRGL` | `@Bruhun` | [#126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) (draft) |
+| [#120](https://github.com/seng321CoHobby/Co-Hobby/issues/120) | DOC-11 Final report and contributions | `@xa1res` | `@beyazitKRGL` | `@Bruhun` | [#126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) (draft), with [#147](https://github.com/seng321CoHobby/Co-Hobby/pull/147) |
 | [#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121) | OPS-11 Final release `v1.0.0` | `@sengProje64` | `@xa1res` | `@Bruhun` | *pending* |
 | [#122](https://github.com/seng321CoHobby/Co-Hobby/issues/122) | QA-07 Final review sweep | `@xa1res` | `@beyazitKRGL` | `@yigitozkaya07` | *pending* |
 
