@@ -4,11 +4,10 @@
 **Team:** 19
 **Project:** Collabio (formerly Co-Hobby)
 **Phase:** Final Submission
-**Status:** Draft of 2026-12-21, updated on 2026-12-25 after login and registration (US-08 #109,
-US-09 #110), Docker hardening (#113) and SonarQube in CI (#115) were merged. Steps and answers that
-still depend on open work (E2E tests #114, the technical debt report #116, the redeploy #118) are
-marked *(after #NNN)*. Check them on the final build before the rehearsal
-(§6). Authored by @beyazitKRGL (Product Owner, Issue #119, PO-02); contributor @xa1res; reviewer
+**Status:** Draft of 2026-12-21, updated on 2026-12-25 with everything the demo depends on: login and
+registration (US-08 #109, US-09 #110), Docker hardening (#113), the E2E tests (#114), SonarQube in CI
+(#115), the technical debt report (#116) and the redeploy (#118). Check every step on the final build
+before the rehearsal (§6). Authored by @beyazitKRGL (Product Owner, Issue #119, PO-02); contributor @xa1res; reviewer
 @yigitozkaya07.
 
 > This is the plan for the final evaluation: a timed live demo in which every member shows the part
@@ -58,7 +57,7 @@ out the token explanation in step 2.
 | 3:45–4:30 | 6. Fill the role | @Bruhun | 05 Member Assignment | Window A: paste Sam's ID and assign Drummer. The role becomes "Just filled". Explain the 409 `ROLE_SLOT_FULL` rule and the row lock that stops two owners' tabs filling the same role. **Back to the group** shows the role filled. Window B: search for Drummer again; the group is gone. | `addGroupMember` |
 | 4:30–5:30 | 7. Run the project | @sengProje64 | 06 Milestones | Window A: start "First EP" in PLANNING, then advance to WEEK_1, WEEK_2 and COMPLETED. Only the next stage is offered: a stage cannot be skipped or undone (409 from the API if tried). | `createProject`, `updateProjectProgress` |
 | 5:30–6:15 | 8. Share and browse | @xa1res | 07 Share Project → 01 Feed | Window A: share the completed project. Window B: log out and open the feed: "First EP" is there without signing in. | `shareProject`, `getSharedProjectsFeed` |
-| 6:15–7:00 | 9. How it is built and checked *(after #114)* | @sengProje64, @yigitozkaya07 | Browser tabs | @sengProje64: the whole system starts with one `docker compose up`, and every PR runs CI (backend, frontend, E2E, Sonar); the backend and frontend checks must pass before it can be merged. @yigitozkaya07: the E2E report runs this same flow automatically, and the Sonar quality gate is green. | — |
+| 6:15–7:00 | 9. How it is built and checked | @sengProje64, @yigitozkaya07 | Browser tabs | @sengProje64: the whole system starts with one `docker compose up`, and every PR runs CI (backend, frontend, E2E, Sonar); the backend and frontend checks must pass before it can be merged. @yigitozkaya07: the E2E report runs this same flow automatically, and the Sonar quality gate is green. | — |
 
 **If a step fails on stage:** say what should have happened, show it in the E2E report or the
 UX-03 screenshots ([`docs/screenshots/ux-03/`](screenshots/ux-03/README.md)), and move on. Do not
@@ -69,7 +68,7 @@ debug live.
 | What goes wrong | Sign | What to do |
 |---|---|---|
 | The live API is asleep or down | The feed shows "Cannot reach the server" or nothing for more than 60 seconds | Switch to the backup laptop with the compose stack at <http://localhost:3000>. It has the same seed data and screens. Keep going from the same step. |
-| Login works locally but not on the live link *(after #118)* | Registration or login answers 401 or the session is lost on reload | A cookie problem over HTTPS. Switch to the compose stack, where the API and the web app share one origin (#113). |
+| Login works locally but not on the live link | Registration or login answers 401 or the session is lost on reload | A cookie problem over HTTPS. Switch to the compose stack, where the API and the web app share one origin (#113). |
 | No internet in the room | Nothing loads | The compose stack runs offline if its images were built the day before (§1). Without them, show the E2E report and the screenshots. |
 | The presenting laptop fails | — | The backup laptop takes over with the compose stack. Its owner drives, and each presenter keeps narrating their step. |
 | A demo account or name is already taken | 409 on register or a duplicate group in the search | Add the next number to the name ("Demo Garage Band 4") and continue. |
@@ -119,8 +118,8 @@ their own area; @beyazitKRGL hands questions to the right person.
 
 | Question | Short answer |
 |---|---|
-| How is the system tested? | Unit tests for the domain rules, MockMvc web tests for each endpoint, Testcontainers integration tests against a real PostgreSQL, Vitest component tests for every screen, and Playwright E2E tests for the whole flow on the compose stack *(after #114)* ([`12-test-report.md`](12-test-report.md)). |
-| How many tests, and what coverage? | At the Sprint 3 release: 342 backend and 141 frontend tests, all passing, with 94.1% and 97.25% line coverage. Replace these with the final figures from the final test report (#114). |
+| How is the system tested? | Unit tests for the domain rules, MockMvc web tests for each endpoint, Testcontainers integration tests against a real PostgreSQL, Vitest component tests for every screen, and Playwright E2E tests for the whole flow on the compose stack ([`12-test-report.md`](12-test-report.md)). |
+| How many tests, and what coverage? | 625 tests, all passing: 382 backend (308 unit and web, 74 integration), 234 frontend and 9 E2E. Line coverage is 94.9% for the backend and 97.58% for the frontend ([`12-test-report.md`](12-test-report.md) §1). |
 | How do you know every endpoint is protected? | The checks read the operations from `api/openapi.yaml` itself. A new secured operation gets the 401 check automatically. A new OWNER-only operation makes a guard test fail until a valid request for its 403 check is added. |
 
 ### Docker, CI and quality (lead: @sengProje64)
@@ -128,8 +127,8 @@ their own area; @beyazitKRGL hands questions to the right person.
 | Question | Short answer |
 |---|---|
 | How do I run it? | `docker compose up --build` from the repository root starts PostgreSQL, the API and the web app. The web app is at <http://localhost:3000>. Settings come from `.env.example`. |
-| What does CI check? | On every PR: backend build, tests and a 50% coverage gate; frontend lint, tests and build; the E2E job *(after #114)* and the Sonar quality gate. The `backend` and `frontend` checks are required, so nothing merges into `develop` or `main` while one of them fails. |
-| What did SonarQube find? *(after #116)* | Answer from [`15-technical-debt-report.md`](15-technical-debt-report.md): the ratings, the debt ratio, what was fixed and what was left on purpose. |
+| What does CI check? | On every PR: backend build, tests and a 50% coverage gate; frontend lint, tests and build; the E2E job and the Sonar quality gate. The `backend` and `frontend` checks are required, so nothing merges into `develop` or `main` while one of them fails. |
+| What did SonarQube find? | The quality gate passes with the best rating (A) in every category: no bugs, no vulnerabilities and no security hotspots. The first analysis found three code smells. All three are fixed, so the debt ratio is 0.0%. What we left on purpose, such as no rate limit on login, is listed with its reason in [`15-technical-debt-report.md`](15-technical-debt-report.md) §4. |
 | How do you branch and release? | Git-Flow: feature branches from `develop`, reviewed PRs into `develop`, a release PR into `main` with a merge commit, and an annotated tag ([`04-git-flow-policy.md`](04-git-flow-policy.md)). |
 
 ### Product and process (lead: @beyazitKRGL, @xa1res)
