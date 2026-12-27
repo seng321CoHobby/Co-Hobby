@@ -1,8 +1,8 @@
 /**
  * Shared client for the Co-Hobby REST API (api/openapi.yaml, served under /api/v1).
  *
- * - Write requests (POST, PATCH, PUT, DELETE) carry the Bearer token when one is given.
- *   GET requests never do: the read operations in the first release are public.
+ * - Write requests (POST, PATCH, PUT, DELETE) carry the Bearer token when one is given. GET requests
+ *   do so only when they are marked as private, because most read operations are public.
  * - Error responses use the Problem schema (application/problem+json). They are thrown as
  *   ApiError, so screens can show title, detail and code without parsing anything.
  */
@@ -40,22 +40,28 @@ export class ApiError extends Error implements Problem {
 export interface RequestOptions {
   method?: HttpMethod
   body?: unknown
-  /** Bearer token; sent on write requests only. */
+  /** Bearer token; sent on write requests and private GET requests only. */
   token?: string | null
+  /** Marks a GET request for the user's own data, such as their join requests. */
+  isPrivate?: boolean
   /**
-   * Called once when a write request that carried a token gets a 401, normally to refresh the
+   * Called once when a request that carried a token gets a 401, normally to refresh the
    * session. Return a new token to repeat the request with it, or null to give up and throw the 401.
    */
   onUnauthorized?: () => Promise<string | null>
   signal?: AbortSignal
 }
 
+/** Whether the request carries the token, if there is one. */
+function needsToken({ method = 'GET', isPrivate = false }: RequestOptions): boolean {
+  return method !== 'GET' || isPrivate
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   try {
     return await send<T>(path, options, options.token)
   } catch (error) {
-    const isWrite = (options.method ?? 'GET') !== 'GET'
-    if (error instanceof ApiError && error.status === 401 && isWrite && options.token && options.onUnauthorized) {
+    if (error instanceof ApiError && error.status === 401 && needsToken(options) && options.token && options.onUnauthorized) {
       const freshToken = await options.onUnauthorized()
       if (freshToken) {
         // Only one retry: a second 401 is final.
@@ -72,7 +78,7 @@ async function send<T>(path: string, options: RequestOptions, token: string | nu
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json'
   }
-  if (method !== 'GET' && token) {
+  if (needsToken(options) && token) {
     headers.Authorization = `Bearer ${token}`
   }
 

@@ -8,6 +8,7 @@ import MemberAssignmentPage from './pages/MemberAssignmentPage.tsx'
 import MilestonesPage from './pages/MilestonesPage.tsx'
 import ProfileCreationPage from './pages/ProfileCreationPage.tsx'
 import RegisterPage from './pages/RegisterPage.tsx'
+import RequestsPage from './pages/RequestsPage.tsx'
 import ShareProjectPage from './pages/ShareProjectPage.tsx'
 
 /** What every route needs: a path, a tab title and the page. */
@@ -46,5 +47,10 @@ export const authScreens: PageRoute[] = [
   { path: '/register', title: 'Create an account', Page: RegisterPage },
 ]
 
+/** Join requests (US-10, US-11). Not a Figma frame either: it came after the prototypes. */
+export const requestScreens: PageRoute[] = [
+  { path: '/requests', title: 'Requests', Page: RequestsPage, requiresAuth: true },
+]
+
 /** Every page of the app, in the order the router gets them. */
-export const pageRoutes: PageRoute[] = [...screens, ...authScreens]
+export const pageRoutes: PageRoute[] = [...screens, ...requestScreens, ...authScreens]
