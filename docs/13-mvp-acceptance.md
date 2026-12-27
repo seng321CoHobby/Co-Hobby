@@ -355,7 +355,9 @@ check failed on either environment, and the application code has not changed sin
 `d45a4a7`. The live checks that were not run, or only partly, passed on compose. If the code changes before
 the tag, the checks run again.
 
-**After `v1.0.0`:** `v1.2.0` adds the redesigned UI (#155) and join requests (US-10, US-11, #159). The manual
-checks above were not repeated for it, and they do not cover US-10 and US-11. The automated tests do; they
+**After `v1.0.0`:** `v1.2.0` adds the redesigned UI (#155) and join requests (US-10, US-11, #159). On
+2026-12-27 @yigitozkaya07 ran the 50 API calls of §8.1 again on the compose stack, with the join requests
+installed as an upgrade of the previous version: all pass ([review](https://github.com/seng321CoHobby/Co-Hobby/pull/163#pullrequestreview-6521625654)).
+The other checks above were not repeated, and none of them covers US-10 and US-11. The automated tests do; they
 pass in CI [run 52113467031](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52113467031).
 

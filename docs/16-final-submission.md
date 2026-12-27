@@ -60,7 +60,7 @@ US-01 to US-07 passed all 50 API checks of the Sprint 3 acceptance check. The fi
 - **Live, with accounts, 2026-12-26:** no check failed. 49 of the 50 API calls passed and one was not recorded; the few checks of US-08 and US-09 that were not run, or only partly, are marked in the tables ([#151](https://github.com/seng321CoHobby/Co-Hobby/pull/151)).
 - **Product Owner's decision, 2026-12-26:** the final build is ready to tag `v1.0.0`.
 
-These checks ran before the redesign and the join requests, and do not cover US-10 and US-11. The automated tests cover both stories: the API against PostgreSQL, the screens, and the whole flow in a browser with an owner and two hobbyists (CI [run 52113467031](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52113467031)).
+These checks ran before the redesign and the join requests, and do not cover US-10 and US-11. `@yigitozkaya07` ran the 50 API calls again on the compose stack with both, on 2026-12-27, and all passed ([review](https://github.com/seng321CoHobby/Co-Hobby/pull/163#pullrequestreview-6521625654)). The automated tests cover both stories: the API against PostgreSQL, the screens, and the whole flow in a browser with an owner and two hobbyists (CI [run 52113467031](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52113467031)).
 
 The redesign changes no route, text or API call, and the 234 frontend and 9 E2E tests pass with it ([CI run](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52077285350)).
 
