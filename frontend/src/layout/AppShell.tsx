@@ -1,5 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Link, matchRoutes, Outlet, useLocation } from 'react-router'
+import { useAuth } from '../auth/useAuth.ts'
+import { useNewRequests } from '../joinRequests/newRequestsContext.ts'
 import { pageRoutes } from '../screens.ts'
 import logo from '../assets/logo-on-dark.svg'
 import { activeTab, type TabId } from './activeTab.ts'
@@ -19,6 +21,8 @@ const tabs: Tab[] = [
   { id: 'project', label: 'My project' },
 ]
 
+const requestsTab: Tab = { id: 'requests', label: 'Requests', to: '/requests' }
+
 /** Moves keyboard focus to the page without changing the URL, which would drop the router state. */
 function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
   event.preventDefault()
@@ -29,6 +33,9 @@ function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
 export default function AppShell() {
   const { pathname } = useLocation()
   const current = activeTab(pathname)
+  const { userId } = useAuth()
+  const { count } = useNewRequests()
+  const visibleTabs = userId ? [...tabs, requestsTab] : tabs
   const [logoutFailed, setLogoutFailed] = useState(false)
   const title = matchRoutes(pageRoutes, pathname)?.[0]?.route.title ?? 'Page not found'
 
@@ -45,7 +52,7 @@ export default function AppShell() {
           <img src={logo} alt="Collabio" width="133" height="32" />
         </Link>
         <nav className="tabs" aria-label="Main">
-          {tabs.map((tab) => {
+          {visibleTabs.map((tab) => {
             const isCurrent = tab.id === current
             return tab.to ? (
               <Link
@@ -55,6 +62,9 @@ export default function AppShell() {
                 aria-current={isCurrent ? 'page' : undefined}
               >
                 {tab.label}
+                {tab.id === 'requests' && count > 0 && (
+                  <>{' '}<span className="count">{count}{' '}<span className="sr-only">new</span></span></>
+                )}
               </Link>
             ) : (
               <span key={tab.id} className={isCurrent ? 'on' : undefined} aria-current={isCurrent ? 'page' : undefined}>

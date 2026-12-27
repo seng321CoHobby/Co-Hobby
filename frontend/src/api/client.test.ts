@@ -22,12 +22,14 @@ describe('apiRequest', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/tags', expect.objectContaining({ method: 'GET' }))
   })
 
-  it('never sends the token on GET requests', async () => {
-    fetchMock.mockResolvedValue(jsonResponse([]))
+  it('sends no token on a GET request, unless it is private', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse([]))
 
     await apiRequest('/groups?category=Music', { token: 'secret' })
-
     expect(lastHeaders()).not.toHaveProperty('Authorization')
+
+    await apiRequest('/join-requests/sent', { token: 'secret', isPrivate: true })
+    expect(lastHeaders()).toHaveProperty('Authorization', 'Bearer secret')
   })
 
   it('sends the Bearer token and a JSON body on write requests', async () => {
@@ -188,7 +190,15 @@ describe('apiRequest after a 401 (onUnauthorized)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
-  it('does nothing for GET requests, which never carry a token', async () => {
+  it('renews the session for a private GET request too', async () => {
+    fetchMock.mockResolvedValueOnce(unauthorized()).mockResolvedValueOnce(jsonResponse([]))
+
+    await expect(apiRequest('/join-requests/sent', { token: 'old', isPrivate: true, onUnauthorized: async () => 'fresh' }))
+      .resolves.toEqual([])
+    expect(lastHeaders()).toHaveProperty('Authorization', 'Bearer fresh')
+  })
+
+  it('does nothing for public GET requests, which carry no token', async () => {
     fetchMock.mockResolvedValue(unauthorized())
     const onUnauthorized = vi.fn(async () => 'fresh')
 

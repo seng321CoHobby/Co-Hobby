@@ -16,6 +16,7 @@ describe('AppShell', () => {
     ['/groups/new', 'Create group'],
     [`/groups/${GROUP_ID}/project`, 'My project'],
     [`/projects/${PROJECT_ID}/share`, 'My project'],
+    ['/requests', 'Requests'],
   ])('marks the current tab on %s', (path, label) => {
     renderApp(path)
     const nav = screen.getByRole('navigation', { name: 'Main' })
@@ -78,6 +79,7 @@ describe('AppShell user area (US-09)', () => {
     expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login')
     expect(screen.getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register')
     expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Requests' })).not.toBeInTheDocument()
   })
 
   it('offers no demo sign-in in a normal build', () => {
