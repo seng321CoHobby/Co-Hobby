@@ -20,6 +20,24 @@
 No test is skipped: the 401 checks run on every secured operation of the contract and the 403 checks
 on every OWNER-only one (§5).
 
+### 1.1 With join requests (`v1.2.0`)
+
+The figures in this report are those of `v1.0.0`. The redesigned UI (#155) and join requests (US-10, US-11,
+#159) came later. The figures with both, from CI [run 52113467031](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52113467031):
+
+| Measure | Result |
+|---|---|
+| Backend line coverage, overall | **95.6%** (778/814) |
+| Backend line coverage, `com.cohobby.service` | **99.2%** (362/365) |
+| Frontend line coverage | **97.71%** |
+| Backend tests | 456 pass (353 unit and web, 103 integration), 0 skipped, 0 fail |
+| Frontend tests | 253 pass, 0 fail |
+| End-to-end tests | 10 pass, 0 fail |
+
+Join requests are tested by `JoinRequestApiIT` (the rules against PostgreSQL), `JoinRequestApiMockMvcTest`,
+the component tests of the screens, and `join-request.spec.ts` (an owner and two hobbyists in the browser).
+The 401 and 403 checks of §5 cover the new operations too.
+
 ## 2. Test strategy
 
 | Layer | Tools | What it checks | Runs in |

@@ -209,7 +209,7 @@ The full palette and its contrast rule are in [`docs/brand/README.md`](brand/REA
 
 ![Group Detail as a hobbyist, on desktop and phone](screenshots/ux-05/04-detail-hobbyist.png)
 
-## 6. Join Requests (after `v1.1.0`)
+## 6. Join Requests (`v1.2.0`)
 
 Join requests ([#159](https://github.com/seng321CoHobby/Co-Hobby/issues/159), US-10, US-11 / UC-07) came after the prototypes, so they have no Figma frame. They replace the step outside the platform in Flow 1 and Flow 2 (§3): the hobbyist no longer has to send a user ID to the owner. Adding a member by user ID (Screen 5) still works.
 
