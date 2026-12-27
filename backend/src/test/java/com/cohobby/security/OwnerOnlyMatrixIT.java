@@ -125,7 +125,8 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
     void theMatrixCoversEveryOwnerOnlyOperationOfTheContract() {
         // A guard: if the contract changes, this list shows which operations the matrix checks.
         assertThat(ownerOnlyOperations()).extracting(Operation::operationId).containsExactlyInAnyOrder(
-                "addGroupMember", "createProject", "updateProjectProgress", "shareProject");
+                "addGroupMember", "createProject", "updateProjectProgress", "shareProject",
+                "approveJoinRequest", "denyJoinRequest");
     }
 
     /** A request that succeeds when the OWNER sends it, so that only the caller decides the answer. */
