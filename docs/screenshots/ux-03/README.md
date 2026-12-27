@@ -21,14 +21,15 @@ screen before and after the final UI polish, on a 1280 px desktop and a 390 px p
 | 08 Create Group | [08-create-errors.png](08-create-errors.png) |
 | States | [states.png](states.png) |
 
-## Follow-up: final build with the Collabio logo
+## Follow-up: form errors and the last UI gaps
 
-The images above are from PR #123, before the logo (#111) and the account pages (#110). These show
-the final build, taken the same way:
+The images above are from PR #123, before the logo (#111), the account pages (#110) and the new
+colours (#155). These are from PR #148, taken the same way with all three in place. *Before* is the
+`develop` branch at `920445f`.
 
 | Content | Image |
 |---|---|
 | Every screen, Log in and Register, desktop | [final-desktop.png](final-desktop.png) |
 | Every screen, Log in and Register, phone (390 px) | [final-phone.png](final-phone.png) |
-| Before/after: first error in view, stages on Share (320 px) | [follow-phone.png](follow-phone.png) |
+| Before/after: the first form error comes into view (320 px) | [follow-phone.png](follow-phone.png) |
 | Before/after: Log in link for signed-out visitors | [follow-desktop.png](follow-desktop.png) |
