@@ -77,7 +77,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 |---|---|---|---|---|---|
 | S1 | Team information: team 19, Co-Hobby, and members with student numbers and GitHub accounts. | `docs/16-final-submission.md` | #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
 | S2 | The repository link: <https://github.com/seng321CoHobby/Co-Hobby> | `docs/16-final-submission.md` | #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
-| S3 | The submitted version: the annotated `v1.0.0` tag on `main` and its GitHub Release. | Releases page | #121 | ✅ [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) | [ ] |
+| S3 | The submitted version: the annotated `v1.1.0` tag on `main` and its GitHub Release. | Releases page | #121, #155 | 🟡 [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) published; [`v1.1.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.1.0) (redesigned UI) to be tagged on 2026-12-27 | [ ] |
 | S4 | Each member's name and responsibilities. | `docs/16-final-submission.md`, [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) | #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126), with the final contributions; every member should read their own part | [ ] |
 | S5 | Links to the issues, pull requests, technical documentation, architecture diagrams, test reports and CI runs. | Traceability table in the report | #120 | ✅ in the report, with the release run | [ ] |
 | S6 | Links to the Sonar dashboard and the technical debt report. | `docs/16-final-submission.md` | #116, #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
@@ -115,6 +115,8 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 ## 6. Status and Mid-Point Check
 
 The mid-point check was on 2026-12-23. This is the state on 2026-12-26: `v1.0.0` is released from `main` at `9ed020f`, and its CI [run 52001278009](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52001278009) is green in `backend`, `frontend`, `docker` and `e2e`. Only documents changed since `6e1d4c0`.
+
+**Update of 2026-12-27:** the redesigned web UI ([#156](https://github.com/seng321CoHobby/Co-Hobby/pull/156), #155) is merged, and the submitted version becomes `v1.1.0`.
 
 **Result:** ten of the 15 issues are closed (#108–#111, #113–#116, #118, #121), and the architecture documents of #117, the acceptance check of #119 and the main work of #112 are merged. What is left is the rehearsal, the final sweep and the submission.
 

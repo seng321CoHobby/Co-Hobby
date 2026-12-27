@@ -19,9 +19,9 @@ before the rehearsal (§6). Authored by @beyazitKRGL (Product Owner, Issue #119,
 
 **The day before**
 
-- [ ] The final build is tagged `v1.0.0` (#121) and deployed (#118). The acceptance check in
+- [ ] The final build is tagged `v1.1.0` (#121, #155) and deployed (#118). The acceptance check in
   [`13-mvp-acceptance.md`](13-mvp-acceptance.md) §8 passes on both the compose stack and the live link.
-- [ ] The backup laptop has a fresh clone of `v1.0.0` and has run `docker compose up --build` once,
+- [ ] The backup laptop has a fresh clone of `v1.1.0` and has run `docker compose up --build` once,
   so the images are built and no download is needed on the day (§3).
 - [ ] Every presenter has run their own step (§2) at least once on the final build.
 
@@ -37,7 +37,7 @@ before the rehearsal (§6). Authored by @beyazitKRGL (Product Owner, Issue #119,
 - [ ] Open two browser windows on the presenting laptop: **window A** (normal) for the group owner and
   **window B** (private) for the drummer, so the two accounts do not share cookies.
 - [ ] Open these tabs in a third window for step 9: the latest green CI run on `main`, the Playwright
-  report artifact (#114), the SonarQube dashboard (#115) and the `v1.0.0` GitHub Release (#121).
+  report artifact (#114), the SonarQube dashboard (#115) and the `v1.0.0` GitHub Release with the reports (#121).
 - [ ] Pick fresh names for this run (for example "Demo Garage Band 3" and the e-mails
   `alex.demo3@…` and `sam.demo3@…`). The demo database is shared, so names from rehearsals stay.
 
