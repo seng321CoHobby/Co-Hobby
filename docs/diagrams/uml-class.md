@@ -67,6 +67,30 @@ classDiagram
         +String skillRole
     }
 
+    class NewJoinRequest {
+        +String skillRole
+        +String message
+    }
+
+    class JoinRequest {
+        +UUID id
+        +UUID groupId
+        +String groupName
+        +String category
+        +String skillRole
+        +String message
+        +JoinRequestStatus status
+        +DateTime createdAt
+        +DateTime answeredAt
+        +Boolean unread
+        +ProfileResponse requester
+    }
+
+    class JoinRequestSummary {
+        +Integer pendingReceived
+        +Integer unreadAnswers
+    }
+
     class NewProject {
         +UUID groupId
         +String title
@@ -96,6 +120,14 @@ classDiagram
         MEMBER
     }
 
+    class JoinRequestStatus {
+        <<enumeration>>
+        PENDING
+        APPROVED
+        DENIED
+        CLOSED
+    }
+
     class ProgressStage {
         <<enumeration>>
         PLANNING
@@ -116,6 +148,10 @@ classDiagram
     NewProject "0..*" --> "1" GroupListingResponse : groupId references
     NewProfile ..> TagCategory : primaryCategory
     AddMemberRequest ..> GroupMember : creates
+    NewJoinRequest ..> JoinRequest : creates
+    JoinRequest --> JoinRequestStatus : status
+    JoinRequest --> ProfileResponse : requester
+    JoinRequest "0..*" --> "1" GroupListingResponse : groupId references
 ```
 
 ## Attribute cross-check
@@ -131,6 +167,9 @@ classDiagram
 | GroupListingResponse | id, members (+ NewGroupListing) | `GroupListingResponse` |
 | GroupMember | userId, memberRole, skillRole | `GroupMember` |
 | AddMemberRequest | userId, skillRole | `AddMemberRequest` |
+| NewJoinRequest | skillRole, message | `NewJoinRequest` |
+| JoinRequest | id, groupId, groupName, category, skillRole, message, status, createdAt, answeredAt, unread, requester | `JoinRequest` |
+| JoinRequestSummary | pendingReceived, unreadAnswers | `JoinRequestSummary` |
 | NewProject | groupId, title, description | `NewProject` |
 | ProjectResponse | id, progressStage, isShared (+ NewProject) | `ProjectResponse` |
 | ProgressUpdateRequest | progressStage | `ProgressUpdateRequest` |

@@ -20,7 +20,7 @@ This document records the architecture of Collabio as delivered in the final rel
 - **How well it must do it** comes from the NFR catalogue (`docs/07-nfr-quality-measures.md`). Every design decision in §4 names the NFRs that drove it.
 - **How it is built** is described here and matches the code in `backend/` and `frontend/`.
 
-The scope is US-01 to US-07 plus accounts and sign-in (US-08, US-09). Deferred features (chat, payments, notifications, swipe matching, raw media hosting, administration, sign-in through external providers) do not appear in any diagram.
+The scope is US-01 to US-07 plus accounts and sign-in (US-08, US-09) and join requests (US-10, US-11). Deferred features (chat, payments, notifications, swipe matching, raw media hosting, administration, sign-in through external providers) do not appear in any diagram.
 
 ## 2. Architecture Overview
 
@@ -94,7 +94,7 @@ flowchart TB
     subgraph collabio["Collabio Platform [Software System]"]
         web["<b>Web Frontend</b><br/>[Container: React, TypeScript, Vite]<br/>Single-page app: login, register, profile, group,<br/>milestone and feed screens;<br/>keeps the access token in memory only"]
         api["<b>REST API</b><br/>[Container: Java 21, Spring Boot]<br/>Implements api/openapi.yaml under /api/v1;<br/>registers users, issues and verifies tokens,<br/>enforces OWNER rules and sequential stages"]
-        db[("<b>Database</b><br/>[Container: PostgreSQL 16]<br/>Accounts, refresh token hashes, tags, profiles,<br/>media URLs, groups, members, projects;<br/>schema versioned with Flyway")]
+        db[("<b>Database</b><br/>[Container: PostgreSQL 16]<br/>Accounts, refresh token hashes, tags, profiles,<br/>media URLs, groups, members,<br/>join requests, projects;<br/>schema versioned with Flyway")]
     end
 
     media["<b>External Media Host</b><br/>[External System]<br/>Hosts portfolio media;<br/>the platform stores URLs only"]
@@ -102,7 +102,7 @@ flowchart TB
     hobbyist -- "Uses<br/>[HTTPS]" --> web
     owner -- "Uses<br/>[HTTPS]" --> web
     web -- "Registers, logs in,<br/>refreshes, logs out<br/>[HTTPS / JSON +<br/>httpOnly refresh cookie]" --> api
-    web -- "Calls the other operations<br/>[HTTPS / JSON,<br/>Bearer JWT on writes]" --> api
+    web -- "Calls the other operations<br/>[HTTPS / JSON, Bearer JWT<br/>except on public reads]" --> api
     api -- "Reads and writes,<br/>migrates the schema<br/>[JDBC / SQL]" --> db
     hobbyist -- "Uploads portfolio media<br/>[HTTPS]" --> media
     api -. "References media<br/>by stored URL<br/>(no runtime call)" .-> media
@@ -120,9 +120,9 @@ flowchart TB
 
 | Container | Technology | Responsibilities | Contract / Interface |
 |---|---|---|---|
-| Web Frontend | Single-page web app: React, TypeScript, Vite (DD-05) | Renders the eight screens from `docs/09-ui-ux.md` plus Login and Register; sends signed-out users to Login before a screen that writes data; attaches the Bearer JWT to write requests; renews the session when the access token has expired; shows `application/problem+json` errors to the user | Consumes `api/openapi.yaml` |
+| Web Frontend | Single-page web app: React, TypeScript, Vite (DD-05) | Renders the eight screens from `docs/09-ui-ux.md` plus Login, Register and Requests; sends signed-out users to Login before a screen that writes data; attaches the Bearer JWT to write requests and to reads of the user's own data; renews the session when the access token has expired; shows `application/problem+json` errors to the user | Consumes `api/openapi.yaml` |
 | REST API | Java 21, Spring Boot 3.5 | Accounts and tokens (DD-03), and all domain rules: profile validation, OWNER-only mutations (403), vacancy and duplicate checks (409), sequential stages and share-only-when-`COMPLETED` (409); runs the Flyway migrations when it starts | Implements `api/openapi.yaml` (`/api/v1`) |
-| Database | PostgreSQL 16 | Persists accounts, refresh token hashes, tags, profiles, media URLs, groups, role slots, members and projects; enforces uniqueness and foreign keys | JDBC, accessed only by the REST API |
+| Database | PostgreSQL 16 | Persists accounts, refresh token hashes, tags, profiles, media URLs, groups, role slots, members, join requests and projects; enforces uniqueness and foreign keys | JDBC, accessed only by the REST API |
 
 **Relationship notes:**
 
@@ -223,6 +223,7 @@ The checks that are not required do not block the merge button. The team rule is
 | DD-05 | React single-page app | Pages rendered by the server | The frontend uses only the API contract |
 | DD-06 | Docker Compose | Manual setup, Kubernetes | One command on any machine with Docker |
 | DD-07 | Automatic quality gates in CI | Review by people only | Every change gets the same checks |
+| DD-08 | New requests are counted when a page opens | WebSocket, server-sent events, polling, email | The owner answers within hours or days, so seconds do not matter |
 
 ### DD-01 Layered Monolith
 
@@ -273,10 +274,10 @@ The checks that are not required do not block the merge button. The team rule is
 ### DD-05 Web Frontend Framework (Sprint 3, Issue #62)
 
 - **Context:** §3.2 left the frontend framework open until Sprint 3. The eight prototype screens in `docs/09-ui-ux.md` had to become one single-page app that several story owners extend in parallel, with its own lint and test steps for the Sprint 3 CI pipeline.
-- **Decision:** React with TypeScript, built and served with Vite, in `frontend/`. React Router maps one route to each prototype screen, and to Login and Register (US-09). Vitest and React Testing Library run the component tests, and ESLint lints the code. Styles are plain CSS ported from `docs/figma/src/styles.css`, with no UI kit or CSS framework.
+- **Decision:** React with TypeScript, built and served with Vite, in `frontend/`. React Router maps one route to each prototype screen, to Login and Register (US-09), and to the Requests page (US-10, US-11). Vitest and React Testing Library run the component tests, and ESLint lints the code. Styles are plain CSS ported from `docs/figma/src/styles.css`, with no UI kit or CSS framework.
 - **Rationale:** One page component per screen keeps story work separate. TypeScript types can mirror the schemas in `api/openapi.yaml` (DD-02). The Vite dev server forwards `/api` to the REST API on port 8080, so local development needs no CORS setup, and Vitest reuses the same Vite configuration. Keeping the prototype class names lets each screen start from its prototype HTML.
 - **Alternatives considered:** *Pages rendered by the server* (for example Thymeleaf in the Spring Boot application): one container less, but the screens would bypass the API contract, and frontend and backend work would mix in one codebase.
-- **Consequences:** CI needs Node.js 22.22+ or 24.15+ next to Java. TypeScript stays on 6.0 until typescript-eslint supports version 7. Screens call the API only through `frontend/src/api/`, which attaches the Bearer token to write requests and turns `application/problem+json` into a typed error. The dev sign-in helper uses the demo sign-in (DD-03); production builds leave it out unless they are built with `VITE_DEV_SIGN_IN=true`.
+- **Consequences:** CI needs Node.js 22.22+ or 24.15+ next to Java. TypeScript stays on 6.0 until typescript-eslint supports version 7. Screens call the API only through `frontend/src/api/`, which attaches the Bearer token to write requests and private reads and turns `application/problem+json` into a typed error. The dev sign-in helper uses the demo sign-in (DD-03); production builds leave it out unless they are built with `VITE_DEV_SIGN_IN=true`.
 - **NFRs:** NFR-M-02 (ESLint and component tests for the frontend), NFR-A-01 and NFR-A-02 (semantic HTML, labelled controls, visible keyboard focus), NFR-P-02 (minified production build from Vite).
 
 ### DD-06 Single-Command Launch with Docker Compose (Issues #72, #113)
@@ -303,6 +304,18 @@ The checks that are not required do not block the merge button. The team rule is
 - **Consequences:** A pull request waits for the pipeline. `docker`, `e2e` and `sonar` report failures but do not block the merge button, so the reviewer has to look at them.
 - **NFRs:** NFR-M-01 (contract lint), NFR-M-02 (coverage and static analysis), NFR-S-01 and NFR-S-02 (401 and 403 checks run on every change), NFR-R-01 (the 409 paths are tested against a real database).
 
+### DD-08 Join Requests Without Push (Issue #159)
+
+- **Context:** Owners have to notice new requests, and hobbyists the answers (US-10, US-11). The proposal left chat and push notifications out.
+- **Decision:** A request is a row in `join_request` with a status. The web app reads two counts (`getJoinRequestSummary`) when a page opens or the browser tab gets the focus again, and shows their sum in the top bar. Approving calls the same service method as `addGroupMember`, which also answers the other requests that this decides.
+- **Rationale:** One small request per page is enough for something that is answered within hours or days. With one method that fills a role, the rules and the row lock of `addGroupMember` hold for approvals too.
+- **Alternatives considered:**
+  - *WebSocket or server-sent events:* the number would change at once, but every open page holds a connection, and the proxies in front of the API would need extra configuration.
+  - *Polling:* simple, but an open tab would keep the free Render instance awake.
+  - *Email:* reaches people who are not on the site, but needs a mail service and confirmed addresses.
+- **Consequences:** A user who stays on one page sees a new request only after opening another page or coming back to the tab. Somebody who does not visit the site is not told.
+- **NFRs:** NFR-S-01 (401 without a token, also on these reads), NFR-S-02 (only the OWNER answers, 403), NFR-R-01 (parallel approvals cannot fill a role twice).
+
 ## 5. UML Diagrams
 
 Every diagram is a Mermaid source with a PNG export in [`docs/diagrams/`](diagrams/README.md).
@@ -314,11 +327,12 @@ Every diagram is a Mermaid source with a PNG export in [`docs/diagrams/`](diagra
 | Sequence diagram, `login` | [`uml-seq-login.md`](diagrams/uml-seq-login.md) | [`uml-seq-login.png`](diagrams/uml-seq-login.png) | Login and the first request with the access token |
 | Sequence diagram, `refreshSession` | [`uml-seq-refresh.md`](diagrams/uml-seq-refresh.md) | [`uml-seq-refresh.png`](diagrams/uml-seq-refresh.png) | Token rotation, the 30-second grace period and reuse detection |
 | Sequence diagram, `addGroupMember` (Issue #34, @bakicanerdogan) | [`uml-seq-add-member.md`](diagrams/uml-seq-add-member.md) | [`uml-seq-add-member.png`](diagrams/uml-seq-add-member.png) | Member assignment with its error answers |
+| Sequence diagram, join request (Issue #159) | [`uml-seq-join-request.md`](diagrams/uml-seq-join-request.md) | [`uml-seq-join-request.png`](diagrams/uml-seq-join-request.png) | Asking for a role, the owner's approval and their error answers |
 | Sequence diagram, `updateProjectProgress` (Issue #34, @bakicanerdogan) | [`uml-seq-progress.md`](diagrams/uml-seq-progress.md) | [`uml-seq-progress.png`](diagrams/uml-seq-progress.png) | Sequential milestones with their error answers |
 
 ### 5.1 Use-Case and Milestone State Diagrams (Issue #33)
 
-- Use-case diagram: [`uml-use-case.md`](diagrams/uml-use-case.md) / [`uml-use-case.png`](diagrams/uml-use-case.png). Actors Hobbyist and Project Owner (a Hobbyist who created a group); 13 use cases tagged with US-01 to US-09 and SRS UC-01 to UC-06; every use case that needs a token includes *Authenticate*.
+- Use-case diagram: [`uml-use-case.md`](diagrams/uml-use-case.md) / [`uml-use-case.png`](diagrams/uml-use-case.png). Actors Hobbyist and Project Owner (a Hobbyist who created a group); 16 use cases tagged with US-01 to US-11 and SRS UC-01 to UC-07; every use case that needs a token includes *Authenticate*.
 - Milestone state diagram: [`uml-state.md`](diagrams/uml-state.md) / [`uml-state.png`](diagrams/uml-state.png). PLANNING → WEEK_1 → WEEK_2 → COMPLETED, with 409 self-transitions for skipped or backward stages and for sharing before COMPLETED; sharing is a substate of COMPLETED.
 
 ### 5.2 User Flows (Issue #31)
@@ -329,5 +343,5 @@ The three user flows drawn in Figma are described in `docs/09-ui-ux.md` §3: [fi
 
 - C4 Level 1 has no actors, external systems or responsibilities that are missing from `docs/02-vision-and-boundary.md`.
 - The API follows `api/openapi.yaml`; if a requirement forces a contract change, the contract is updated in the same PR.
-- Deferred items stay out: chat, payments, notifications, swipe matching, raw media hosting,
+- Deferred items stay out: chat, payments, email and push notifications, swipe matching, raw media hosting,
   administration panels, sign-in through external providers, password reset by email.
