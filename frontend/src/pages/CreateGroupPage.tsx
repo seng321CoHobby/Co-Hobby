@@ -258,7 +258,7 @@ function CreateGroupForm() {
   )
 }
 
-/** Owner role in green, open roles in ochre, as in the prototype legend. */
+/** Owner role in green, open roles in orange. */
 function RoleLegend({ owner, open }: { owner: string; open: string[] }) {
   if (!owner && open.length === 0) {
     return null

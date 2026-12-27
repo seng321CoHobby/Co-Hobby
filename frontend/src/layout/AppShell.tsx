@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Link, matchRoutes, Outlet, useLocation } from 'react-router'
 import { pageRoutes } from '../screens.ts'
-import logo from '../assets/logo.svg'
+import logo from '../assets/logo-on-dark.svg'
 import { activeTab, type TabId } from './activeTab.ts'
 import UserMenu from './UserMenu.tsx'
 
