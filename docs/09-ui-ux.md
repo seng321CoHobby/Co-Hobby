@@ -9,6 +9,9 @@
 > The UI/UX deliverable is the Figma project **including user-flow diagrams**.
 > This document links the Figma file and commits exported PNGs so the artifacts survive
 > independently of the Figma link. The Figma link must be **public view-only**.
+>
+> **Final UI:** the prototypes in §1 to §3 are the Sprint 2 design and keep its blue and ochre look and
+> the name Co-Hobby. The released web app has a new look since `v1.1.0`; it is shown in [§5](#5-final-ui-v110).
 
 ## 1. Figma Project
 
@@ -172,3 +175,36 @@ The owner then shares the project from the share dialog (Screen 7) with `sharePr
 | Find-group flow | US-03 (with US-01, US-04) / UC-03, UC-01, UC-04 | Page `User Flows`, frame `Flow 1 Find Group` | `docs/diagrams/user-flow-find-group.png` | @yigitozkaya07 |
 | Create-group flow | US-02, US-04 / UC-02, UC-04 | Page `User Flows`, frame `Flow 2 Create Group` | `docs/diagrams/user-flow-create-group.png` | @yigitozkaya07 |
 | Project-share flow | US-05, US-06, US-07 / UC-05 | Page `User Flows`, frame `Flow 3 Project Share` | `docs/diagrams/user-flow-project-share.png` | @yigitozkaya07 |
+
+## 5. Final UI (`v1.1.0`)
+
+The web app was redesigned for the final release ([#155](https://github.com/seng321CoHobby/Co-Hobby/issues/155), [PR #156](https://github.com/seng321CoHobby/Co-Hobby/pull/156)). The screens, their content and the API operations are those of §2; the look is new. The user flows of §3 are unchanged.
+
+| Element | Sprint 2 prototype | Final UI |
+|---|---|---|
+| Page and header | White page, light header | Light green page (`#E4EEEA`), dark green header (`#123B36`) with an orange line (`#FF6A3D`) |
+| Main buttons and links | Blue `#3C73BD` | Green `#357A6C` |
+| Panels and current tab | Light grey panels, blue underline | Soft green `#A9CDB8` |
+| Open roles | Ochre `#B8742A` | Orange `#FF6A3D` with a dashed edge, always with the word "Open" |
+| Fonts | System font | Outfit for headings, Figtree for text |
+| Shapes | Square corners | Rounded cards, fields and buttons |
+
+The full palette and its contrast rule are in [`docs/brand/README.md`](brand/README.md). Each image below shows the desktop and the phone layout.
+
+| # | Screen | Final screenshot |
+|---|---|---|
+| 01 | Feed | [`01-feed.png`](screenshots/ux-05/01-feed.png) |
+| 02 | Profile Creation | [`02-profile.png`](screenshots/ux-05/02-profile.png) |
+| 03 | Group Search | [`03-search.png`](screenshots/ux-05/03-search.png) |
+| 04 | Group Detail, as a hobbyist | [`04-detail-hobbyist.png`](screenshots/ux-05/04-detail-hobbyist.png) |
+| 04 | Group Detail, as the owner | [`04-detail-owner.png`](screenshots/ux-05/04-detail-owner.png) |
+| 05 | Member Assignment | [`05-assign.png`](screenshots/ux-05/05-assign.png) |
+| 06 | Milestones | [`06-milestones.png`](screenshots/ux-05/06-milestones.png) |
+| 07 | Share Project | [`07-share.png`](screenshots/ux-05/07-share.png) |
+| 08 | Create Group, with form errors | [`08-create-errors.png`](screenshots/ux-05/08-create-errors.png) |
+| – | Login | [`09-login.png`](screenshots/ux-05/09-login.png) |
+| – | Register | [`10-register.png`](screenshots/ux-05/10-register.png) |
+
+![Feed on desktop and phone](screenshots/ux-05/01-feed.png)
+
+![Group Detail as a hobbyist, on desktop and phone](screenshots/ux-05/04-detail-hobbyist.png)

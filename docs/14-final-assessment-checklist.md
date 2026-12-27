@@ -34,7 +34,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 | F1.2 | US-08: register, log in, refresh and log out with a 15-minute access JWT and a rotating 7-day refresh token in an `httpOnly` cookie. | Auth integration tests, `api/openapi.yaml` | #109 / [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127) | @Bruhun / @sengProje64 | ✅ | [ ] |
 | F1.3 | US-09: login and register pages, protected routes, one refresh and retry on `401`, logout. `DevSignIn` is not in the normal build. | Component tests; the flow in the compose stack | #110 / [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128) | @bakicanerdogan / @beyazitKRGL | ✅ | [ ] |
 | F1.4 | The logo is in `docs/brand/`, the app header, the favicon and the README. | `docs/brand/README.md` | #111 / [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137) | @bakicanerdogan / @xa1res | ✅ | [ ] |
-| F1.5 | The web UI matches the prototypes, works at phone width, and has loading, empty and error states. | `docs/screenshots/ux-03/` | #112 / [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135) | @beyazitKRGL / @xa1res | ✅ | [ ] |
+| F1.5 | The web UI has the screens of the prototypes, works at phone width, and has loading, empty and error states. | `docs/screenshots/ux-03/`, final look in `docs/screenshots/ux-05/` | #112, #155 / [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #156](https://github.com/seng321CoHobby/Co-Hobby/pull/156) | @beyazitKRGL / @xa1res | ✅ | [ ] |
 
 ### F2 — Single-command Docker launch and deployment
 

@@ -60,7 +60,7 @@ out the token explanation in step 2.
 | 6:15–7:00 | 9. How it is built and checked | @sengProje64, @yigitozkaya07 | Browser tabs | @sengProje64: the whole system starts with one `docker compose up`, and every PR runs CI (backend, frontend, E2E, Sonar); the backend and frontend checks must pass before it can be merged. @yigitozkaya07: the E2E report runs this same flow automatically, and the Sonar quality gate is green. | — |
 
 **If a step fails on stage:** say what should have happened, show it in the E2E report or the
-UX-03 screenshots ([`docs/screenshots/ux-03/`](screenshots/ux-03/README.md)), and move on. Do not
+UX-05 screenshots ([`docs/screenshots/ux-05/`](screenshots/ux-05/README.md)), and move on. Do not
 debug live.
 
 ## 3. Backup plan

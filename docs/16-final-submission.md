@@ -64,7 +64,7 @@ These checks ran before the redesign. It changes no route, text or API call, and
 
 - Architecture document with the C4 models and design decisions: [`08-architecture.md`](08-architecture.md)
 - UML diagrams: [`diagrams/`](diagrams/README.md)
-- UI prototypes and user flows: [`09-ui-ux.md`](09-ui-ux.md); before and after screenshots of the final UI: [`screenshots/ux-03/`](screenshots/ux-03/README.md); the redesigned UI: [`screenshots/ux-05/`](screenshots/ux-05/README.md)
+- UI prototypes, user flows and the final UI: [`09-ui-ux.md`](09-ui-ux.md); screenshots of every screen in the final UI: [`screenshots/ux-05/`](screenshots/ux-05/README.md); the UI polish before the redesign: [`screenshots/ux-03/`](screenshots/ux-03/README.md)
 
 The system is a React single-page web app, a layered Spring Boot REST API that follows an OpenAPI 3.1 contract, and a PostgreSQL 16 database with Flyway migrations. The architecture documents are updated to the final build, with the login and token refresh sequences, in [#144](https://github.com/seng321CoHobby/Co-Hobby/pull/144).
 
