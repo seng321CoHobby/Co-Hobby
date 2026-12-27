@@ -235,6 +235,134 @@ paths:
                 code: ROLE_SLOT_FULL
                 detail: The Drummer vacancy has already been filled.
 
+  /groups/{groupId}/join-requests:
+    post:
+      operationId: requestToJoin
+      summary: Ask to join a group in one of its open roles
+      description: >-
+        The caller needs a profile, because the owner decides with it. A user can have one pending
+        request per role of a group, and can ask again after a denial.
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewJoinRequest' }
+      responses:
+        '201':
+          description: Request sent to the Project Owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JoinRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { description: Missing or invalid authentication }
+        '404': { description: Group not found }
+        '409':
+          description: >-
+            No profile yet (PROFILE_REQUIRED), already a member (ALREADY_MEMBER), role already filled
+            (ROLE_SLOT_FULL) or the same request is still pending (REQUEST_PENDING)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example:
+                title: Request Already Sent
+                status: 409
+                code: REQUEST_PENDING
+                detail: You already asked for the Drummer role. The owner has not answered yet.
+
+  /join-requests/received:
+    get:
+      operationId: listReceivedJoinRequests
+      summary: List the pending requests for the groups the caller owns
+      description: Oldest first. Empty for a user who owns no group.
+      responses:
+        '200':
+          description: Pending requests with the profile of each requester
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/JoinRequest' }
+        '401': { description: Missing or invalid authentication }
+
+  /join-requests/sent:
+    get:
+      operationId: listSentJoinRequests
+      summary: List the caller's own requests with their answers
+      description: Newest first, in every status.
+      responses:
+        '200':
+          description: The caller's requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/JoinRequest' }
+        '401': { description: Missing or invalid authentication }
+
+  /join-requests/sent/read:
+    post:
+      operationId: markJoinRequestAnswersRead
+      summary: Mark the answers to the caller's own requests as read
+      responses:
+        '204': { description: No unread answers are left }
+        '401': { description: Missing or invalid authentication }
+
+  /join-requests/summary:
+    get:
+      operationId: getJoinRequestSummary
+      summary: Count what is new for the caller
+      responses:
+        '200':
+          description: The two counts behind the number in the top bar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JoinRequestSummary' }
+        '401': { description: Missing or invalid authentication }
+
+  /join-requests/{requestId}/approve:
+    post:
+      operationId: approveJoinRequest
+      summary: Approve a request and add the requester to the role
+      description: >-
+        Adds the requester as in addGroupMember. The other pending requests for the same role, and
+        the requester's other pending requests in the group, become CLOSED.
+      parameters:
+        - $ref: '#/components/parameters/JoinRequestId'
+      responses:
+        '200':
+          description: Request approved; the requester is now a MEMBER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JoinRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { description: Missing or invalid authentication }
+        '403': { description: Only the Project Owner can answer the request }
+        '404': { description: Request not found }
+        '409': { $ref: '#/components/responses/RequestAnswered' }
+
+  /join-requests/{requestId}/deny:
+    post:
+      operationId: denyJoinRequest
+      summary: Deny a request
+      parameters:
+        - $ref: '#/components/parameters/JoinRequestId'
+      responses:
+        '200':
+          description: Request denied
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JoinRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { description: Missing or invalid authentication }
+        '403': { description: Only the Project Owner can answer the request }
+        '404': { description: Request not found }
+        '409': { $ref: '#/components/responses/RequestAnswered' }
+
   /projects:
     post:
       operationId: createProject
@@ -339,6 +467,12 @@ components:
       required: false
       description: The refresh token set by register, login or the last refresh
       schema: { type: string }
+
+    JoinRequestId:
+      name: requestId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
 
   headers:
     RefreshCookie:
@@ -449,6 +583,39 @@ components:
               type: array
               items: { $ref: '#/components/schemas/GroupMember' }
 
+    NewJoinRequest:
+      type: object
+      required: [skillRole]
+      properties:
+        skillRole: { type: string, example: Drummer }
+        message: { type: string, maxLength: 500, example: I play in a school band and can rehearse on Saturdays. }
+
+    JoinRequest:
+      type: object
+      required: [id, groupId, groupName, category, skillRole, status, createdAt, unread, requester]
+      properties:
+        id: { type: string, format: uuid }
+        groupId: { type: string, format: uuid }
+        groupName: { type: string, example: Ankara Indie Collective }
+        category: { type: string, example: Music }
+        skillRole: { type: string, example: Drummer }
+        message: { type: string }
+        status:
+          type: string
+          enum: [PENDING, APPROVED, DENIED, CLOSED]
+          description: CLOSED means that the role was filled, or that the requester joined in another role
+        createdAt: { type: string, format: date-time }
+        answeredAt: { type: string, format: date-time, description: Missing while the request is PENDING }
+        unread: { type: boolean, description: The request has an answer that the requester has not read }
+        requester: { $ref: '#/components/schemas/ProfileResponse' }
+
+    JoinRequestSummary:
+      type: object
+      required: [pendingReceived, unreadAnswers]
+      properties:
+        pendingReceived: { type: integer, minimum: 0, description: Pending requests for the caller's groups }
+        unreadAnswers: { type: integer, minimum: 0, description: Unread answers to the caller's own requests }
+
     NewProject:
       type: object
       required: [groupId, title]
@@ -498,3 +665,16 @@ components:
             status: 400
             code: INVALID_INPUT
             detail: Required field skillRole is missing.
+
+    RequestAnswered:
+      description: >-
+        The request was already answered (REQUEST_ANSWERED). For approveJoinRequest also
+        ROLE_SLOT_FULL or ALREADY_MEMBER, as in addGroupMember.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          example:
+            title: Request Already Answered
+            status: 409
+            code: REQUEST_ANSWERED
+            detail: This request is no longer pending.

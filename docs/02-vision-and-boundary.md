@@ -11,12 +11,13 @@
 - Hobby category and skill role catalogue (`/tags`);
 - Hobbyist profiles and portfolio URL references (`/profiles`);
 - Group creation, search, and member assignment (`/groups`);
+- Join requests with the owner's answer, and a count of new ones inside the web app (`/join-requests`, added after `v1.1.0`);
 - Project milestones and the public completed-project feed (`/projects`, `/feed/projects`).
 
 ### Outside or deferred
 - Sign-in through external providers (such as Google) and password reset by email;
 - Raw media hosting by external media services;
-- Chat, notifications, payments, swipe matching, and administration panels.
+- Chat, email and push notifications, payments, swipe matching, and administration panels.
 
 ### System context diagram
 
@@ -31,5 +32,5 @@ flowchart LR
 ### Constraints and operational assumptions
 
 - **Interface:** Requests and responses use JSON. Validation and domain errors use `application/problem+json`. Local development uses HTTP; deployed environments require HTTPS.
-- **Security:** `GET /tags`, `GET /groups`, `GET /feed/projects`, and the `/auth` operations are public. Other write operations require a Bearer JWT, and restricted mutations require the group's `OWNER`.
+- **Security:** `GET /tags`, `GET /groups`, `GET /feed/projects`, and the `/auth` operations are public. The other operations, including the reads of join requests, require a Bearer JWT, and restricted mutations require the group's `OWNER`.
 - **Domain:** Stages advance only as `PLANNING → WEEK_1 → WEEK_2 → COMPLETED`; only completed projects can be shared.
