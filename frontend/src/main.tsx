@@ -5,13 +5,16 @@ import '@fontsource-variable/figtree'
 import '@fontsource-variable/outfit'
 import App from './App.tsx'
 import { AuthProvider } from './auth/AuthProvider.tsx'
+import NewRequestsProvider from './joinRequests/NewRequestsProvider.tsx'
 import './styles/app.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <NewRequestsProvider>
+          <App />
+        </NewRequestsProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

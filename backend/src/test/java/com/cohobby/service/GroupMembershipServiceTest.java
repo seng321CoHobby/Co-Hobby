@@ -21,6 +21,7 @@ import com.cohobby.error.ConflictException;
 import com.cohobby.error.ForbiddenException;
 import com.cohobby.error.NotFoundException;
 import com.cohobby.repository.HobbyGroupRepository;
+import com.cohobby.repository.JoinRequestRepository;
 import com.cohobby.repository.ProfileRepository;
 import java.sql.SQLException;
 import java.util.Optional;
@@ -45,6 +46,9 @@ class GroupMembershipServiceTest {
 
     @Mock
     private ProfileRepository profileRepository;
+
+    @Mock
+    private JoinRequestRepository joinRequestRepository;
 
     @InjectMocks
     private GroupMembershipService membershipService;

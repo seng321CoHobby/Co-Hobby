@@ -16,7 +16,7 @@ flowchart TB
     subgraph collabio["Collabio Platform [Software System]"]
         web["<b>Web Frontend</b><br/>[Container: React, TypeScript, Vite]<br/>Single-page app: login, register, profile, group,<br/>milestone and feed screens;<br/>keeps the access token in memory only"]
         api["<b>REST API</b><br/>[Container: Java 21, Spring Boot]<br/>Implements api/openapi.yaml under /api/v1;<br/>registers users, issues and verifies tokens,<br/>enforces OWNER rules and sequential stages"]
-        db[("<b>Database</b><br/>[Container: PostgreSQL 16]<br/>Accounts, refresh token hashes, tags, profiles,<br/>media URLs, groups, members, projects;<br/>schema versioned with Flyway")]
+        db[("<b>Database</b><br/>[Container: PostgreSQL 16]<br/>Accounts, refresh token hashes, tags, profiles,<br/>media URLs, groups, members,<br/>join requests, projects;<br/>schema versioned with Flyway")]
     end
 
     media["<b>External Media Host</b><br/>[External System]<br/>Hosts portfolio media;<br/>the platform stores URLs only"]
@@ -24,7 +24,7 @@ flowchart TB
     hobbyist -- "Uses<br/>[HTTPS]" --> web
     owner -- "Uses<br/>[HTTPS]" --> web
     web -- "Registers, logs in,<br/>refreshes, logs out<br/>[HTTPS / JSON +<br/>httpOnly refresh cookie]" --> api
-    web -- "Calls the other operations<br/>[HTTPS / JSON,<br/>Bearer JWT on writes]" --> api
+    web -- "Calls the other operations<br/>[HTTPS / JSON, Bearer JWT<br/>except on public reads]" --> api
     api -- "Reads and writes,<br/>migrates the schema<br/>[JDBC / SQL]" --> db
     hobbyist -- "Uploads portfolio media<br/>[HTTPS]" --> media
     api -. "References media<br/>by stored URL<br/>(no runtime call)" .-> media

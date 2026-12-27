@@ -2,7 +2,7 @@ import { createContext } from 'react'
 import type { ApiError } from '../api/client.ts'
 
 export interface AuthState {
-  /** Access token for write requests, or null when signed out. It lives in memory only. */
+  /** Access token for write requests and private reads, or null when signed out. It lives in memory only. */
   token: string | null
   /** The signed-in user's ID (the token's `sub` claim), or null when signed out. */
   userId: string | null

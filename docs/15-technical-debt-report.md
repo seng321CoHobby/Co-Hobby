@@ -102,8 +102,8 @@ code is changed anyway. **Effort** is our rough estimate: *S* up to half a day, 
 | TD-09 | One local frontend test run had 10 failures on 2026-12-13 that never came back; the cause is not known. | A real problem may be hidden, or CI may fail without a reason one day. | Nine more runs and every CI run passed, so there was nothing to debug. | Keep the full output if it happens again. | Low | S |
 | TD-10 | Sonar does not analyse pushes to `main`, and its check is not a required one: only `backend` and `frontend` are. | A pull request can be merged while the quality gate is red. The release merge itself is not analysed, only its pull request from `develop` to `main`. | The free SonarQube Cloud plan keeps no branch other than the main one, which is `develop` in our project. | Make the `sonar` check required in the repository rules. | Low | S |
 
-Assigning members by pasting their user ID (limitation L2) is not listed: it is the agreed scope of
-the first release, not a shortcut in the code.
+Assigning members by pasting their user ID (limitation L2) is not listed: it was the agreed scope of
+the first release, not a shortcut in the code. Since `v1.2.0` a hobbyist can send a join request instead (#159).
 
 ## 5. Plan
 

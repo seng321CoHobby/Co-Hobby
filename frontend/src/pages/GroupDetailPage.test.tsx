@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GroupDetailState, GroupListingResponse } from '../api/groups.ts'
-import { GROUP_ID, renderApp, USER_ID } from '../test/renderApp.tsx'
+import { GROUP_ID, jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
 import { signInForTest } from '../test/session.ts'
 
 const OWNER_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7'
@@ -29,6 +29,8 @@ function openDetail(group: GroupListingResponse = GROUP) {
   renderApp({ pathname: `/groups/${group.id}`, state })
 }
 
+beforeEach(() => vi.stubGlobal('fetch', vi.fn(async () => jsonResponse([]))))
+
 afterEach(() => sessionStorage.clear())
 
 describe('Group Detail', () => {
@@ -48,22 +50,14 @@ describe('Group Detail', () => {
     ])
   })
 
-  it('shows a hobbyist how to join, with their user ID', () => {
+  it('offers a hobbyist to ask for an open role', () => {
     signIn(USER_ID)
     openDetail()
 
-    expect(screen.getByRole('heading', { name: 'Want the Drummer or Vocalist role?' })).toBeInTheDocument()
-    expect(screen.getByText(USER_ID)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Copy my ID' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Create one first' })).toHaveAttribute('href', '/profile/new')
+    expect(screen.getByRole('heading', { name: 'Ask to join' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Drummer' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Vocalist' })).toBeInTheDocument()
     expect(screen.queryByText('Manage this group')).not.toBeInTheDocument()
-  })
-
-  it('asks a signed-out visitor to sign in to see their ID', () => {
-    openDetail()
-
-    expect(screen.getByText('Sign in to see your user ID.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Copy my ID' })).not.toBeInTheDocument()
   })
 
   it('shows the owner actions only to the OWNER', () => {
@@ -75,7 +69,7 @@ describe('Group Detail', () => {
       .toHaveAttribute('href', `/groups/${GROUP_ID}/members/new`)
     expect(screen.getByRole('link', { name: 'Start the group project' }))
       .toHaveAttribute('href', `/groups/${GROUP_ID}/project`)
-    expect(screen.queryByRole('button', { name: 'Copy my ID' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Ask to join' })).not.toBeInTheDocument()
   })
 
   it('links the breadcrumb back to the search', () => {

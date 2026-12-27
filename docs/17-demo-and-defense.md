@@ -19,9 +19,9 @@ before the rehearsal (§6). Authored by @beyazitKRGL (Product Owner, Issue #119,
 
 **The day before**
 
-- [ ] The final build is tagged `v1.1.0` (#121, #155) and deployed (#118). The acceptance check in
+- [ ] The final build is tagged `v1.2.0` (#121, #155, #159) and deployed (#118). The acceptance check in
   [`13-mvp-acceptance.md`](13-mvp-acceptance.md) §8 passes on both the compose stack and the live link.
-- [ ] The backup laptop has a fresh clone of `v1.1.0` and has run `docker compose up --build` once,
+- [ ] The backup laptop has a fresh clone of `v1.2.0` and has run `docker compose up --build` once,
   so the images are built and no download is needed on the day (§3).
 - [ ] Every presenter has run their own step (§2) at least once on the final build.
 
@@ -51,11 +51,11 @@ out the token explanation in step 2.
 |---|---|---|---|---|---|
 | 0:00–0:30 | 1. The problem | @beyazitKRGL | 01 Feed | Hobbyists cannot find a group that needs their skill, and groups lose momentum. Collabio matches people by hobby category and open role and tracks the group's project to the end. Point at "Last Bus Home" on the feed: a group that finished and shared its work. | `getSharedProjectsFeed` |
 | 0:30–1:30 | 2. Register and stay signed in | @bakicanerdogan, @Bruhun | Register → 02 Profile Creation | Window A: register Alex. Registering also signs Alex in and opens Create profile. Reload the page: Alex stays signed in. @Bruhun explains why: the access token lives only in memory, and the browser keeps a rotating refresh token in an `httpOnly` cookie. Window B: register Sam. | `/auth/register`, `/auth/refresh` |
-| 1:30–2:15 | 3. Create profiles | @bakicanerdogan | 02 Profile Creation | Window A: Alex, Music / Guitarist, one media link. Window B: Sam, Music / Drummer. The preview on the right follows the form. Copy Sam's user ID from the confirmation. | `getTags`, `createProfile` |
+| 1:30–2:15 | 3. Create profiles | @bakicanerdogan | 02 Profile Creation | Window A: Alex, Music / Guitarist, one media link. Window B: Sam, Music / Drummer. The preview on the right follows the form. | `getTags`, `createProfile` |
 | 2:15–3:00 | 4. Create a group | @beyazitKRGL | 08 Create Group | Window A: "Demo Garage Band 3", Music, Alex plays Guitarist, needs Drummer and Vocalist. Press **Create group** once with an empty field first to show the validation. Alex is now the OWNER. | `createGroup` |
-| 3:00–3:45 | 5. Find the group | @yigitozkaya07 | 03 Group Search → 04 Group Detail | Window B: search Music + Drummer. The new group and the seeded "Garage Riffs" both need a drummer. Open the new group: "2 of 3 roles open", and Sam's own user ID to send to the owner. | `listAvailableGroups` |
-| 3:45–4:30 | 6. Fill the role | @Bruhun | 05 Member Assignment | Window A: paste Sam's ID and assign Drummer. The role becomes "Just filled". Explain the 409 `ROLE_SLOT_FULL` rule and the row lock that stops two owners' tabs filling the same role. **Back to the group** shows the role filled. Window B: search for Drummer again; the group is gone. | `addGroupMember` |
-| 4:30–5:30 | 7. Run the project | @sengProje64 | 06 Milestones | Window A: start "First EP" in PLANNING, then advance to WEEK_1, WEEK_2 and COMPLETED. Only the next stage is offered: a stage cannot be skipped or undone (409 from the API if tried). | `createProject`, `updateProjectProgress` |
+| 3:00–3:45 | 5. Find the group | @yigitozkaya07 | 03 Group Search → 04 Group Detail | Window B: search Music + Drummer. The new group and the seeded "Garage Riffs" both need a drummer. Open the new group: "2 of 3 roles open". Sam chooses Drummer under **Ask to join**, adds a short message and sends the request. | `listAvailableGroups`, `requestToJoin` |
+| 3:45–4:30 | 6. Fill the role | @Bruhun | Requests | Switch to window A: the top bar now shows 1 at **Requests**. Open it, read Sam's profile and message, and approve. Explain the 409 `ROLE_SLOT_FULL` rule and the row lock that stops two owners' tabs filling the same role. Window B: **Requests** shows the answer. Search for Drummer again; the group is gone. | `getJoinRequestSummary`, `listReceivedJoinRequests`, `approveJoinRequest` |
+| 4:30–5:30 | 7. Run the project | @sengProje64 | 06 Milestones | Window A: search for Music + Vocalist, open the group and start "First EP" in PLANNING, then advance to WEEK_1, WEEK_2 and COMPLETED. Only the next stage is offered: a stage cannot be skipped or undone (409 from the API if tried). | `createProject`, `updateProjectProgress` |
 | 5:30–6:15 | 8. Share and browse | @xa1res | 07 Share Project → 01 Feed | Window A: share the completed project. Window B: log out and open the feed: "First EP" is there without signing in. | `shareProject`, `getSharedProjectsFeed` |
 | 6:15–7:00 | 9. How it is built and checked | @sengProje64, @yigitozkaya07 | Browser tabs | @sengProje64: the whole system starts with one `docker compose up`, and every PR runs CI (backend, frontend, E2E, Sonar); the backend and frontend checks must pass before it can be merged. @yigitozkaya07: the E2E report runs this same flow automatically, and the Sonar quality gate is green. | — |
 
@@ -112,14 +112,14 @@ their own area; @beyazitKRGL hands questions to the right person.
 | How do login and sessions work? | Passwords are stored as BCrypt hashes. Login returns a 15-minute access JWT and sets a 7-day refresh token in an `httpOnly`, `Secure`, `SameSite` cookie. Each refresh replaces the refresh token, and reusing an old one revokes the whole token family. Only a token replaced less than 30 seconds ago is accepted again, because a page reload can lose the answer; the lost token is revoked, so a session never has two working tokens. |
 | Why keep the access token in memory and not in `localStorage`? | A script injected into the page could read `localStorage`. JavaScript cannot read the `httpOnly` cookie, and a token kept in memory is gone when the tab closes. |
 | What happens when the access token expires? | The API client gets a 401, calls `/auth/refresh` once and retries the request. If the refresh also answers 401, the user is signed out. If the server is down or does not answer, the session and the form are kept and the error is shown. Parallel requests share one refresh call. |
-| Who may change a group or a project? | Every write needs a valid token (401 otherwise). The service layer checks that the user is the group's OWNER (403 otherwise). Tests check 401 on every secured operation in the contract and 403 on the four OWNER-only ones (`addGroupMember`, `createProject`, `updateProjectProgress`, `shareProject`). |
+| Who may change a group or a project? | Every write needs a valid token (401 otherwise). The service layer checks that the user is the group's OWNER (403 otherwise). Tests check 401 on every secured operation in the contract and 403 on the six OWNER-only ones (`addGroupMember`, `approveJoinRequest`, `denyJoinRequest`, `createProject`, `updateProjectProgress`, `shareProject`). |
 
 ### Testing (lead: @yigitozkaya07)
 
 | Question | Short answer |
 |---|---|
 | How is the system tested? | Unit tests for the domain rules, MockMvc web tests for each endpoint, Testcontainers integration tests against a real PostgreSQL, Vitest component tests for every screen, and Playwright E2E tests for the whole flow on the compose stack ([`12-test-report.md`](12-test-report.md)). |
-| How many tests, and what coverage? | 625 tests, all passing: 382 backend (308 unit and web, 74 integration), 234 frontend and 9 E2E. Line coverage is 94.9% for the backend and 97.58% for the frontend ([`12-test-report.md`](12-test-report.md) §1). |
+| How many tests, and what coverage? | 719 tests, all passing: 456 backend (353 unit and web, 103 integration), 253 frontend and 10 E2E. Line coverage is 95.6% for the backend and 97.71% for the frontend ([`12-test-report.md`](12-test-report.md) §1.1). |
 | How do you know every endpoint is protected? | The checks read the operations from `api/openapi.yaml` itself. A new secured operation gets the 401 check automatically. A new OWNER-only operation makes a guard test fail until a valid request for its 403 check is added. |
 
 ### Docker, CI and quality (lead: @sengProje64)
@@ -135,8 +135,9 @@ their own area; @beyazitKRGL hands questions to the right person.
 
 | Question | Short answer |
 |---|---|
-| What is in scope, and what was left out? | In: profiles, groups with open roles, search, owner-assigned members, project milestones, sharing and the public feed, and accounts. Out on purpose: chat, notifications, payments, swipe matching and administration panels ([`02-vision-and-boundary.md`](02-vision-and-boundary.md)). |
-| Why does the owner paste a user ID instead of accepting a request? | Scope control for the first release; an invite or request flow is the next feature (L2). |
+| What is in scope, and what was left out? | In: profiles, groups with open roles, search, join requests, owner-assigned members, project milestones, sharing and the public feed, and accounts. Out on purpose: chat, email and push notifications, payments, swipe matching and administration panels ([`02-vision-and-boundary.md`](02-vision-and-boundary.md)). |
+| How does a hobbyist join a group? | They ask for an open role on the group page, and the owner approves or denies the request on the Requests page. Until `v1.1.0` the owner had to paste a user ID (L2); that still works. |
+| How does the owner notice a request? | The top bar shows the number of new requests when a page opens or the browser tab gets the focus again. Push and email were left out on purpose ([`08-architecture.md`](08-architecture.md) DD-08). |
 | How did the team work? | Scrum with three sprints and a final phase. Every task is an issue with a responsible member and a reviewer (RACI), and every change is a reviewed PR that references its issue ([`03-roles-and-raci.md`](03-roles-and-raci.md)). |
 | How do you know the product meets the requirements? | The Product Owner checks every acceptance criterion on the running system before each release ([`13-mvp-acceptance.md`](13-mvp-acceptance.md)), and the SRS traceability matrix links each requirement to its code and tests ([`06-srs.md`](06-srs.md) §8). |
 

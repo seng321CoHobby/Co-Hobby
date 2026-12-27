@@ -99,11 +99,13 @@ class WriteEndpointAuthMatrixTest {
     }
 
     @Test
-    void theMatrixCoversEveryWriteOperationOfTheContract() {
+    void theMatrixCoversEverySecuredOperationOfTheContract() {
         // A guard: if the contract changes, this list shows which operations the matrix checks.
         assertThat(securedOperations()).extracting(Operation::operationId).containsExactlyInAnyOrder(
                 "createProfile", "createGroup", "addGroupMember", "createProject",
-                "updateProjectProgress", "shareProject");
+                "updateProjectProgress", "shareProject",
+                "requestToJoin", "listReceivedJoinRequests", "listSentJoinRequests",
+                "markJoinRequestAnswersRead", "getJoinRequestSummary", "approveJoinRequest", "denyJoinRequest");
         assertThat(OpenApiContract.operations()).filteredOn(op -> !op.secured())
                 .extracting(Operation::operationId)
                 .containsExactlyInAnyOrder("getTags", "listAvailableGroups", "getSharedProjectsFeed",

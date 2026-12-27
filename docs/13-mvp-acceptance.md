@@ -187,7 +187,7 @@ with #91): all 50 checks passed. The problems found in the first run are all fix
 | # | Limitation | Source |
 |---|---|---|
 | L1 | Group Detail (04) and Member Assignment (05) get the group from router state, because the API has no single-group `GET`. After a page refresh (or when opened from a pasted link), Screen 04 asks the user to open the group from the search again, and Screen 05's breadcrumb shows the group ID instead of its name. | Contract |
-| L2 | The owner adds a member by pasting their user ID. There is no invite or request flow, by design for the first release (`05-product-backlog.md`, scope control). | Scope |
+| L2 | The owner adds a member by pasting their user ID. There is no invite or request flow, by design for the first release (`05-product-backlog.md`, scope control). **Resolved in `v1.2.0`** by join requests (US-10, US-11, #159). | Scope |
 | L3 | `listAvailableGroups` loads members and role slots lazily per group (N+1 queries). Fine at demo size. | Review on #83 |
 | L4 | The feed shows title, description and stage but no group name, so two projects with the same title look alike. `ProjectResponse` has no group name. | Review on #91 |
 | L5 | Share Project (07) knows a project's title only in the browser that created it, because the API has no single-project `GET`. Elsewhere it shows the project ID, and sharing still works. | Contract |
@@ -354,4 +354,10 @@ took about two and a half minutes. The page kept showing "Sharing…" and finish
 check failed on either environment, and the application code has not changed since the compose run on
 `d45a4a7`. The live checks that were not run, or only partly, passed on compose. If the code changes before
 the tag, the checks run again.
+
+**After `v1.0.0`:** `v1.2.0` adds the redesigned UI (#155) and join requests (US-10, US-11, #159). On
+2026-12-27 @yigitozkaya07 ran the 50 API calls of §8.1 again on the compose stack, with the join requests
+installed as an upgrade of the previous version: all pass ([review](https://github.com/seng321CoHobby/Co-Hobby/pull/163#pullrequestreview-6521625654)).
+The other checks above were not repeated, and none of them covers US-10 and US-11. The automated tests do; they
+pass in CI [run 52113467031](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52113467031).
 
