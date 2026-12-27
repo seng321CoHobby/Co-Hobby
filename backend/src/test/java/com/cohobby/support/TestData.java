@@ -44,6 +44,15 @@ public final class TestData {
         return new ProjectBuilder(groupId);
     }
 
+    /** A pending join request of this user for a role of a Music group; it is deleted with the group. */
+    public UUID joinRequest(UUID groupId, UUID userId, String skillRole) {
+        UUID id = UUID.randomUUID();
+        long categoryId = categoryId("Music");
+        jdbc.update("INSERT INTO join_request (id, group_id, category_id, user_id, skill_role_id)"
+                + " VALUES (?, ?, ?, ?, ?)", id, groupId, categoryId, userId, skillRoleId(categoryId, skillRole));
+        return id;
+    }
+
     /** Deletes the profiles and groups created here; members, roles and projects go with the group. */
     public void deleteAll() {
         groups.forEach(id -> {
