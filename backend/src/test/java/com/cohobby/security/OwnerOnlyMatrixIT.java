@@ -139,6 +139,8 @@ class OwnerOnlyMatrixIT extends PostgresIntegrationTest {
             case "updateProjectProgress" -> call(operation, data.project(groupId).save(),
                     "{\"progressStage\":\"WEEK_1\"}");
             case "shareProject" -> call(operation, data.project(groupId).stage("COMPLETED").save(), null);
+            case "approveJoinRequest", "denyJoinRequest" -> call(operation,
+                    data.joinRequest(groupId, newMember.userId(), "Vocalist"), null);
             default -> throw new IllegalStateException("Add a valid request for " + operation);
         };
     }

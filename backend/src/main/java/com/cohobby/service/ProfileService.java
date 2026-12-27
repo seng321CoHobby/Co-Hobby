@@ -90,7 +90,7 @@ public class ProfileService {
         return urls;
     }
 
-    private static ProfileResponse toResponse(Profile profile) {
+    static ProfileResponse toResponse(Profile profile) {
         return new ProfileResponse(
                 profile.getId(),
                 profile.getUserId(),
