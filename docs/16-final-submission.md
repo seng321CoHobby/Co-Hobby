@@ -1,15 +1,15 @@
 # SENG 321 Final Submission — Collabio
 
-> **Final version of 2026-12-26 (Issue #120, DOC-11).** Completed after the release: the copy of this file inside the `v1.0.0` tag still has open rows.
+> **Final version of 2026-12-27 (Issue #120, DOC-11).** Completed after `v1.0.0` and updated for `v1.1.0`, the submitted version. `v1.1.0` is `v1.0.0` with the redesigned web UI ([#156](https://github.com/seng321CoHobby/Co-Hobby/pull/156)); the copy of this file inside the `v1.0.0` tag still has open rows.
 
 ## Project Information
 - **Project Name:** Collabio (formerly Co-Hobby; the repository and the API address keep the earlier name)
 - **Team Number:** 19
 - **GitHub Repository URL:** <https://github.com/seng321CoHobby/Co-Hobby>
-- **Final Release and Tag:** [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) on `main` (commit `9ed020f`), a GitHub Release with the test, coverage and technical debt reports attached
-- **Working system:** <https://collabio-hobby.onrender.com> (API: <https://cohobby-api.onrender.com/api/v1>). The earlier address, <https://cohobby-web.onrender.com>, serves the same app. It runs the build of `develop` with US-01 to US-09, and the passwordless demo sign-in is switched off ([#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138)). Render deploys from `develop`, whose files were identical to `v1.0.0` at the release. On Render's free plan the first request after a quiet period can take more than two minutes.
+- **Final Release and Tag:** [`v1.1.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.1.0) on `main`. The test, coverage and technical debt reports are attached to the GitHub Release of [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) (commit `9ed020f`); `v1.1.0` changes only the look of the web app and documents
+- **Working system:** <https://collabio-hobby.onrender.com> (API: <https://cohobby-api.onrender.com/api/v1>). The earlier address, <https://cohobby-web.onrender.com>, serves the same app. It runs the build of `develop` with US-01 to US-09, and the passwordless demo sign-in is switched off ([#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138)). Render deploys from `develop`, which has the redesigned UI of `v1.1.0`. On Render's free plan the first request after a quiet period can take more than two minutes.
 - **Run with Docker:** `docker compose up --build` from the repository root; prerequisites and demo accounts are in [`README.md`](../README.md#run-with-docker).
-- **CI run of the release on `main`:** [run 52001278009](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52001278009), green in `backend`, `frontend`, `docker` and `e2e`
+- **CI run of `v1.0.0` on `main`:** [run 52001278009](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52001278009), green in `backend`, `frontend`, `docker` and `e2e`
 - **Previous Releases:** [`sprint-1`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-1), [`sprint-2`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-2), [`sprint-3`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/sprint-3)
 
 ## Team Members
@@ -29,13 +29,13 @@ Contributions in every phase, with issues, pull requests, reviews and commits: [
 
 | # | Deliverable | Evidence | Issue(s) | Status |
 |---|---|---|---|---|
-| 1 | Completed system | [`backend/`](../backend/), [`frontend/`](../frontend/), [`api/openapi.yaml`](../api/openapi.yaml) | [#109](https://github.com/seng321CoHobby/Co-Hobby/issues/109)–[#112](https://github.com/seng321CoHobby/Co-Hobby/issues/112) | US-01 to US-07 released in Sprint 3; US-08 ([#127](https://github.com/seng321CoHobby/Co-Hobby/pull/127)), US-09 ([#128](https://github.com/seng321CoHobby/Co-Hobby/pull/128)), the UI polish ([#123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [#135](https://github.com/seng321CoHobby/Co-Hobby/pull/135)) and the logo ([#137](https://github.com/seng321CoHobby/Co-Hobby/pull/137)) merged |
+| 1 | Completed system | [`backend/`](../backend/), [`frontend/`](../frontend/), [`api/openapi.yaml`](../api/openapi.yaml) | [#109](https://github.com/seng321CoHobby/Co-Hobby/issues/109)–[#112](https://github.com/seng321CoHobby/Co-Hobby/issues/112) | US-01 to US-07 released in Sprint 3; US-08 ([#127](https://github.com/seng321CoHobby/Co-Hobby/pull/127)), US-09 ([#128](https://github.com/seng321CoHobby/Co-Hobby/pull/128)), the UI polish ([#123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [#135](https://github.com/seng321CoHobby/Co-Hobby/pull/135)) the logo ([#137](https://github.com/seng321CoHobby/Co-Hobby/pull/137)) and the redesigned UI ([#156](https://github.com/seng321CoHobby/Co-Hobby/pull/156)) merged |
 | 2 | Single-command Docker launch | [`docker-compose.yml`](../docker-compose.yml), [`README.md`](../README.md#run-with-docker) | [#113](https://github.com/seng321CoHobby/Co-Hobby/issues/113) | Done ([#129](https://github.com/seng321CoHobby/Co-Hobby/pull/129)): health checks, demo accounts and instructions. The final acceptance check ran on a fresh clone with this command (§2) |
 | 3 | Integration and E2E test reports | [`12-test-report.md`](12-test-report.md) | [#114](https://github.com/seng321CoHobby/Co-Hobby/issues/114) | Done ([#136](https://github.com/seng321CoHobby/Co-Hobby/pull/136), [#140](https://github.com/seng321CoHobby/Co-Hobby/pull/140)): 625 tests, all pass; figures in §4 |
 | 4 | SonarQube report | [SonarQube Cloud dashboard](https://sonarcloud.io/project/overview?id=seng321CoHobby_Co-Hobby), [`15-technical-debt-report.md`](15-technical-debt-report.md) §1 | [#115](https://github.com/seng321CoHobby/Co-Hobby/issues/115) | Done ([#130](https://github.com/seng321CoHobby/Co-Hobby/pull/130), [#132](https://github.com/seng321CoHobby/Co-Hobby/pull/132)): quality gate passed; ratings in §5 |
 | 5 | Technical debt report | [`15-technical-debt-report.md`](15-technical-debt-report.md) | [#116](https://github.com/seng321CoHobby/Co-Hobby/issues/116) | Done ([#134](https://github.com/seng321CoHobby/Co-Hobby/pull/134), [#140](https://github.com/seng321CoHobby/Co-Hobby/pull/140)): all Sonar findings fixed, 11 remaining items listed with their reasons |
-| 6 | Final release and tag | [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) | [#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121) | Done ([#150](https://github.com/seng321CoHobby/Co-Hobby/pull/150)): annotated tag and GitHub Release, published on 2026-12-26 |
-| 7 | Deployed system | <https://collabio-hobby.onrender.com> | [#118](https://github.com/seng321CoHobby/Co-Hobby/issues/118) | Done: the build of `develop`, with the same files as `v1.0.0`, is live ([#133](https://github.com/seng321CoHobby/Co-Hobby/pull/133), [#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [#141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [#143](https://github.com/seng321CoHobby/Co-Hobby/pull/143)) |
+| 6 | Final release and tag | [`v1.1.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.1.0) | [#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121), [#155](https://github.com/seng321CoHobby/Co-Hobby/issues/155) | `v1.0.0` published on 2026-12-26 ([#150](https://github.com/seng321CoHobby/Co-Hobby/pull/150)), an annotated tag and a GitHub Release; `v1.1.0` follows on 2026-12-27 with the redesigned UI |
+| 7 | Deployed system | <https://collabio-hobby.onrender.com> | [#118](https://github.com/seng321CoHobby/Co-Hobby/issues/118) | Done: the build of `develop`, with the redesigned UI, is live ([#133](https://github.com/seng321CoHobby/Co-Hobby/pull/133), [#138](https://github.com/seng321CoHobby/Co-Hobby/pull/138), [#141](https://github.com/seng321CoHobby/Co-Hobby/pull/141), [#143](https://github.com/seng321CoHobby/Co-Hobby/pull/143)) |
 
 ## 2 Functionality
 
@@ -58,17 +58,19 @@ US-01 to US-07 passed all 50 API checks of the Sprint 3 acceptance check. The fi
 - **Live, with accounts, 2026-12-26:** no check failed. 49 of the 50 API calls passed and one was not recorded; the few checks of US-08 and US-09 that were not run, or only partly, are marked in the tables ([#151](https://github.com/seng321CoHobby/Co-Hobby/pull/151)).
 - **Product Owner's decision, 2026-12-26:** the final build is ready to tag `v1.0.0`.
 
+These checks ran before the redesign. It changes no route, text or API call, and the 234 frontend and 9 E2E tests pass with it ([CI run](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52077285350)).
+
 ## 3 Architecture
 
 - Architecture document with the C4 models and design decisions: [`08-architecture.md`](08-architecture.md)
 - UML diagrams: [`diagrams/`](diagrams/README.md)
-- UI prototypes and user flows: [`09-ui-ux.md`](09-ui-ux.md); before and after screenshots of the final UI: [`screenshots/ux-03/`](screenshots/ux-03/README.md)
+- UI prototypes, user flows and the final UI: [`09-ui-ux.md`](09-ui-ux.md); screenshots of every screen in the final UI: [`screenshots/ux-05/`](screenshots/ux-05/README.md); the UI polish before the redesign: [`screenshots/ux-03/`](screenshots/ux-03/README.md)
 
 The system is a React single-page web app, a layered Spring Boot REST API that follows an OpenAPI 3.1 contract, and a PostgreSQL 16 database with Flyway migrations. The architecture documents are updated to the final build, with the login and token refresh sequences, in [#144](https://github.com/seng321CoHobby/Co-Hobby/pull/144).
 
 ## 4 Testing and CI
 
-| Measure | Sprint 3 release | Final release |
+| Measure | Sprint 3 release | Final release (`v1.0.0`) |
 |---|---|---|
 | Backend tests | 342 pass | 382 pass |
 | Frontend tests | 141 pass | 234 pass |
@@ -117,6 +119,7 @@ Each issue names one Responsible member and one Reviewer.
 | [#119](https://github.com/seng321CoHobby/Co-Hobby/issues/119) | PO-02 Final acceptance check, demo and defense | `@beyazitKRGL` | `@xa1res` | `@yigitozkaya07` | [#124](https://github.com/seng321CoHobby/Co-Hobby/pull/124), [#131](https://github.com/seng321CoHobby/Co-Hobby/pull/131), [#139](https://github.com/seng321CoHobby/Co-Hobby/pull/139), [#142](https://github.com/seng321CoHobby/Co-Hobby/pull/142), [#146](https://github.com/seng321CoHobby/Co-Hobby/pull/146), [#151](https://github.com/seng321CoHobby/Co-Hobby/pull/151) |
 | [#120](https://github.com/seng321CoHobby/Co-Hobby/issues/120) | DOC-11 Final report and contributions | `@xa1res` | `@beyazitKRGL` | `@Bruhun` | [#126](https://github.com/seng321CoHobby/Co-Hobby/pull/126), with [#147](https://github.com/seng321CoHobby/Co-Hobby/pull/147) |
 | [#121](https://github.com/seng321CoHobby/Co-Hobby/issues/121) | OPS-11 Final release `v1.0.0` | `@sengProje64` | `@xa1res` | `@Bruhun` | [#150](https://github.com/seng321CoHobby/Co-Hobby/pull/150), [#152](https://github.com/seng321CoHobby/Co-Hobby/pull/152) |
+| [#155](https://github.com/seng321CoHobby/Co-Hobby/issues/155) | UX-05 Web UI redesign | `@Bruhun` | — | `@sengProje64` | [#156](https://github.com/seng321CoHobby/Co-Hobby/pull/156) |
 | [#122](https://github.com/seng321CoHobby/Co-Hobby/issues/122) | QA-07 Final review sweep | `@xa1res` | `@beyazitKRGL` | `@yigitozkaya07` | — (checks of the submitted version) |
 
 - All final issues: [Final Submission milestone](https://github.com/seng321CoHobby/Co-Hobby/issues?q=milestone%3A%22Final+Submission%22)

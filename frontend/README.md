@@ -11,7 +11,7 @@ Issue: [#62 ARCH-05](https://github.com/seng321CoHobby/Co-Hobby/issues/62).
 | UI | React, React Router |
 | Tests | Vitest, React Testing Library (jsdom) |
 | Lint | ESLint (typescript-eslint, react-hooks, react-refresh) |
-| Styles | Plain CSS ported from the prototypes (`docs/figma/src/styles.css`) |
+| Styles | Plain CSS in `src/styles/app.css`; colours and fonts are described in `docs/brand/README.md` |
 
 ## Prerequisites
 
@@ -132,7 +132,7 @@ src/
 ## Building a screen
 
 1. Replace the placeholder in `src/pages/<Screen>Page.tsx`. Start from the prototype HTML in
-   `docs/figma/src/`: the class names (`btn`, `field`, `alert`, `status`, `tbl` and so on) exist in
+   `docs/figma/src/` for the structure, not the colours: the class names (`btn`, `field`, `alert`, `status`, `tbl` and so on) exist in
    `src/styles/app.css`.
 2. Call the API through `useApi()`:
 
