@@ -28,6 +28,7 @@ external tool.
 | UML Sequence — login | `docs/diagrams/uml-seq-login.md` | `uml-seq-login.png` | #117 |
 | UML Sequence — refreshSession | `docs/diagrams/uml-seq-refresh.md` | `uml-seq-refresh.png` | #117 |
 | UML Sequence — addGroupMember | `docs/diagrams/uml-seq-add-member.md` | `uml-seq-add-member.png` | #34 |
+| UML Sequence — join request | `docs/diagrams/uml-seq-join-request.md` | `uml-seq-join-request.png` | #159 |
 | UML Sequence — updateProjectProgress | `docs/diagrams/uml-seq-progress.md` | `uml-seq-progress.png` | #34 |
 | User Flow — find & join group | Figma | `user-flow-find-group.png` | #31 |
 | User Flow — create group & fill vacancies | Figma | `user-flow-create-group.png` | #31 |
@@ -35,7 +36,8 @@ external tool.
 
 ## Notes
 
-- The Mermaid diagrams were updated to the final build in #117. The versions submitted in Sprint 2
+- The Mermaid diagrams were updated to the final build in #117. #159 added join requests to the use-case,
+  class and container diagrams. The versions submitted in Sprint 2
   are in the `sprint-2` tag.
 - Do not add npm tooling to this repository; Mermaid sources render on GitHub and PNG exports
   are produced with mermaid.live or Figma (no build step required).

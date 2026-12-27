@@ -68,7 +68,7 @@ Each screen shows its success state and its main error or empty states. Status c
 
 ### 2.2 Design Decisions Forced by the API Contract
 
-- **No self-join.** The first release has no join or apply operation; only the OWNER adds members (`addGroupMember`). The group detail screen therefore has no "Join" button. It tells the hobbyist to send the owner their user ID, which `createProfile` returns (Screen 2) and the owner enters on Screen 5. This follows the assumption in `docs/01-project-proposal.md` that owners and hobbyists agree on joining outside the platform before the owner adds a member.
+- **No self-join** (until `v1.1.0`; §6 describes the join requests that followed). The first release has no join or apply operation; only the OWNER adds members (`addGroupMember`). The group detail screen therefore has no "Join" button. It tells the hobbyist to send the owner their user ID, which `createProfile` returns (Screen 2) and the owner enters on Screen 5. This follows the assumption in `docs/01-project-proposal.md` that owners and hobbyists agree on joining outside the platform before the owner adds a member.
 - **No group-detail endpoint.** Screen 4 reuses the `GroupListingResponse` item selected on Screen 3.
 - **Open roles are derived.** A role is open when it is listed in `neededRoles` and no member's `skillRole` matches it; the creator's role is `creatorSkillRole`.
 - **No member names.** `GroupMember` carries only `userId`, `memberRole` and `skillRole`, so members are shown by role and a shortened ID.
@@ -208,3 +208,24 @@ The full palette and its contrast rule are in [`docs/brand/README.md`](brand/REA
 ![Feed on desktop and phone](screenshots/ux-05/01-feed.png)
 
 ![Group Detail as a hobbyist, on desktop and phone](screenshots/ux-05/04-detail-hobbyist.png)
+
+## 6. Join Requests (after `v1.1.0`)
+
+Join requests ([#159](https://github.com/seng321CoHobby/Co-Hobby/issues/159), US-10, US-11 / UC-07) came after the prototypes, so they have no Figma frame. They replace the step outside the platform in Flow 1 and Flow 2 (§3): the hobbyist no longer has to send a user ID to the owner. Adding a member by user ID (Screen 5) still works.
+
+| Screen | Change | API operations | Screenshot |
+|---|---|---|---|
+| 04 Group Detail, as a hobbyist | "Ask to join": choose an open role, add an optional message. The user ID moved under "Already in touch with the owner?" | `requestToJoin`, `listSentJoinRequests` | [`04-detail-hobbyist.png`](screenshots/us-10/04-detail-hobbyist.png) |
+| Requests (`/requests`), as an owner | The pending requests with profile and message, each with Approve and Deny | `listReceivedJoinRequests`, `approveJoinRequest`, `denyJoinRequest` | [`12-requests-owner.png`](screenshots/us-10/12-requests-owner.png) |
+| Requests (`/requests`), as a hobbyist | The user's own requests with their answers | `listSentJoinRequests`, `markJoinRequestAnswersRead` | [`13-requests-hobbyist.png`](screenshots/us-10/13-requests-hobbyist.png) |
+| Top bar | "Requests" for signed-in users, with the number of new requests and answers | `getJoinRequestSummary` | in all three |
+
+| Response | What the user sees |
+|---|---|
+| `409 PROFILE_REQUIRED` | A note with a link to Create Profile |
+| `409 ROLE_SLOT_FULL` | The error, and the role leaves the choice |
+| `409 REQUEST_PENDING`, `409 ALREADY_MEMBER` | The error |
+| `409 REQUEST_ANSWERED` (owner) | The error, and the list is loaded again |
+| `401` | The user is signed out and can log in again |
+
+![Requests as an owner, on desktop and phone](screenshots/us-10/12-requests-owner.png)
