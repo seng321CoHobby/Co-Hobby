@@ -154,4 +154,19 @@ Each issue names one Responsible member and one Reviewer.
 - The group search and the public feed return every result; there is no paging (TD-05).
 - The E2E tests run in Chromium at desktop size only.
 
+Found after `v1.2.0`, fix ready but not merged:
+
+- A quick double click on **Advance** can move a project two stages.
+- A join message is lost when the user first has to create a profile.
+- Create Profile shows an empty form to a user who already has a profile.
+
+Found after `v1.2.0`, still open:
+
+- **Approve** and **Deny** on a join request take effect at once, without a confirmation.
+- After a rejected form, focus does not move to the first field with an error (fix proposed in [#148](https://github.com/seng321CoHobby/Co-Hobby/pull/148)).
+- In the group search, open and filled roles differ only in the look of the dot.
+- Stages are shown with their internal names, such as `WEEK_1`.
+- Text typed into a form is lost when the session ends.
+- Login and registration hold a database connection while the password is hashed, so many logins at once slow the API down.
+
 The TD numbers refer to the [technical debt report](15-technical-debt-report.md) §4, which has the full list.
