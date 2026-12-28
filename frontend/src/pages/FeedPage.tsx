@@ -89,16 +89,23 @@ function SharedProjects({ feed, onRetry }: { feed: FeedState; onRetry: () => voi
     )
   }
   return (
-    <table className="tbl">
+    // On phones the CSS turns the rows into blocks. Some browsers (Safari) then stop announcing a
+    // table, unless the roles are written out. The cells are NOSONAR: rule S6843 takes a <td> for an
+    // interactive element, but "cell" is its own role.
+    <table className="tbl" role="table">
       <thead>
-        <tr><th scope="col">Project</th><th scope="col">Description</th><th scope="col">Stage</th></tr>
+        <tr role="row">
+          <th scope="col" role="columnheader">Project</th>
+          <th scope="col" role="columnheader">Description</th>
+          <th scope="col" role="columnheader">Stage</th>
+        </tr>
       </thead>
       <tbody>
         {feed.projects.map((project) => (
-          <tr key={project.id}>
-            <td><b>{project.title}</b></td>
-            <td>{project.description}</td>
-            <td><span className="status done">{project.progressStage}</span></td>
+          <tr key={project.id} role="row">
+            <td role="cell"><b>{project.title}</b></td>{/* NOSONAR */}
+            <td role="cell">{project.description}</td>{/* NOSONAR */}
+            <td role="cell"><span className="status done">{project.progressStage}</span></td>{/* NOSONAR */}
           </tr>
         ))}
       </tbody>

@@ -139,6 +139,7 @@ describe('Profile Creation', () => {
       await submit(user)
 
       expect(screen.getByLabelText('Media link 1')).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByLabelText('Media link 1')).toHaveFocus()
       expect(screen.getByText('Enter a full URL starting with https:// or http://')).toBeInTheDocument()
       expect(profileRequests()).toHaveLength(0)
     })

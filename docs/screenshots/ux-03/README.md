@@ -21,3 +21,16 @@ The app has a new look since `v1.1.0`; see [`../ux-05/`](../ux-05/README.md).
 | 07 Share Project | [07-share.png](07-share.png) |
 | 08 Create Group | [08-create-errors.png](08-create-errors.png) |
 | States | [states.png](states.png) |
+
+## Follow-up: form errors and the last UI gaps
+
+The images above are from PR #123, before the logo (#111), the account pages (#110) and the new
+colours (#155). These are from PR #148, taken the same way with all three in place. *Before* is the
+`develop` branch at `920445f`.
+
+| Content | Image |
+|---|---|
+| Every screen, Log in and Register, desktop | [final-desktop.png](final-desktop.png) |
+| Every screen, Log in and Register, phone (390 px) | [final-phone.png](final-phone.png) |
+| Before/after: the first form error comes into view (320 px) | [follow-phone.png](follow-phone.png) |
+| Before/after: Log in link for signed-out visitors | [follow-desktop.png](follow-desktop.png) |

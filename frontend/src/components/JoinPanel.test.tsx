@@ -67,6 +67,9 @@ describe('Join panel on Group Detail (US-10)', () => {
     await user.click(screen.getByRole('button', { name: 'Ask to join' }))
 
     expect(screen.getByText('Choose the role you want.')).toBeInTheDocument()
+    const roles = screen.getByRole('group', { name: 'Role you want' })
+    expect(roles).toHaveFocus()
+    expect(roles).toHaveAccessibleDescription('Choose the role you want.')
     expect(askCalls()).toHaveLength(0)
   })
 

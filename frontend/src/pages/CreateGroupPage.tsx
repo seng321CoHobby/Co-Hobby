@@ -6,6 +6,7 @@ import { useTags } from '../api/tags.ts'
 import { useApi } from '../api/useApi.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import ProblemAlert from '../components/ProblemAlert.tsx'
+import { focusFirstError } from '../focusFirstError.ts'
 import './CreateGroupPage.css'
 
 /** Screen 08 (docs/figma/08-create-group.png), US-02 / UC-02. */
@@ -84,10 +85,13 @@ function CreateGroupForm() {
     if (fieldErrors.neededRoles) {
       setFieldErrors({ ...fieldErrors, neededRoles: '' })
     }
+    // The pressed button disappears, so keyboard focus moves to the group it was in.
+    document.getElementById('roleOptions')?.focus()
   }
 
   function removeRole(role: string) {
     setNeededRoles(neededRoles.filter((needed) => needed !== role))
+    document.getElementById('neededRoles')?.focus()
   }
 
   function validate() {
@@ -105,6 +109,7 @@ function CreateGroupForm() {
     const errors = validate()
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
+      focusFirstError(errors)
       return
     }
 
@@ -206,7 +211,9 @@ function CreateGroupForm() {
             <legend className="lbl">
               Needed roles <span className="req" aria-hidden="true">*</span> <span className="opt">at least one</span>
             </legend>
-            <div className={inputClass('tagbox', 'neededRoles')} aria-label="Needed roles" role="list"
+            {/* A list must have items, so the empty box is a plain group. */}
+            <div id="neededRoles" tabIndex={-1} className={inputClass('tagbox', 'neededRoles')}
+              aria-label="Needed roles" role={neededRoles.length > 0 ? 'list' : 'group'}
               aria-describedby={fieldErrors.neededRoles ? 'neededRoles-error' : undefined}>
               {neededRoles.length === 0 && <span className="tagbox-empty">No roles added</span>}
               {neededRoles.map((role) => (
@@ -218,7 +225,7 @@ function CreateGroupForm() {
             </div>
             {message('neededRoles')}
             {category && (
-              <div className="row role-options">
+              <div id="roleOptions" tabIndex={-1} className="row role-options" role="group" aria-label={`${category} roles`}>
                 <span className="hint">{category} roles:</span>
                 {addableRoles.map((role) => (
                   <button key={role} type="button" className="btn sm" onClick={() => addRole(role)}

@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GroupDetailState, GroupListingResponse } from '../api/groups.ts'
 import { GROUP_ID, jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
@@ -58,6 +59,23 @@ describe('Group Detail', () => {
     expect(screen.getByRole('radio', { name: 'Drummer' })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Vocalist' })).toBeInTheDocument()
     expect(screen.queryByText('Manage this group')).not.toBeInTheDocument()
+  })
+
+  it('brings a signed-out visitor back to the group after logging in, ready to ask for a role', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => jsonResponse(url.endsWith('/auth/login')
+      ? { accessToken: 'access-1', tokenType: 'Bearer', userId: USER_ID, expiresAt: '2099-01-01T00:00:00Z' }
+      : [])))
+    const user = userEvent.setup()
+    openDetail()
+    expect(screen.queryByRole('button', { name: 'Ask to join' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Log in to ask' }))
+    await user.type(screen.getByLabelText('Email'), 'ada@example.com')
+    await user.type(screen.getByLabelText('Password'), 'correct horse')
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kadikoy Garage Band' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ask to join' })).toBeInTheDocument()
   })
 
   it('shows the owner actions only to the OWNER', () => {

@@ -91,7 +91,20 @@ describe('Member Assignment', () => {
     await user.type(screen.getByLabelText(/Hobbyist user ID/), 'not-a-uuid')
     await submit(user)
     expect(screen.getByText('The user ID must be a UUID.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Hobbyist user ID/)).toHaveFocus()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('moves focus to the roles and reads out their message when only the role is missing', async () => {
+    const user = openWithGroup()
+    const roles = screen.getByRole('group', { name: /Role to fill/ })
+    expect(roles).toHaveAccessibleDescription(/Only roles from this group/)
+
+    await user.type(screen.getByLabelText(/Hobbyist user ID/), MEMBER_ID)
+    await submit(user)
+
+    expect(roles).toHaveFocus()
+    expect(roles).toHaveAccessibleDescription('Choose the role to fill.')
   })
 
   it('sends addGroupMember with the token and marks the role filled on 200', async () => {

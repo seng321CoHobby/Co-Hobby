@@ -95,6 +95,22 @@ describe('Feed: public shared projects (US-07)', () => {
   })
 })
 
+describe('Feed: table on phones (UX-03)', () => {
+  it('writes out the table roles, which the phone layout would otherwise drop in some browsers', async () => {
+    answerFeed(() => jsonResponse(SHARED))
+    renderApp('/')
+
+    const table = await screen.findByRole('table')
+    expect(table).toHaveAttribute('role', 'table')
+    for (const row of within(table).getAllByRole('row')) {
+      expect(row).toHaveAttribute('role', 'row')
+      for (const cell of row.children) {
+        expect(cell.getAttribute('role')).toMatch(/^(columnheader|cell)$/)
+      }
+    }
+  })
+})
+
 describe('Feed: error recovery (UX-03)', () => {
   it('loads the feed again after "Try again"', async () => {
     const user = userEvent.setup()

@@ -5,6 +5,7 @@ import type { GroupListingResponse } from '../api/groups.ts'
 import { MAX_MESSAGE_LENGTH, type JoinRequest, type NewJoinRequest } from '../api/joinRequests.ts'
 import { useApi } from '../api/useApi.ts'
 import { useAuth } from '../auth/useAuth.ts'
+import { focusFirstError } from '../focusFirstError.ts'
 import ProblemAlert from './ProblemAlert.tsx'
 import UserIdBox from './UserIdBox.tsx'
 
@@ -78,7 +79,10 @@ function JoinForm({ group, userId }: { group: GroupListingResponse; userId: stri
     event.preventDefault()
     setError(null)
     setRoleError(!role)
-    if (!role) return
+    if (!role) {
+      focusFirstError({ joinRole: 'Choose the role you want.' })
+      return
+    }
     const body: NewJoinRequest = { skillRole: role, message: message.trim() || undefined }
     setBusy(true)
     try {
@@ -119,7 +123,7 @@ function JoinForm({ group, userId }: { group: GroupListingResponse; userId: stri
           {choices.length === 1 ? (
             <p>Open role: <b>{choices[0]}</b></p>
           ) : (
-            <fieldset className="roles" aria-describedby={roleError && !role ? 'join-role-error' : undefined}>
+            <fieldset id="joinRole" tabIndex={-1} className="roles" aria-describedby={roleError && !role ? 'join-role-error' : undefined}>
               <legend className="lbl">{waiting.length > 0 ? 'Ask for another role' : 'Role you want'}</legend>
               {choices.map((choice) => (
                 <label key={choice}>

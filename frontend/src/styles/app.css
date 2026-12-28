@@ -101,7 +101,7 @@ h3 { font-size: 19px; }
 .btn.primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
 .btn.link:hover { background: none; text-decoration: underline; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
-.btn.link { border: 0; background: none; color: var(--brand-dark); padding: 0; height: auto; }
+.btn.link { border: 0; background: none; color: var(--brand-dark); padding: 0; height: auto; min-height: 24px; }
 .btn.sm { height: 38px; padding: 0 16px; font-size: 15px; }
 .btn.block { width: 100%; }
 
