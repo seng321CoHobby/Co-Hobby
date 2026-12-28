@@ -1,0 +1,13 @@
+/* The Requests page only; shared classes are in styles/app.css. Every rule starts with
+   .requests-page, so it cannot change another screen once the CSS is bundled. */
+.requests-page section + section { margin-top: 40px; }
+.requests-page h2 { margin-bottom: 14px; }
+.requests-page h2:focus { outline: none; }
+.requests-page .notice { margin-bottom: 20px; }
+.requests-page ul { list-style: none; }
+.requests-page article > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.requests-page article p + p, .requests-page .media { margin-top: 6px; }
+.requests-page blockquote { margin: 10px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--sage); white-space: pre-line; }
+.requests-page .answers { display: flex; gap: 8px; }
+.requests-page .media { font-size: 14px; }
+.requests-page .media a { text-decoration: underline; }

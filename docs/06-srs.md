@@ -32,6 +32,11 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 - Accounts with email and password, token issuing, session refresh and logout.
 - Login and Register pages in the web app.
 
+**Added after `v1.1.0` (US-10, US-11)**
+
+- Join requests: a hobbyist asks for an open role, and the Project Owner approves or denies.
+- A count of new requests and answers inside the web app.
+
 **Deferred (outside the first release)**
 
 - Real-time chat; swipe-based matching; voice and video calls.
@@ -50,6 +55,7 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 | Milestone | Project stage: PLANNING → WEEK_1 → WEEK_2 → COMPLETED |
 | Category | A predefined hobby category (e.g. Music) returned by `getTags` |
 | Skill Role | A predefined role within a category (e.g. Guitarist, Drummer, Vocalist) |
+| Join Request | A hobbyist's request to fill an open role; PENDING until the owner approves (APPROVED) or denies it (DENIED), or CLOSED when the role is filled another way |
 | Open Role | A needed skill role of a group that has no member assigned yet |
 | Public Feed | List of completed projects that were shared by their Project Owner |
 | JWT | JSON Web Token sent as a Bearer token to authenticate API requests |
@@ -92,14 +98,13 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 
 - Requests and responses use JSON. Validation and domain errors use `application/problem+json` (the `Problem` schema).
 - `GET /tags`, `GET /groups`, `GET /feed/projects` and the `/auth` operations are public; all other operations require a Bearer JWT.
-- Mutations on a group or project (adding members, creating a project, advancing progress, sharing) are restricted to the OWNER and return 403 otherwise.
+- Mutations on a group or project (adding members, answering join requests, creating a project, advancing progress, sharing) are restricted to the OWNER and return 403 otherwise.
 - Project stages advance sequentially only; only completed projects can be shared.
-- No feature beyond US-01 to US-07, plus accounts and sign-in (US-08, US-09) in the final release.
+- No feature beyond US-01 to US-07, plus accounts and sign-in (US-08, US-09) and join requests (US-10, US-11).
 
 **Assumptions** (from `docs/01`)
 
 - Users provide accurate profile and skill information; required fields and predefined tags support this.
-- Owners and hobbyists agree on initial join interest outside the platform before an owner adds a member.
 - Users can provide external URLs for portfolio media.
 
 **Risks** (from `docs/01`)
@@ -112,7 +117,7 @@ Co-Hobby is a web platform where hobbyists build skill profiles, find open group
 
 ## 3. Functional Requirements
 
-Each requirement maps to exactly one user story. No scope is added beyond the nine stories in the backlog. Acceptance criteria follow `docs/05-product-backlog.md`; where the API contract adds detail (for example 403 or 404 responses), the contract is followed.
+Each requirement maps to one user story, except FR-2.8, which serves both US-10 and US-11. No scope is added beyond the eleven stories in the backlog. Acceptance criteria follow `docs/05-product-backlog.md`; where the API contract adds detail (for example 403 or 404 responses), the contract is followed.
 
 ### 3.1 Epic 1 — Hobbyist Identity
 
@@ -139,6 +144,11 @@ Each requirement maps to exactly one user story. No scope is added beyond the ni
 | FR-2.1 | The system shall allow a creator to create a group with open roles. | US-02 | A request with `groupName`, `category`, `creatorSkillRole` and at least one entry in `neededRoles` returns 201 and the creator is the OWNER; a missing field or empty `neededRoles` returns 400; no token returns 401. |
 | FR-2.2 | The system shall allow searching groups by category and role. | US-03 | `GET /groups` with the required `category` and optional `seekingRole` returns 200 with the matching open groups, or an empty list when none match, without authentication; a missing `category` returns 400. |
 | FR-2.3 | The system shall allow the Project Owner to assign a member to an open role. | US-04 | The OWNER submits `userId` and `skillRole` and receives 200 with the updated group, in which the user is a MEMBER; a non-owner gets 403; an unknown group or user gets 404; a duplicate member gets 409 (ALREADY_MEMBER) and a filled role gets 409 (ROLE_SLOT_FULL). |
+| FR-2.4 | The system shall allow a hobbyist with a profile to ask for an open role of a group. | US-10 | A request with `skillRole` and an optional `message` (at most 500 characters) returns 201 with status PENDING; an invalid body or a role the group does not need gets 400; an unknown group gets 404; PROFILE_REQUIRED, ALREADY_MEMBER, ROLE_SLOT_FULL and REQUEST_PENDING are 409. |
+| FR-2.5 | The system shall show hobbyists their own join requests with the answers. | US-10 | `GET /join-requests/sent` returns the caller's requests, newest first, with their status; no token returns 401. |
+| FR-2.6 | The system shall allow the Project Owner to see and answer the join requests for their groups. | US-11 | `GET /join-requests/received` returns only the pending requests for groups the caller owns, with each requester's profile; approving returns 200 and makes the requester a MEMBER in the role; denying returns 200; a non-owner gets 403; an unknown request gets 404; a request that is no longer pending gets 409 (REQUEST_ANSWERED). |
+| FR-2.7 | The system shall close join requests that can no longer succeed. | US-11 | When a role is filled, by an approval or by `addGroupMember`, the other pending requests for that role and the new member's other pending requests in the group become CLOSED. |
+| FR-2.8 | The web app shall show signed-in users the number of pending requests and unread answers. | US-10, US-11 | The top bar shows the sum of `pendingReceived` and `unreadAnswers`; opening the Requests page marks the answers as read. |
 
 ### 3.3 Epic 3 — Project Execution and Showcase
 
@@ -166,15 +176,18 @@ flowchart LR
         UC04((UC-04 Assign Member to an Open Role))
         UC05((UC-05 Advance Milestones and Share Project))
         UC06((UC-06 Register and Sign In))
+        UC07((UC-07 Request to Join and Answer))
     end
     Hobbyist --- UC01
     Hobbyist --- UC03
     Hobbyist --- UC06
+    Hobbyist --- UC07
     Hobbyist -. member added .- UC04
     Hobbyist -. reads public feed .- UC05
     Owner --- UC02
     Owner --- UC04
     Owner --- UC05
+    Owner --- UC07
 ```
 
 Each use case below lists its actors, preconditions, main flow, alternate/error flows and postconditions.
@@ -295,6 +308,33 @@ Each use case below lists its actors, preconditions, main flow, alternate/error 
   - E4: Refresh token is missing, expired or was replaced 30 seconds ago or earlier → 401 (INVALID_REFRESH_TOKEN); the user has to log in again.
 - **Postconditions:** The user has an account and a session; after A4 the session has ended.
 
+### UC-07 Request to Join and Answer (US-10, US-11)
+
+- **Primary actor:** Hobbyist
+- **Secondary actor:** Project Owner (answers the request)
+- **Preconditions:**
+  - Both have a valid Bearer JWT.
+  - The hobbyist has a profile and is not a member of the group.
+  - The group has an open role.
+- **Main flow:**
+  1. Hobbyist opens the group, chooses an open role, writes an optional message and sends the request.
+  2. System validates the request, stores it as PENDING and returns 201.
+  3. Owner sees the number of pending requests in the top bar and opens the Requests page.
+  4. System returns the pending requests for the owner's groups, each with the hobbyist's profile and message.
+  5. Owner approves the request.
+  6. System adds the hobbyist as MEMBER in that role, marks the request APPROVED, closes the requests that can no longer succeed (the same role, or the same hobbyist in this group), and returns 200.
+  7. Hobbyist sees the number of unread answers in the top bar and reads the answer on the Requests page.
+- **Alternate/error flows:**
+  - A1: Owner denies the request → DENIED, 200; the role stays open and the hobbyist may ask again.
+  - A2: Owner fills the role by user ID (UC-04) → a matching request of that hobbyist becomes APPROVED; other requests for the role become CLOSED.
+  - E1: Missing or invalid authentication → 401.
+  - E2: Invalid body, a message that is too long, or a role the group does not need → 400.
+  - E3: Unknown group or request → 404.
+  - E4: The hobbyist has no profile → 409 (PROFILE_REQUIRED); is already a member → 409 (ALREADY_MEMBER); the role is filled → 409 (ROLE_SLOT_FULL); the same request is still pending → 409 (REQUEST_PENDING).
+  - E5: Someone other than the OWNER answers → 403.
+  - E6: The request is no longer pending → 409 (REQUEST_ANSWERED).
+- **Postconditions:** The request has a final status. After an approval the role is filled and the group contains the new MEMBER.
+
 ## 5. Data Requirements
 
 Every entity below matches the component schemas in `api/openapi.yaml`.
@@ -310,6 +350,9 @@ Every entity below matches the component schemas in `api/openapi.yaml`.
 | NewGroupListing | `groupName` (string, required), `category` (string, required), `creatorSkillRole` (string, required), `neededRoles` (array of string, `minItems` 1, required), `description` (string, optional). |
 | GroupMember | `userId` (UUID), `memberRole` (enum OWNER, MEMBER), `skillRole` (string); all required. `memberRole` is distinct from `skillRole`. |
 | AddMemberRequest | `userId` (UUID, required), `skillRole` (string, required). |
+| NewJoinRequest | `skillRole` (string, required), `message` (string, at most 500 characters, optional). |
+| JoinRequest | `id` (UUID), `groupId` (UUID), `groupName` (string), `category` (string), `skillRole` (string), `status` (enum PENDING, APPROVED, DENIED, CLOSED), `createdAt` (date-time), `unread` (boolean) and `requester` (ProfileResponse) are required; `message` (string) and `answeredAt` (date-time) are optional. |
+| JoinRequestSummary | `pendingReceived` (integer, required), `unreadAnswers` (integer, required). |
 | GroupListingResponse | NewGroupListing fields plus `id` (UUID, required) and `members` (array of GroupMember, required). |
 | NewProject | `groupId` (UUID, required), `title` (string, required), `description` (string, optional). |
 | ProgressUpdateRequest | `progressStage` (enum PLANNING, WEEK_1, WEEK_2, COMPLETED, required). |
@@ -333,6 +376,13 @@ Every endpoint is listed with its operationId and its representative success and
 | `/groups` | listAvailableGroups | GET | 200 | 400 |
 | `/groups` | createGroup | POST | 201 | 400, 401 |
 | `/groups/{groupId}/members` | addGroupMember | POST | 200 | 400, 401, 403, 404, 409 |
+| `/groups/{groupId}/join-requests` | requestToJoin | POST | 201 | 400, 401, 404, 409 |
+| `/join-requests/received` | listReceivedJoinRequests | GET | 200 | 401 |
+| `/join-requests/sent` | listSentJoinRequests | GET | 200 | 401 |
+| `/join-requests/sent/read` | markJoinRequestAnswersRead | POST | 204 | 401 |
+| `/join-requests/summary` | getJoinRequestSummary | GET | 200 | 401 |
+| `/join-requests/{requestId}/approve` | approveJoinRequest | POST | 200 | 400, 401, 403, 404, 409 |
+| `/join-requests/{requestId}/deny` | denyJoinRequest | POST | 200 | 400, 401, 403, 404, 409 |
 | `/projects` | createProject | POST | 201 | 400, 401, 403, 404 |
 | `/projects/{projectId}/progress` | updateProjectProgress | PATCH | 200 | 400, 401, 403, 404, 409 |
 | `/projects/{projectId}/share` | shareProject | POST | 200 | 401, 403, 404, 409 |
@@ -365,11 +415,14 @@ Each row traces a functional requirement to its user story, use case and API ope
 | FR-3.3 | US-07 | UC-05 | shareProject, getSharedProjectsFeed | Merged (#91), accepted |
 | FR-1.3, FR-1.4, FR-1.5, FR-1.6 | US-08 | UC-06 | register, login, refreshSession, logout | Merged (#127), acceptance check pending |
 | FR-1.7, FR-1.8, FR-1.9 | US-09 | UC-06 | register, login, refreshSession, logout | Final submission (#128), acceptance check pending |
+| FR-2.4, FR-2.5 | US-10 | UC-07 | requestToJoin, listSentJoinRequests, markJoinRequestAnswersRead | In progress (#159) |
+| FR-2.6, FR-2.7 | US-11 | UC-07 | listReceivedJoinRequests, approveJoinRequest, denyJoinRequest, addGroupMember | In progress (#159) |
+| FR-2.8 | US-10, US-11 | UC-07 | getJoinRequestSummary, markJoinRequestAnswersRead | In progress (#159) |
 
 ## 9. UML Models
 
 The use cases in §4 and the milestone rules in FR-3.2 and FR-3.3 are modelled in UML:
 
-- Use-case diagram ([`diagrams/uml-use-case.md`](diagrams/uml-use-case.md), PNG [`diagrams/uml-use-case.png`](diagrams/uml-use-case.png)): the use cases are tagged with their user story and their UC-01 to UC-06 identifier.
+- Use-case diagram ([`diagrams/uml-use-case.md`](diagrams/uml-use-case.md), PNG [`diagrams/uml-use-case.png`](diagrams/uml-use-case.png)): the use cases are tagged with their user story and their UC-01 to UC-07 identifier.
 - Project milestone state diagram ([`diagrams/uml-state.md`](diagrams/uml-state.md), PNG [`diagrams/uml-state.png`](diagrams/uml-state.png)): the states and 409 conflict transitions behind UC-05, FR-3.2 and FR-3.3.
 - Sequence diagrams for login and token refresh ([`diagrams/uml-seq-login.md`](diagrams/uml-seq-login.md), [`diagrams/uml-seq-refresh.md`](diagrams/uml-seq-refresh.md)): the flows behind UC-06, FR-1.4 and FR-1.5.

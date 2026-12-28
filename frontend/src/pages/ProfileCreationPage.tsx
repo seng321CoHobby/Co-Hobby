@@ -272,7 +272,7 @@ function ProfileForm() {
   )
 }
 
-/** The 201 state: the owner needs this user ID to add the hobbyist to a group. */
+/** The 201 state. An owner can add the hobbyist with this user ID (US-04), without a join request. */
 function Created({ profile }: { profile: ProfileResponse }) {
   const [copied, setCopied] = useState(false)
 
@@ -289,7 +289,8 @@ function Created({ profile }: { profile: ProfileResponse }) {
     <>
       <div className="alert ok" role="status">
         <b>Profile created</b>
-        Share your user ID with a group owner so they can add you to an open role.
+        <Link to="/groups">Find a group</Link> and ask to join it. A group owner you already know can also add you
+        with this user ID:
       </div>
       <div className="idbox">
         <span className="mono">{profile.userId}</span>

@@ -34,7 +34,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 | F1.2 | US-08: register, log in, refresh and log out with a 15-minute access JWT and a rotating 7-day refresh token in an `httpOnly` cookie. | Auth integration tests, `api/openapi.yaml` | #109 / [PR #127](https://github.com/seng321CoHobby/Co-Hobby/pull/127) | @Bruhun / @sengProje64 | ✅ | [ ] |
 | F1.3 | US-09: login and register pages, protected routes, one refresh and retry on `401`, logout. `DevSignIn` is not in the normal build. | Component tests; the flow in the compose stack | #110 / [PR #128](https://github.com/seng321CoHobby/Co-Hobby/pull/128) | @bakicanerdogan / @beyazitKRGL | ✅ | [ ] |
 | F1.4 | The logo is in `docs/brand/`, the app header, the favicon and the README. | `docs/brand/README.md` | #111 / [PR #137](https://github.com/seng321CoHobby/Co-Hobby/pull/137) | @bakicanerdogan / @xa1res | ✅ | [ ] |
-| F1.5 | The web UI matches the prototypes, works at phone width, and has loading, empty and error states. | `docs/screenshots/ux-03/` | #112 / [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135) | @beyazitKRGL / @xa1res | ✅ | [ ] |
+| F1.5 | The web UI has the screens of the prototypes, works at phone width, and has loading, empty and error states. | `docs/screenshots/ux-03/`, final look in `docs/screenshots/ux-05/` | #112, #155 / [PR #123](https://github.com/seng321CoHobby/Co-Hobby/pull/123), [PR #135](https://github.com/seng321CoHobby/Co-Hobby/pull/135), [PR #156](https://github.com/seng321CoHobby/Co-Hobby/pull/156) | @beyazitKRGL / @xa1res | ✅ | [ ] |
 
 ### F2 — Single-command Docker launch and deployment
 
@@ -77,7 +77,7 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 |---|---|---|---|---|---|
 | S1 | Team information: team 19, Co-Hobby, and members with student numbers and GitHub accounts. | `docs/16-final-submission.md` | #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
 | S2 | The repository link: <https://github.com/seng321CoHobby/Co-Hobby> | `docs/16-final-submission.md` | #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
-| S3 | The submitted version: the annotated `v1.0.0` tag on `main` and its GitHub Release. | Releases page | #121 | ✅ [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) | [ ] |
+| S3 | The submitted version: the annotated `v1.2.0` tag on `main` and its GitHub Release. | Releases page | #121, #155, #159 | 🟡 [`v1.0.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.0.0) published; [`v1.2.0`](https://github.com/seng321CoHobby/Co-Hobby/releases/tag/v1.2.0) (redesigned UI and join requests) to be tagged on 2026-12-27 | [ ] |
 | S4 | Each member's name and responsibilities. | `docs/16-final-submission.md`, [`CONTRIBUTIONS.md`](../CONTRIBUTIONS.md) | #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126), with the final contributions; every member should read their own part | [ ] |
 | S5 | Links to the issues, pull requests, technical documentation, architecture diagrams, test reports and CI runs. | Traceability table in the report | #120 | ✅ in the report, with the release run | [ ] |
 | S6 | Links to the Sonar dashboard and the technical debt report. | `docs/16-final-submission.md` | #116, #120 | ✅ in the report, [PR #126](https://github.com/seng321CoHobby/Co-Hobby/pull/126) | [ ] |
@@ -115,6 +115,8 @@ Legend: ✅ merged into `develop` · 🟡 open pull request · 🔴 no pull requ
 ## 6. Status and Mid-Point Check
 
 The mid-point check was on 2026-12-23. This is the state on 2026-12-26: `v1.0.0` is released from `main` at `9ed020f`, and its CI [run 52001278009](https://github.com/seng321CoHobby/Co-Hobby/actions/runs/52001278009) is green in `backend`, `frontend`, `docker` and `e2e`. Only documents changed since `6e1d4c0`.
+
+**Update of 2026-12-27:** the redesigned web UI ([#156](https://github.com/seng321CoHobby/Co-Hobby/pull/156), #155) is merged as `v1.1.0`. Join requests ([#159](https://github.com/seng321CoHobby/Co-Hobby/issues/159), PRs [#160](https://github.com/seng321CoHobby/Co-Hobby/pull/160) to [#164](https://github.com/seng321CoHobby/Co-Hobby/pull/164)) follow, and the submitted version becomes `v1.2.0`.
 
 **Result:** ten of the 15 issues are closed (#108–#111, #113–#116, #118, #121), and the architecture documents of #117, the acceptance check of #119 and the main work of #112 are merged. What is left is the rehearsal, the final sweep and the submission.
 

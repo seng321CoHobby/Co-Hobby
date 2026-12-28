@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GroupDetailState, GroupListingResponse } from '../api/groups.ts'
 import { GROUP_ID, jsonResponse, renderApp, USER_ID } from '../test/renderApp.tsx'
 import { signInForTest } from '../test/session.ts'
@@ -30,6 +30,8 @@ function openDetail(group: GroupListingResponse = GROUP) {
   renderApp({ pathname: `/groups/${group.id}`, state })
 }
 
+beforeEach(() => vi.stubGlobal('fetch', vi.fn(async () => jsonResponse([]))))
+
 afterEach(() => sessionStorage.clear())
 
 describe('Group Detail', () => {
@@ -49,31 +51,31 @@ describe('Group Detail', () => {
     ])
   })
 
-  it('shows a hobbyist how to join, with their user ID', () => {
+  it('offers a hobbyist to ask for an open role', () => {
     signIn(USER_ID)
     openDetail()
 
-    expect(screen.getByRole('heading', { name: 'Want the Drummer or Vocalist role?' })).toBeInTheDocument()
-    expect(screen.getByText(USER_ID)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Copy my ID' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Create one first' })).toHaveAttribute('href', '/profile/new')
+    expect(screen.getByRole('heading', { name: 'Ask to join' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Drummer' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Vocalist' })).toBeInTheDocument()
     expect(screen.queryByText('Manage this group')).not.toBeInTheDocument()
   })
 
-  it('brings a signed-out visitor back to the group with their ID after logging in', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () =>
-      jsonResponse({ accessToken: 'access-1', tokenType: 'Bearer', userId: USER_ID, expiresAt: '2099-01-01T00:00:00Z' })))
+  it('brings a signed-out visitor back to the group after logging in, ready to ask for a role', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => jsonResponse(url.endsWith('/auth/login')
+      ? { accessToken: 'access-1', tokenType: 'Bearer', userId: USER_ID, expiresAt: '2099-01-01T00:00:00Z' }
+      : [])))
     const user = userEvent.setup()
     openDetail()
-    expect(screen.queryByRole('button', { name: 'Copy my ID' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ask to join' })).not.toBeInTheDocument()
 
-    await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' }))
+    await user.click(screen.getByRole('link', { name: 'Log in to ask' }))
     await user.type(screen.getByLabelText('Email'), 'ada@example.com')
     await user.type(screen.getByLabelText('Password'), 'correct horse')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Kadikoy Garage Band' })).toBeInTheDocument()
-    expect(screen.getByText(USER_ID)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ask to join' })).toBeInTheDocument()
   })
 
   it('shows the owner actions only to the OWNER', () => {
@@ -85,7 +87,7 @@ describe('Group Detail', () => {
       .toHaveAttribute('href', `/groups/${GROUP_ID}/members/new`)
     expect(screen.getByRole('link', { name: 'Start the group project' }))
       .toHaveAttribute('href', `/groups/${GROUP_ID}/project`)
-    expect(screen.queryByRole('button', { name: 'Copy my ID' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Ask to join' })).not.toBeInTheDocument()
   })
 
   it('links the breadcrumb back to the search', () => {

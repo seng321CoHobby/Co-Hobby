@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { groupSearchQuery, type GroupDetailState, type GroupListingResponse, type GroupSearch } from '../api/groups.ts'
 import { useAuth } from '../auth/useAuth.ts'
+import JoinPanel from '../components/JoinPanel.tsx'
 import './GroupDetailPage.css'
 
 /**
@@ -99,14 +99,9 @@ function RolesTable({ group }: { group: GroupListingResponse }) {
   )
 }
 
-function joinOr(items: string[]) {
-  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`
-}
-
-/** The owner sees the owner actions; anyone else sees how to get into an open role. */
+/** The owner sees the owner actions; anyone else can ask for an open role. */
 function SideActions({ group, search }: { group: GroupListingResponse; search: GroupSearch }) {
   const { userId } = useAuth()
-  const location = useLocation()
   const isOwner = group.members.some((member) => member.memberRole === 'OWNER' && member.userId === userId)
 
   if (isOwner) {
@@ -121,36 +116,5 @@ function SideActions({ group, search }: { group: GroupListingResponse; search: G
     )
   }
 
-  return (
-    <div className="panel">
-      <h3>{group.neededRoles.length > 0 ? `Want the ${joinOr(group.neededRoles)} role?` : 'All roles are filled'}</h3>
-      <p className="small">
-        The group owner adds members to open roles. Send the owner your Collabio user ID so they can add you.
-      </p>
-      {userId ? <UserIdBox userId={userId} /> : (
-        <p className="small"><Link to="/login" state={{ from: location }}>Log in</Link> to see your user ID.</p>
-      )}
-      <p className="small">No profile yet? <Link to="/profile/new">Create one first</Link>. Owners check your skill role.</p>
-    </div>
-  )
-}
-
-function UserIdBox({ userId }: { userId: string }) {
-  const [copied, setCopied] = useState(false)
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(userId)
-      setCopied(true)
-    } catch {
-      // No clipboard access: the ID stays on screen to select by hand.
-    }
-  }
-
-  return (
-    <div className="idbox">
-      <span className="mono">{userId}</span>
-      <button type="button" className="btn link" onClick={copy}>{copied ? 'Copied' : 'Copy my ID'}</button>
-    </div>
-  )
+  return <JoinPanel group={group} />
 }

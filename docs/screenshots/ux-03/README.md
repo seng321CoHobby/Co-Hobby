@@ -2,6 +2,7 @@
 
 Evidence for [#112 UX-03](https://github.com/seng321CoHobby/Co-Hobby/issues/112): every first-release
 screen before and after the final UI polish, on a 1280 px desktop and a 390 px phone.
+The app has a new look since `v1.1.0`; see [`../ux-05/`](../ux-05/README.md).
 
 - Each image has *before* (the `develop` branch at `dc17d11`) on the left and *after* on the right.
 - `states.png` shows the loading, empty, error and signed-out states after the change.

@@ -50,6 +50,9 @@ code { font-family: var(--mono); font-size: 12px; background: var(--brand-soft);
 .skip-link:focus { top: 8px; }
 #content:focus { outline: none; }
 
+/* Read out by screen readers, not shown. */
+.sr-only, .tabs .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* App header: logo, tabs, user */
 .topbar { min-height: 68px; display: flex; align-items: center; gap: 28px; padding: 0 40px; background: var(--night); color: var(--mist); border-bottom: 4px solid var(--orange); }
 .logo { display: flex; align-items: center; flex-shrink: 0; }
@@ -58,6 +61,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--brand-soft);
 .tabs a, .tabs span { display: flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 20px; color: var(--mist); font-weight: 500; white-space: nowrap; }
 .tabs a:hover { background: rgba(228, 238, 234, .14); text-decoration: none; }
 .tabs .on, .tabs a.on:hover { background: var(--sage); color: var(--night); font-weight: 600; }
+.tabs .count { position: relative; display: inline-block; height: auto; min-width: 22px; margin-left: 7px; padding: 0 6px; border-radius: 11px; background: var(--orange); color: var(--orange-ink); font-size: 13px; font-weight: 700; line-height: 22px; text-align: center; }
 .user { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--mist); font-size: 14px; }
 .topbar .btn { background: none; border-color: var(--sage); color: #fff; }
 .topbar .btn:hover { background: var(--sage); color: var(--night); }
@@ -183,7 +187,9 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; backgroun
   .user .mono { display: none; }
   .topbar .btn.sm { padding: 0 12px; }
   .tabs { gap: 0; }
-  .tabs a, .tabs span { padding: 0 9px; font-size: 15px; }
+  /* "My project" is no link. It only shows while it is the current tab, so Requests and its number fit. */
+  .tabs > span:not(.on) { display: none; }
+  .tabs a, .tabs > span { padding: 0 7px; font-size: 15px; }
   .tbl th, .tbl td { padding-right: 8px; }
   .tbl th:first-child, .tbl td:first-child { padding-left: 16px; }
   .panel, .create-group-page form, .profile-page form, .member-assignment-page form, .auth-form { padding: 18px 16px; }

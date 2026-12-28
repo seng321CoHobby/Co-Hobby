@@ -11,7 +11,7 @@ Issue: [#62 ARCH-05](https://github.com/seng321CoHobby/Co-Hobby/issues/62).
 | UI | React, React Router |
 | Tests | Vitest, React Testing Library (jsdom) |
 | Lint | ESLint (typescript-eslint, react-hooks, react-refresh) |
-| Styles | Plain CSS ported from the prototypes (`docs/figma/src/styles.css`) |
+| Styles | Plain CSS in `src/styles/app.css`; colours and fonts are described in `docs/brand/README.md` |
 
 ## Prerequisites
 
@@ -62,11 +62,11 @@ to Create profile.
 - The refresh token is an `httpOnly` cookie that scripts cannot read. After a page reload, the app
   restores the session with `POST /auth/refresh`. A flag in `localStorage` (`cohobby.signed-in`,
   not a secret) tells it whether to try, so a visitor who never signed in sends no request.
-- A write request that gets a `401` renews the session once and repeats itself
+- A write request, or a read of the user's own data, that gets a `401` renews the session once and repeats itself
   (`src/api/client.ts`, `src/auth/refresh.ts`). Refreshes never overlap: callers in one tab share a
   single request, and a Web Lock keeps two tabs from refreshing at the same time, because the API
   treats a refresh token that comes back later than 30 seconds after its use as stolen.
-- Screens that write something (create profile, create group, assign a member, share a project)
+- Screens that write something (create profile, create group, assign a member, share a project) and the Requests page
   send a signed-out visitor to Login and bring them back afterwards (`requiresAuth` in
   `src/screens.ts`).
 - **Log out** revokes the refresh token and clears the session. If the request does not reach the
@@ -104,6 +104,7 @@ account and act as that user, including as a group owner. Use this setup only fo
 | `/groups/:groupId/project` | 06 Milestones | US-05, US-06 / UC-05 | [#68](https://github.com/seng321CoHobby/Co-Hobby/issues/68), [#69](https://github.com/seng321CoHobby/Co-Hobby/issues/69) |
 | `/projects/:projectId/share` | 07 Share Project | US-07 / UC-05 | [#70](https://github.com/seng321CoHobby/Co-Hobby/issues/70) |
 | `/groups/new` | 08 Create Group | US-02 / UC-02 | [#65](https://github.com/seng321CoHobby/Co-Hobby/issues/65) |
+| `/requests` | Requests to join (no Figma frame) | US-10, US-11 / UC-07 | [#159](https://github.com/seng321CoHobby/Co-Hobby/issues/159) |
 | `/login` | Login (no Figma frame) | US-09 | [#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110) |
 | `/register` | Register (no Figma frame) | US-09 | [#110](https://github.com/seng321CoHobby/Co-Hobby/issues/110) |
 
@@ -112,6 +113,8 @@ US-06), add it to `src/screens.ts` and to this table.
 
 - The API has no single-group endpoint, so Group Detail gets the group selected on Group Search,
   e.g. through React Router state: ``navigate(`/groups/${id}`, { state: group })``.
+- The number next to **Requests** is loaded when the user opens a page or comes back to the browser
+  tab. There is no polling and no push.
 - `updateProjectProgress` and `shareProject` need the project ID, which `createProject` returns.
 
 ## Code layout
@@ -120,7 +123,8 @@ US-06), add it to `src/screens.ts` and to this table.
 src/
 ├── api/          client.ts (fetch wrapper, ApiError), auth.ts (account calls), useApi.ts (client bound to the signed-in user)
 ├── auth/         AuthProvider, useAuth, refresh (one refresh at a time), RequireAuth, demo token request
-├── components/   ProblemAlert, TextField, DevSignIn, ScreenPlaceholder
+├── joinRequests/ the number of new requests and answers for the top bar
+├── components/   JoinPanel, UserIdBox, ProblemAlert, TextField, DevSignIn, ScreenPlaceholder
 ├── layout/       AppShell (top bar + tabs), UserMenu
 ├── pages/        one component per screen
 ├── styles/       app.css
@@ -132,7 +136,7 @@ src/
 ## Building a screen
 
 1. Replace the placeholder in `src/pages/<Screen>Page.tsx`. Start from the prototype HTML in
-   `docs/figma/src/`: the class names (`btn`, `field`, `alert`, `status`, `tbl` and so on) exist in
+   `docs/figma/src/` for the structure, not the colours: the class names (`btn`, `field`, `alert`, `status`, `tbl` and so on) exist in
    `src/styles/app.css`.
 2. Call the API through `useApi()`:
 
@@ -149,8 +153,8 @@ src/
    }
    ```
 
-   GET requests never send the token: the read operations (`getTags`, `listAvailableGroups`,
-   `getSharedProjectsFeed`) are public.
+   `api.get` never sends the token, because most read operations (`getTags`, `listAvailableGroups`,
+   `getSharedProjectsFeed`) are public. Use `api.getPrivate` for the user's own join requests.
 3. If the screen writes data, set `requiresAuth: true` for its route in `src/screens.ts`: a signed-out
    visitor is then sent to Login and brought back afterwards. A `401` from `useApi()` is already
    handled (one session refresh, one retry); a screen only needs to react when the user was signed out.
